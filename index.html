@@ -669,14 +669,12 @@
       <div class="settle-head">
         <h2>월급 정산 누적</h2>
         <span class="cycle" id="settleCycle">정산 주기 <b>–</b><span class="nx">· 다음 주기부터 매월 26일~25일</span></span>
-        <span class="stamp" id="settleStamp"></span>
       </div>
       <div class="settle-body">
         <div class="pick2" aria-label="정산 기사 선택">
           <div class="pick2-camps" id="settleFilter" role="tablist" aria-label="캠프·구분 선택"></div>
           <div class="pick2-drivers" id="settleDrivers" role="tablist" aria-label="기사 선택"></div>
         </div>
-        <span class="hint" style="font-size:12px;color:var(--muted-2)">캠프를 고르면 그 캠프 기사가 나옵니다 · 이름을 누르면 이번 정산 주기 누적이 바로 뜹니다</span>
         <div class="settle-result" id="settleResult"></div>
       </div>
     </section>
@@ -698,7 +696,6 @@
           <div class="pick2-camps" id="schedCamps" role="tablist" aria-label="캠프·구분 선택"></div>
           <div class="pick2-drivers" id="schedDrivers" role="tablist" aria-label="기사 선택"></div>
         </div>
-        <span class="hint" id="schedHint" style="font-size:12px;color:var(--muted-2)">캠프를 고르면 그 캠프 기사가 나옵니다 · 이름을 누르면 그 주 일~토 배정이 바로 뜹니다</span>
         <div class="sched-person" id="schedPerson"></div>
         <div id="schedWeek"></div>
       </div>
@@ -4199,8 +4196,6 @@ function renderSettlement(){
   const cycle = document.getElementById("settleCycle");
   if (cycle) cycle.innerHTML =
     `정산 주기 <b>${dotDate(s.period_start) || "–"} ~ ${dotDate(s.period_end) || "–"}</b><span class="nx">· 다음 주기부터 매월 26일~25일</span>`;
-  const stamp = document.getElementById("settleStamp");
-  if (stamp) stamp.textContent = s.updated ? `갱신 · ${s.updated}` : "";
   renderSettlePicker();
   renderSettleResult();
 }
