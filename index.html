@@ -566,7 +566,6 @@
       <section class="board" aria-label="라우트별 상세">
         <div class="board-head">
           <h2>라우트별 상세</h2>
-          <span class="hint">완료율 낮은 순 · <b id="routeCount">0</b>개 라우트 · 담당 기사 표시</span>
         </div>
         <div id="routes"></div>
       </section>
@@ -2554,8 +2553,6 @@ function renderRoutes(){
       .sort((a, b) => a._rate - b._rate);
     return { camp: c, rows, sum: sumBae(rows) };
   }).filter(g => g.rows.length);
-
-  document.getElementById("routeCount").textContent = groups.reduce((a, g) => a + g.rows.length, 0);
 
   document.getElementById("routes").innerHTML = groups.map(g => {
     const color = g.camp.dot;
