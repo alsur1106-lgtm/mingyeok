@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>GMLOG · 부산2·3·4 야간 실시간 배송 관제</title>
+<title>GMLOG · 부산2·3·4·김해1 야간 실시간 배송 관제</title>
 <style>
   :root{
     --bg:#fff6fa;
@@ -18,6 +18,7 @@
     --c2:#ec4899;
     --c3:#8b5cf6;
     --c4:#f43f5e;
+    --c5:#0ea5e9;
     --pink:#ec4899;
     --pink-deep:#be185d;
     --pink-soft:#ffe4ee;
@@ -116,6 +117,7 @@
   .camp-bar .seg button[data-camp="부산2"][aria-selected="true"]{color:#9d174d;background:#ffe0ee;box-shadow:inset 0 0 0 1px #ffafd2}
   .camp-bar .seg button[data-camp="부산3"][aria-selected="true"]{color:#6d28d9;background:#f0e8ff;box-shadow:inset 0 0 0 1px #d6c2ff}
   .camp-bar .seg button[data-camp="부산4"][aria-selected="true"]{color:#be123c;background:#ffe4e8;box-shadow:inset 0 0 0 1px #ffb7c2}
+  .camp-bar .seg button[data-camp="김해1"][aria-selected="true"]{color:#075985;background:#e0f2fe;box-shadow:inset 0 0 0 1px #a5dcf8}
   .camp-bar .dotc{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:1px}
 
   main{max-width:1480px;margin:0 auto;padding:26px 28px 40px}
@@ -145,7 +147,7 @@
   .section-head h2::before{content:"";width:4px;height:14px;border-radius:3px;background:linear-gradient(180deg,#f9a8d4,#ec4899)}
   .section-head .hint{font-size:12.5px;color:var(--muted-2)}
 
-  .camps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .camps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
   .camp{
     position:relative;overflow:hidden;border-radius:var(--radius);border:1px solid var(--line);
     background:linear-gradient(165deg,#ffffff 0%,#fff8fc 62%,#fff1f8 100%);
@@ -245,7 +247,8 @@
 
   @media (max-width:1180px){
     .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .camps{grid-template-columns:1fr}
+    .camps{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .camp-stats{gap:6px}
     .rhead,.rrow{grid-template-columns:minmax(210px,1.2fr) minmax(220px,1.35fr) minmax(180px,1.05fr);gap:14px}
   }
   @media (max-width:860px){
@@ -261,6 +264,7 @@
     .kpi .k-label{font-size:10.5px;letter-spacing:.08em}
     .kpi .k-sub{font-size:11.5px}
     .camp{padding:15px 15px 13px;border-radius:16px}
+    .camps{grid-template-columns:1fr}
     .board{border-radius:18px}
     .rhead{display:none}
     .rrow{grid-template-columns:1fr;gap:12px;padding:14px 15px;border-bottom:1px solid var(--line-2)}
@@ -288,8 +292,8 @@
       <div class="brand">
         <div class="logo">G</div>
         <div>
-          <h1><span class="brand-name">GMLOG</span> <span class="sep">·</span> 부산2·3·4 야간 실시간 배송 관제</h1>
-          <p class="sub">부산2 · 부산3 · 부산4 · WAVE1(야간) · 김해1 제외</p>
+          <h1><span class="brand-name">GMLOG</span> <span class="sep">·</span> 부산2·3·4·김해1 야간 실시간 배송 관제</h1>
+          <p class="sub">부산2 · 부산3 · 부산4 · 김해1(418·420) · WAVE1(야간)</p>
         </div>
       </div>
       <div class="controls">
@@ -329,12 +333,13 @@
         <span><span class="sw" style="background:var(--fresh-grad)"></span><b>프백 회수</b> 프레시백 회수 완료</span>
         <span><span class="sw" style="background:var(--slate)"></span><b>프백 위탁</b> 회수 위탁</span>
         <span>· 918B · 005D · 901C 등 계약 외 서브라우트는 배정 기사가 없습니다.</span>
+        <span>· <b>김해1</b>은 418·420 라우트만 표시하고, 김해1 캠프 수치는 418·420 합산입니다.</span>
       </div>
     </section>
   </main>
 
   <footer>
-    <span class="src">데이터 출처 · CLS Quickflex Admin 실시간 배송 현황 / 퀵플렉서 스케줄 (부산2·부산3·부산4 · WAVE1)</span>
+    <span class="src">데이터 출처 · CLS Quickflex Admin 실시간 배송 현황 / 퀵플렉서 스케줄 (부산2·부산3·부산4·김해1 · WAVE1)</span>
     <span>GMLOG · 정적 스냅샷 페이지</span>
   </footer>
 </div>
@@ -347,77 +352,875 @@
    ========================================================================= */
 const DATA = {
   "2026-11-30": {
-    label:"11.30 (월)", tag:"진행중", live:true, updated:"11-30 02:02 KST",
-    camps:{
-      "부산2":{ bae:{w:141,s:1178,c:711,m:1,pdd:0}, fresh:{w:85,c:106,m:25} },
-      "부산3":{ bae:{w:41, s:597, c:445,m:1,pdd:0}, fresh:{w:142,c:89,m:4} },
-      "부산4":{ bae:{w:7,  s:314, c:208,m:1,pdd:0}, fresh:{w:28,c:22,m:4} }
+    "label": "11.30 (월)",
+    "tag": "진행중",
+    "live": true,
+    "updated": "11-30 03:56 KST",
+    "camps": {
+      "부산2": {
+        "bae": {
+          "w": 2,
+          "s": 1140,
+          "c": 1306,
+          "m": 1,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 43,
+          "c": 142,
+          "m": 32
+        }
+      },
+      "부산3": {
+        "bae": {
+          "w": 6,
+          "s": 892,
+          "c": 730,
+          "m": 1,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 125,
+          "c": 103,
+          "m": 7
+        }
+      },
+      "부산4": {
+        "bae": {
+          "w": 4,
+          "s": 335,
+          "c": 444,
+          "m": 2,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 10,
+          "c": 35,
+          "m": 9
+        }
+      },
+      "김해1": {
+        "bae": {
+          "w": 0,
+          "s": 338,
+          "c": 528,
+          "m": 0,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 36,
+          "c": 36,
+          "m": 21
+        }
+      }
     },
-    routes:[
-      {camp:"부산2",codes:["816A01","816A02","816B01","816B03"],bae:{w:107,s:101,c:5,m:0,pdd:0},fresh:{w:19,c:1,m:0}},
-      {camp:"부산4",codes:["234A01","234B01","234B02","234C01","234D01"],bae:{w:5,s:153,c:49,m:0,pdd:0},fresh:{w:15,c:9,m:3}},
-      {camp:"부산2",codes:["815A01","815B01","815B02","815C01","815C02","815D01","815D02"],bae:{w:17,s:340,c:158,m:0,pdd:0},fresh:{w:28,c:13,m:2}},
-      {camp:"부산2",codes:["816B01","816C01","816D01"],bae:{w:3,s:193,c:91,m:0,pdd:0},fresh:{w:22,c:12,m:4}},
-      {camp:"부산3",codes:["002A01","002A03","002A04","002A05","002B01","002B02","002C01","002D01","005D02"],bae:{w:3,s:251,c:120,m:0,pdd:0},fresh:{w:43,c:20,m:1}},
-      {camp:"부산3",codes:["405C00","405D00"],bae:{w:2,s:96,c:49,m:0,pdd:0},fresh:{w:23,c:4,m:0}},
-      {camp:"부산2",codes:["916A01","916A02","916B01","916B02","916C01","916D01","916D02","916D03","918B01"],bae:{w:2,s:155,c:94,m:0,pdd:0},fresh:{w:6,c:19,m:11}},
-      {camp:"부산3",codes:["603A02","603A03","603B01","603B02","603C01","603C02","603D01","603D02"],bae:{w:0,s:169,c:118,m:0,pdd:0},fresh:{w:10,c:40,m:3}},
-      {camp:"부산2",codes:["804A00","804A01","804A03","804B00","804C00","804D00"],bae:{w:4,s:186,c:165,m:0,pdd:0},fresh:{w:10,c:31,m:5}},
-      {camp:"부산2",codes:["724C01","724C02","724C03","724C04"],bae:{w:8,s:203,c:198,m:1,pdd:0},fresh:{w:0,c:30,m:3}},
-      {camp:"부산4",codes:["235A01","235A02","235B01","235C01","235D01"],bae:{w:2,s:161,c:159,m:1,pdd:0},fresh:{w:13,c:13,m:1}},
-      {camp:"부산3",codes:["405A01","405A02","405A03","405B00"],bae:{w:36,s:81,c:158,m:1,pdd:0},fresh:{w:66,c:25,m:0}}
+    "routes": [
+      {
+        "camp": "부산3",
+        "codes": [
+          "405C00",
+          "405D00"
+        ],
+        "bae": {
+          "w": 1,
+          "s": 186,
+          "c": 50,
+          "m": 0,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 23,
+          "c": 4,
+          "m": 0
+        }
+      },
+      {
+        "camp": "부산2",
+        "codes": [
+          "816A01",
+          "816A02",
+          "816B03"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 176,
+          "c": 63,
+          "m": 0,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 4,
+          "c": 13,
+          "m": 3
+        }
+      },
+      {
+        "camp": "부산3",
+        "codes": [
+          "002A01",
+          "002A03",
+          "002A04",
+          "002A05",
+          "002B01",
+          "002B02",
+          "002C01",
+          "002D01",
+          "005D02"
+        ],
+        "bae": {
+          "w": 4,
+          "s": 338,
+          "c": 187,
+          "m": 0,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 37,
+          "c": 26,
+          "m": 1
+        }
+      },
+      {
+        "camp": "부산2",
+        "codes": [
+          "815A01",
+          "815B01",
+          "815B02",
+          "815C01",
+          "815C02",
+          "815D01",
+          "815D02"
+        ],
+        "bae": {
+          "w": 1,
+          "s": 390,
+          "c": 234,
+          "m": 0,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 19,
+          "c": 21,
+          "m": 4
+        }
+      },
+      {
+        "camp": "김해1",
+        "codes": [
+          "418A00",
+          "418A01",
+          "418B01",
+          "418C01",
+          "418D01"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 249,
+          "c": 177,
+          "m": 0,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 27,
+          "c": 14,
+          "m": 18
+        }
+      },
+      {
+        "camp": "부산4",
+        "codes": [
+          "234A01",
+          "234B01",
+          "234B02",
+          "234C01",
+          "234D01"
+        ],
+        "bae": {
+          "w": 3,
+          "s": 145,
+          "c": 139,
+          "m": 1,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 9,
+          "c": 12,
+          "m": 6
+        }
+      },
+      {
+        "camp": "부산2",
+        "codes": [
+          "916A01",
+          "916A02",
+          "916B01",
+          "916B02",
+          "916C01",
+          "916D01",
+          "916D02",
+          "916D03"
+        ],
+        "bae": {
+          "w": 1,
+          "s": 142,
+          "c": 161,
+          "m": 0,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 5,
+          "c": 20,
+          "m": 11
+        }
+      },
+      {
+        "camp": "부산3",
+        "codes": [
+          "405A01",
+          "405A02",
+          "405A03",
+          "405B00"
+        ],
+        "bae": {
+          "w": 1,
+          "s": 190,
+          "c": 231,
+          "m": 1,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 61,
+          "c": 28,
+          "m": 2
+        }
+      },
+      {
+        "camp": "부산3",
+        "codes": [
+          "603A02",
+          "603A03",
+          "603B01",
+          "603B02",
+          "603C01",
+          "603C02",
+          "603D01",
+          "603D02"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 178,
+          "c": 262,
+          "m": 0,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 4,
+          "c": 45,
+          "m": 4
+        }
+      },
+      {
+        "camp": "부산4",
+        "codes": [
+          "235A01",
+          "235A02",
+          "235B01",
+          "235C01",
+          "235D01"
+        ],
+        "bae": {
+          "w": 1,
+          "s": 190,
+          "c": 305,
+          "m": 1,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 1,
+          "c": 23,
+          "m": 3
+        }
+      },
+      {
+        "camp": "부산2",
+        "codes": [
+          "816B01",
+          "816C01",
+          "816D01"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 134,
+          "c": 225,
+          "m": 0,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 6,
+          "c": 27,
+          "m": 5
+        }
+      },
+      {
+        "camp": "부산2",
+        "codes": [
+          "724C01",
+          "724C02",
+          "724C03",
+          "724C04"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 174,
+          "c": 327,
+          "m": 1,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 0,
+          "c": 30,
+          "m": 3
+        }
+      },
+      {
+        "camp": "부산2",
+        "codes": [
+          "804A00",
+          "804A01",
+          "804A03",
+          "804B00",
+          "804C00",
+          "804D00"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 124,
+          "c": 296,
+          "m": 0,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 9,
+          "c": 31,
+          "m": 6
+        }
+      },
+      {
+        "camp": "김해1",
+        "codes": [
+          "420A01",
+          "420A02",
+          "420A03",
+          "420B01",
+          "420B02",
+          "420C01",
+          "420D01",
+          "420D02"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 89,
+          "c": 351,
+          "m": 0,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 9,
+          "c": 22,
+          "m": 3
+        }
+      }
     ]
   },
   "2026-11-29": {
-    label:"11.29 (일)", tag:"마감", live:false, updated:"11-30 02:02 KST",
-    camps:{
-      "부산2":{ bae:{w:0,s:0,c:2385,m:3,pdd:3}, fresh:null },
-      "부산3":{ bae:{w:0,s:0,c:1516,m:2,pdd:2}, fresh:null },
-      "부산4":{ bae:{w:0,s:0,c:727, m:6,pdd:6}, fresh:null }
+    "label": "11.29 (일)",
+    "tag": "마감",
+    "live": false,
+    "updated": "11-30 02:02 KST",
+    "camps": {
+      "부산2": {
+        "bae": {
+          "w": 0,
+          "s": 0,
+          "c": 2385,
+          "m": 3,
+          "pdd": 3
+        },
+        "fresh": null
+      },
+      "부산3": {
+        "bae": {
+          "w": 0,
+          "s": 0,
+          "c": 1516,
+          "m": 2,
+          "pdd": 2
+        },
+        "fresh": null
+      },
+      "부산4": {
+        "bae": {
+          "w": 0,
+          "s": 0,
+          "c": 727,
+          "m": 6,
+          "pdd": 6
+        },
+        "fresh": null
+      },
+      "김해1": {
+        "bae": {
+          "w": 0,
+          "s": 0,
+          "c": 905,
+          "m": 1,
+          "pdd": 1
+        },
+        "fresh": null
+      }
     },
-    routes:[
-      {camp:"부산4",codes:["235A01","235A02","235B01","235C01","235D01"],bae:{w:0,s:0,c:475,m:5,pdd:5},fresh:null},
-      {camp:"부산2",codes:["816B01","816C01","816D01"],bae:{w:0,s:0,c:380,m:2,pdd:2},fresh:null},
-      {camp:"부산3",codes:["405C00","405D00"],bae:{w:0,s:0,c:217,m:1,pdd:1},fresh:null},
-      {camp:"부산3",codes:["603A01","603A02","603A03","603B01","603B02","603C01","603C02","603D01","603D02"],bae:{w:0,s:0,c:437,m:1,pdd:1},fresh:null},
-      {camp:"부산4",codes:["234A01","234B01","234B02","234C01","234D01"],bae:{w:0,s:0,c:252,m:1,pdd:1},fresh:null},
-      {camp:"부산2",codes:["804A00","804A01","804A03","804B00","804C00","804D00"],bae:{w:0,s:0,c:433,m:1,pdd:1},fresh:null},
-      {camp:"부산2",codes:["815A01","815B01","815B02","815C01","815C02","815D01","815D02"],bae:{w:0,s:0,c:571,m:0,pdd:0},fresh:null},
-      {camp:"부산3",codes:["002A01","002A03","002A04","002A05","002B01","002B02","002C01","002D01"],bae:{w:0,s:0,c:520,m:0,pdd:0},fresh:null},
-      {camp:"부산2",codes:["724C01","724C02","724C03","724C04","901C01","901C02"],bae:{w:0,s:0,c:502,m:0,pdd:0},fresh:null},
-      {camp:"부산3",codes:["405A01","405A02","405A03","405B00"],bae:{w:0,s:0,c:342,m:0,pdd:0},fresh:null},
-      {camp:"부산2",codes:["916A01","916A02","916B01","916B02","916C01","916D01","916D02","916D03"],bae:{w:0,s:0,c:271,m:0,pdd:0},fresh:null},
-      {camp:"부산2",codes:["816A01","816A02","816B03"],bae:{w:0,s:0,c:228,m:0,pdd:0},fresh:null}
+    "routes": [
+      {
+        "camp": "김해1",
+        "codes": [
+          "418A01",
+          "418B01",
+          "418C01",
+          "418D01"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 0,
+          "c": 492,
+          "m": 1,
+          "pdd": 1
+        },
+        "fresh": null
+      },
+      {
+        "camp": "김해1",
+        "codes": [
+          "420A01",
+          "420A02",
+          "420A03",
+          "420B01",
+          "420B02",
+          "420C01",
+          "420D01",
+          "420D02"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 0,
+          "c": 413,
+          "m": 0,
+          "pdd": 0
+        },
+        "fresh": null
+      },
+      {
+        "camp": "부산4",
+        "codes": [
+          "235A01",
+          "235A02",
+          "235B01",
+          "235C01",
+          "235D01"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 0,
+          "c": 475,
+          "m": 5,
+          "pdd": 5
+        },
+        "fresh": null
+      },
+      {
+        "camp": "부산2",
+        "codes": [
+          "816B01",
+          "816C01",
+          "816D01"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 0,
+          "c": 380,
+          "m": 2,
+          "pdd": 2
+        },
+        "fresh": null
+      },
+      {
+        "camp": "부산3",
+        "codes": [
+          "405C00",
+          "405D00"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 0,
+          "c": 217,
+          "m": 1,
+          "pdd": 1
+        },
+        "fresh": null
+      },
+      {
+        "camp": "부산3",
+        "codes": [
+          "603A01",
+          "603A02",
+          "603A03",
+          "603B01",
+          "603B02",
+          "603C01",
+          "603C02",
+          "603D01",
+          "603D02"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 0,
+          "c": 437,
+          "m": 1,
+          "pdd": 1
+        },
+        "fresh": null
+      },
+      {
+        "camp": "부산4",
+        "codes": [
+          "234A01",
+          "234B01",
+          "234B02",
+          "234C01",
+          "234D01"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 0,
+          "c": 252,
+          "m": 1,
+          "pdd": 1
+        },
+        "fresh": null
+      },
+      {
+        "camp": "부산2",
+        "codes": [
+          "804A00",
+          "804A01",
+          "804A03",
+          "804B00",
+          "804C00",
+          "804D00"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 0,
+          "c": 433,
+          "m": 1,
+          "pdd": 1
+        },
+        "fresh": null
+      },
+      {
+        "camp": "부산2",
+        "codes": [
+          "815A01",
+          "815B01",
+          "815B02",
+          "815C01",
+          "815C02",
+          "815D01",
+          "815D02"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 0,
+          "c": 571,
+          "m": 0,
+          "pdd": 0
+        },
+        "fresh": null
+      },
+      {
+        "camp": "부산3",
+        "codes": [
+          "002A01",
+          "002A03",
+          "002A04",
+          "002A05",
+          "002B01",
+          "002B02",
+          "002C01",
+          "002D01"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 0,
+          "c": 520,
+          "m": 0,
+          "pdd": 0
+        },
+        "fresh": null
+      },
+      {
+        "camp": "부산2",
+        "codes": [
+          "724C01",
+          "724C02",
+          "724C03",
+          "724C04",
+          "901C01",
+          "901C02"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 0,
+          "c": 502,
+          "m": 0,
+          "pdd": 0
+        },
+        "fresh": null
+      },
+      {
+        "camp": "부산3",
+        "codes": [
+          "405A01",
+          "405A02",
+          "405A03",
+          "405B00"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 0,
+          "c": 342,
+          "m": 0,
+          "pdd": 0
+        },
+        "fresh": null
+      },
+      {
+        "camp": "부산2",
+        "codes": [
+          "916A01",
+          "916A02",
+          "916B01",
+          "916B02",
+          "916C01",
+          "916D01",
+          "916D02",
+          "916D03"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 0,
+          "c": 271,
+          "m": 0,
+          "pdd": 0
+        },
+        "fresh": null
+      },
+      {
+        "camp": "부산2",
+        "codes": [
+          "816A01",
+          "816A02",
+          "816B03"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 0,
+          "c": 228,
+          "m": 0,
+          "pdd": 0
+        },
+        "fresh": null
+      }
     ]
   }
 };
-
 /* =========================================================================
    2) 퀵플렉스 스케줄 — 업무일별 · 캠프별 WAVE1 출근자와 배정 라우트
    (어드민 /ui/schedule · 2026-11-29 ~ 12-05 조회값 중 11-29 / 11-30)
    ========================================================================= */
 const SCHEDULE = {
   "2026-11-30": {
-    "부산2": { "김범주":["816C","816D"], "윤성희":["816A","816B"], "이성진":["916A","916B","916C","916D"],
-               "최정희":["724C"], "유연주":["815A","815B","815C","815D"], "채주예":["804A","804B","804C","804D"] },
-    "부산3": { "박경미":["405C","405D"], "오동건":["002A","002B","002C","002D"],
-               "박범진":["603A","603B","603C","603D"], "오동혁":["405A","405B"] },
-    "부산4": { "천각동":["234A","234B","234C","234D"], "박성화":["235A","235B","235C","235D"] }
+    "부산2": {
+      "김범주": [
+        "816C",
+        "816D"
+      ],
+      "윤성희": [
+        "816A",
+        "816B"
+      ],
+      "이성진": [
+        "916A",
+        "916B",
+        "916C",
+        "916D"
+      ],
+      "최정희": [
+        "724C"
+      ],
+      "유연주": [
+        "815A",
+        "815B",
+        "815C",
+        "815D"
+      ],
+      "채주예": [
+        "804A",
+        "804B",
+        "804C",
+        "804D"
+      ]
+    },
+    "부산3": {
+      "박경미": [
+        "405C",
+        "405D"
+      ],
+      "오동건": [
+        "002A",
+        "002B",
+        "002C",
+        "002D"
+      ],
+      "박범진": [
+        "603A",
+        "603B",
+        "603C",
+        "603D"
+      ],
+      "오동혁": [
+        "405A",
+        "405B"
+      ]
+    },
+    "부산4": {
+      "천각동": [
+        "234A",
+        "234B",
+        "234C",
+        "234D"
+      ],
+      "박성화": [
+        "235A",
+        "235B",
+        "235C",
+        "235D"
+      ]
+    },
+    "김해1": {
+      "손민혁": [
+        "418A",
+        "418B",
+        "418C",
+        "418D"
+      ],
+      "서효빈": [
+        "420A",
+        "420B",
+        "420C",
+        "420D"
+      ]
+    }
   },
   "2026-11-29": {
-    "부산2": { "윤성희":["816A","816B"], "하상부":["815A","815B","815C","815D"], "이성진":["916A","916B","916C","916D"],
-               "최정희":["724C"], "유연주":["816C","816D"], "채주예":["804A","804B","804C","804D"] },
-    "부산3": { "박경미":["405C","405D"], "박범진":["603A","603B","603C","603D"],
-               "서효빈":["002A","002B","002C","002D"], "오동혁":["405A","405B"] },
-    "부산4": { "박성화":["235A","235B","235C","235D"], "김민수":["234A","234B","234C","234D"] }
+    "부산2": {
+      "윤성희": [
+        "816A",
+        "816B"
+      ],
+      "하상부": [
+        "815A",
+        "815B",
+        "815C",
+        "815D"
+      ],
+      "이성진": [
+        "916A",
+        "916B",
+        "916C",
+        "916D"
+      ],
+      "최정희": [
+        "724C"
+      ],
+      "유연주": [
+        "816C",
+        "816D"
+      ],
+      "채주예": [
+        "804A",
+        "804B",
+        "804C",
+        "804D"
+      ]
+    },
+    "부산3": {
+      "박경미": [
+        "405C",
+        "405D"
+      ],
+      "박범진": [
+        "603A",
+        "603B",
+        "603C",
+        "603D"
+      ],
+      "서효빈": [
+        "002A",
+        "002B",
+        "002C",
+        "002D"
+      ],
+      "오동혁": [
+        "405A",
+        "405B"
+      ]
+    },
+    "부산4": {
+      "박성화": [
+        "235A",
+        "235B",
+        "235C",
+        "235D"
+      ],
+      "김민수": [
+        "234A",
+        "234B",
+        "234C",
+        "234D"
+      ]
+    },
+    "김해1": {
+      "유주호": [
+        "418A",
+        "418B",
+        "418C",
+        "418D"
+      ],
+      "박한주": [
+        "420A",
+        "420B",
+        "420C",
+        "420D"
+      ]
+    }
   }
 };
-
 /* ---------- helpers ---------- */
 const CAMPS = [
   { name:"부산2", dot:"#ec4899", short:"2" },
   { name:"부산3", dot:"#8b5cf6", short:"3" },
-  { name:"부산4", dot:"#f43f5e", short:"4" }
+  { name:"부산4", dot:"#f43f5e", short:"4" },
+  { name:"김해1", dot:"#0ea5e9", short:"김", sub:"418·420" }
 ];
 const CAMP_MAP = Object.fromEntries(CAMPS.map(c => [c.name, c]));
 const DATES = Object.keys(DATA).sort().reverse();
@@ -527,7 +1330,7 @@ function ringSvg(value, color){
 function renderCampCards(){
   const camps = visibleCamps();
   document.getElementById("campHint").textContent =
-    state.camp === "전체" ? "부산2 · 부산3 · 부산4 합산" : state.camp + " 단일 캠프";
+    state.camp === "전체" ? "부산2 · 부산3 · 부산4 · 김해1(418·420) 합산" : state.camp + " 단일 캠프";
   document.getElementById("camps").innerHTML = camps.map(c => {
     const b = sumBae(c.routes), f = sumFresh(c.routes), rt = rate(b);
     const drivers = Object.keys((SCHEDULE[state.date] || {})[c.name] || {});
@@ -537,7 +1340,7 @@ function renderCampCards(){
           <div class="badge">${c.short}</div>
           <div>
             <h3>${c.name}</h3>
-            <p>야간 WAVE1 · 라우트 ${c.routes.length}개 · 출근 ${drivers.length}명</p>
+            <p>야간 WAVE1 · 라우트 ${c.routes.length}개 · 출근 ${drivers.length}명${c.sub ? ` · ${c.sub}` : ""}</p>
           </div>
         </div>
         <div class="ring">${ringSvg(rt, c.dot)}<div class="ring-txt">${pct(rt)}</div></div>
@@ -653,7 +1456,7 @@ function renderHeader(){
   badge.classList.toggle("closed", !day.live);
   document.getElementById("liveText").textContent = day.live ? "LIVE" : "마감";
   document.getElementById("stamp").textContent = "· " + day.updated;
-  document.title = `GMLOG · 부산2·3·4 야간 배송 관제 · ${day.label}`;
+  document.title = `GMLOG · 부산2·3·4·김해1 야간 배송 관제 · ${day.label}`;
 }
 
 function renderAll(){ renderHeader(); renderDates(); renderKpis(); renderCampCards(); renderRoutes(); }
