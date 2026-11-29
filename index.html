@@ -229,6 +229,20 @@
   .settle-head .cycle .nx{font-weight:400;color:var(--muted-2);letter-spacing:0}
   .settle-head .stamp{margin-left:auto;font-size:11.5px;color:var(--muted-2);font-variant-numeric:tabular-nums}
   .settle-body{padding:20px 22px 22px;display:grid;gap:16px}
+  .settle-filter{display:flex;gap:7px;flex-wrap:wrap}
+  .settle-filter button{appearance:none;font:inherit;font-size:12.5px;font-weight:600;color:var(--txt-2);
+    padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;
+    display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+    transition:background .15s,border-color .15s,color .15s}
+  .settle-filter button small{font-weight:500;font-size:11px;color:var(--muted-2);font-variant-numeric:tabular-nums}
+  .settle-filter button:hover{border-color:#c7c7cc}
+  .settle-filter button[aria-selected="true"]{background:var(--txt);border-color:var(--txt);color:#fff}
+  .settle-filter button[aria-selected="true"] small{color:rgba(255,255,255,.72)}
+  .settle-filter button:disabled{opacity:.38;cursor:default}
+  @media (max-width:520px){
+    .settle-filter{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+    .settle-filter button{padding:7px 11px;font-size:12px}
+  }
   .settle-pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .settle-pick .lb{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2);font-weight:600}
   .settle-pick .selwrap{position:relative;flex:1 1 260px;max-width:340px}
@@ -645,12 +659,13 @@
         <span class="stamp" id="settleStamp"></span>
       </div>
       <div class="settle-body">
+        <div class="settle-filter" id="settleFilter" role="tablist" aria-label="캠프·구분 선택"></div>
         <div class="settle-pick">
           <span class="lb">기사</span>
           <div class="selwrap">
             <select id="settleSelect" aria-label="정산 기사 선택"></select>
           </div>
-          <span class="hint">이름을 선택하면 이번 정산 주기 누적이 바로 나옵니다</span>
+          <span class="hint">캠프를 고르면 그 캠프 기사만 나옵니다 · 이름을 선택하면 이번 주기 누적이 바로 나옵니다</span>
         </div>
         <div class="settle-result" id="settleResult"></div>
       </div>
@@ -667,7 +682,7 @@
       <div class="sched-body">
         <div class="sched-top">
           <div class="seg week" id="weekSeg" role="tablist" aria-label="주차 선택"></div>
-          <button type="button" class="btn-dl" id="xlsBtn" title="선택한 주차의 부산1 야간(류우준·이재종) + 야간 WAVE1 23명 + 주간 WAVE2 부산2 5명 전체를 퀵플렉스 어드민 스케줄 업로드용 .xlsx 한 파일로 내려받습니다">📥 엑셀 다운로드</button>
+          <button type="button" class="btn-dl" id="xlsBtn" title="선택한 주차의 부산1 야간(류우준·이재종) + 김해1 야간(안준상·김대원·김영근·정성민·김준표) + 야간 WAVE1 23명 + 주간 WAVE2 부산2 5명 전체를 퀵플렉스 어드민 스케줄 업로드용 .xlsx 한 파일로 내려받습니다">📥 엑셀 다운로드</button>
         </div>
         <div class="settle-pick">
           <span class="lb">기사</span>
@@ -3827,7 +3842,43 @@ function renderHeader(){
 function renderAll(){ renderHeader(); renderDates(); renderKpis(); renderCampCards(); renderW2Ref(); applyView(); }
 
 /* ---------- 월급 정산 누적 렌더링 ---------- */
-const settleState = { name: "" };
+const settleState = { name: "", group: "all" };
+/* 캠프별·백업기사별 필터 — 이름 목록은 고정 배정 기준(시트·카톡 보고로 확인) */
+const SETTLE_GROUPS = [
+  { key: "all",     label: "전체",       names: null },
+  { key: "busan1",  label: "부산1",      names: ["류우준", "이재종"] },
+  { key: "busan2n", label: "부산2 야간", names: ["이성진", "최정희", "윤성희", "하상부", "채주예", "김범주"] },
+  { key: "busan2d", label: "부산2 주간", names: ["이용인", "정보혜", "이준석", "김동진", "성현경"] },
+  { key: "busan3",  label: "부산3",      names: ["박경미", "오동건", "이현탁", "이상민"] },
+  { key: "busan4",  label: "부산4",      names: ["천각동", "박성화"] },
+  { key: "gimhae1", label: "김해1",      names: ["손민혁", "박한주", "박규남", "박현주", "김민수", "안준상", "김대원", "김영근", "정성민"] },
+  { key: "backup",  label: "백업기사",   names: ["유연주", "박범진", "서효빈", "오동혁", "유주호", "이정민", "김준표"] }
+];
+function settleGroupDrivers(){
+  const g = SETTLE_GROUPS.find(x => x.key === settleState.group) || SETTLE_GROUPS[0];
+  const list = settleDrivers();
+  if (!g.names) return list;
+  const order = new Map(g.names.map((n, i) => [n, i]));
+  return list.filter(d => order.has(d.name)).sort((a, b) => order.get(a.name) - order.get(b.name));
+}
+function renderSettleFilter(){
+  const box = document.getElementById("settleFilter");
+  if (!box) return;
+  const all = settleDrivers();
+  box.innerHTML = SETTLE_GROUPS.map(g => {
+    const n = g.names ? all.filter(d => g.names.indexOf(d.name) >= 0).length : all.length;
+    return `<button type="button" role="tab" data-group="${g.key}" aria-selected="${settleState.group === g.key}"${n ? "" : " disabled"}>${g.label}<small>${n}</small></button>`;
+  }).join("");
+  box.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    if (settleState.group === b.dataset.group) return;
+    settleState.group = b.dataset.group;
+    const list = settleGroupDrivers();
+    settleState.name = (settleState.group !== "all" && list.length)
+      ? list[0].name
+      : (list.some(d => d.name === settleState.name) ? settleState.name : "");
+    renderSettlement();
+  }));
+}
 const dotDate = v => String(v || "").slice(0, 10).replace(/-/g, ".");
 const isRankingExcluded = d => !!(d && (d.exclude_from_ranking || d.wave === "W2"));
 function settleDrivers(){
@@ -3931,6 +3982,13 @@ function schedForDriver(d, iso){
   if (b1) {
     if (b1 === "휴무" || b1 === "미입차") return "off";
     const lb = b1Label(b1);
+    if (lb) return "route:" + lb;
+  }
+  /* 🚚 김해1(311·410) — 안준상·김대원·정성민·김영근 + 김준표 백업 */
+  const gh1 = gh1CellFor(d.name, iso);
+  if (gh1) {
+    if (gh1 === "휴무" || gh1 === "미입차") return "off";
+    const lb = compactSubroutes(w2ExpandRoutes(gh1));
     if (lb) return "route:" + lb;
   }
   const wk = WEEKLY;
@@ -4129,16 +4187,18 @@ function renderSettlement(){
     `정산 주기 <b>${dotDate(s.period_start) || "–"} ~ ${dotDate(s.period_end) || "–"}</b><span class="nx">· 다음 주기부터 매월 26일~25일</span>`;
   const stamp = document.getElementById("settleStamp");
   if (stamp) stamp.textContent = s.updated ? `갱신 · ${s.updated}` : "";
+  renderSettleFilter();
   const sel = document.getElementById("settleSelect");
   if (sel) {
-    const drivers = settleDrivers();
+    const drivers = settleGroupDrivers();
     const dayDrivers = drivers.filter(d => isRankingExcluded(d));
     const nightDrivers = drivers.filter(d => !isRankingExcluded(d));
     const opt = d => `<option value="${d.name}">${d.name}</option>`;
     sel.innerHTML = `<option value="">기사 이름을 선택하세요</option>`
       + (nightDrivers.length ? `<optgroup label="🌙 야간 (WAVE1)">${nightDrivers.map(opt).join("")}</optgroup>` : "")
       + (dayDrivers.length ? `<optgroup label="☀️ 주간 (WAVE2)">${dayDrivers.map(opt).join("")}</optgroup>` : "");
-    settleState.name = drivers.some(d => d.name === settleState.name) ? settleState.name : "";
+    if (!drivers.some(d => d.name === settleState.name))
+      settleState.name = (settleState.group !== "all" && drivers.length) ? drivers[0].name : "";
     sel.value = settleState.name;
   }
   renderSettleResult();
@@ -4212,7 +4272,7 @@ const PREFIX_CAMP = {
   "311": "김해1", "418": "김해1", "420": "김해1"
 };
 let WEEKLY = (typeof WEEKLY_SCHEDULE !== "undefined") ? WEEKLY_SCHEDULE : null;
-const schedState = { week: 0, name: "", live: false, loading: false, syncedAt: 0, liveW2: false, loadingW2: false, syncedW2At: 0, liveB1: false, loadingB1: false, syncedB1At: 0 };
+const schedState = { week: 0, name: "", live: false, loading: false, syncedAt: 0, liveW2: false, loadingW2: false, syncedW2At: 0, liveB1: false, loadingB1: false, syncedB1At: 0, liveGH1: false, loadingGH1: false, syncedGH1At: 0 };
 
 /* ---------- ☀️ 부산2 WAVE2(주간) 근무스케줄 — Google Sheets 실시간 + 성현경 백업 배정 규칙 ---------- */
 const SHEET_W2_ID = "1gyjQNAaZn0x2zDZA8yf16plJfZMR5TbHm9d7RfXcrdw";
@@ -4782,6 +4842,165 @@ async function loadSheetB1(force) {
   if (typeof refreshSettleCal === "function") refreshSettleCal();
 }
 
+/* =========================================================================
+   🚚 김해1 야간(311·410) 근무스케줄 — Google Sheets 실시간 + 배정 규칙
+   · 안준상(annjs0413) : 입차 → 311B·C / 미입차 → 휴무
+   · 김대원(ooowonooo) : 입차 → 311A·D / 미입차 → 휴무
+   · 정성민(jsm6319)   : 입차 → 410A·D / 미입차 → 휴무
+   · 김영근(roniiel)   : 입차 → 410B·C / 미입차 → 휴무
+   · 김준표(kim7475, 백업)
+       안준상·김대원 둘 다 미입차 → 311A·B·C (311D는 김민수)
+       정성민 미입차 → 410A·D · 김영근 미입차 → 410B·C · 그 외 → 휴무
+========================================================================= */
+const SHEET_GH1_ID = "1eo7tetVzoDHkgN1zjjeKbbmjrlLXXxy-M0BiTHi8_ck";
+const SHEET_GH1_URL = {
+  gviz: "https://docs.google.com/spreadsheets/d/" + SHEET_GH1_ID + "/gviz/tq?tqx=out:json",
+  csv:  "https://docs.google.com/spreadsheets/d/" + SHEET_GH1_ID + "/export?format=csv"
+};
+const GH1_CAMP = "김해1";
+const GH1_WAVE = "WAVE1(야간)";
+const GH1_TITLE = "지엠로지스틱스 김해1캠프(W1)_4주 근무스케줄";
+const GH1_FIXED = [
+  { name: "안준상", id: "annjs0413", route: "311B,311C" },
+  { name: "김대원", id: "ooowonooo", route: "311A,311D" },
+  { name: "정성민", id: "jsm6319", route: "410A,410D" },
+  { name: "김영근", id: "roniiel", route: "410B,410C" }
+];
+const GH1_BACKUP = { name: "김준표", id: "kim7475" };
+const GH1_ID = Object.fromEntries(GH1_FIXED.concat([GH1_BACKUP]).map(d => [d.name, d.id]));
+
+/* 시트 상태(입차/미입차) → 그 날 배정 (김해1 규칙) */
+function gh1AssignDay(stat, i) {
+  const st = n => String(((stat || {})[n] || [])[i] || "").trim();
+  const out = {};
+  GH1_FIXED.forEach(f => { out[f.name] = st(f.name) === "입차" ? f.route : "휴무"; });
+  if (st(GH1_BACKUP.name) !== "입차") out[GH1_BACKUP.name] = "휴무";
+  else if (st("안준상") !== "입차" && st("김대원") !== "입차") out[GH1_BACKUP.name] = "311A,311B,311C";
+  else if (st("정성민") !== "입차") out[GH1_BACKUP.name] = "410A,410D";
+  else if (st("김영근") !== "입차") out[GH1_BACKUP.name] = "410B,410C";
+  else out[GH1_BACKUP.name] = "휴무";
+  return out;
+}
+/* 시트 상태 → {days, weeks, status, drivers(고정 4명), backup(김준표)} */
+function gh1Build(raw) {
+  if (!raw || !Array.isArray(raw.days) || !raw.days.length) return null;
+  const days = raw.days, status = raw.status || {};
+  let weeks = (Array.isArray(raw.weeks) && raw.weeks.length) ? raw.weeks : null;
+  if (!weeks) {
+    weeks = [];
+    for (let i = 0; i + 7 <= days.length; i += 7) weeks.push({ no: weeks.length + 1, start: days[i], end: days[i + 6] });
+  }
+  const assigns = days.map((iso, i) => gh1AssignDay(status, i));
+  const drivers = GH1_FIXED.map(f => {
+    const cells = assigns.map(a => a[f.name] || "");
+    const counts = weeks.map(w => days.reduce((n, iso, i) =>
+      (iso >= w.start && iso <= w.end && cells[i] && cells[i] !== "휴무" ? n + 1 : n), 0));
+    return { name: f.name, id: f.id, counts, cells };
+  });
+  const backup = {};
+  backup[GH1_BACKUP.name] = assigns.map(a => a[GH1_BACKUP.name] || "");
+  return { sheet_id: raw.sheet_id || SHEET_GH1_ID, title: raw.title || GH1_TITLE,
+    updated: raw.updated || kstNow(), days, weeks, status, drivers, backup, built: true };
+}
+/* 시트(행 배열) → 김해1 스케줄 */
+function parseGimhae1(rows) {
+  if (!rows || !rows.length) return null;
+  let di = -1, off = 1, days = [];
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i] || [];
+    const o = r.findIndex(c => sheetToIso(c));
+    const ds = r.map(sheetToIso).filter(Boolean);
+    if (o >= 0 && ds.length >= 7) { di = i; off = o; days = ds; break; }
+  }
+  if (di < 0 || days.length < 7) return null;
+  const status = {};
+  rows.slice(di + 1).forEach(r => {
+    const label = String(r[(off > 0 ? off - 1 : 0)] || "").trim();
+    const m = /^([가-힣]{2,5})\s*\(\s*([\d\s/]+)\)\s*$/.exec(label);
+    if (!m) return;
+    const cells = [];
+    for (let i = 0; i < days.length; i++) cells.push(String(r[off + i] == null ? "" : r[off + i]).trim());
+    status[m[1]] = cells;
+  });
+  if (!status[GH1_BACKUP.name]) return null;
+  return gh1Build({ sheet_id: SHEET_GH1_ID, title: GH1_TITLE, updated: kstNow(), days, status });
+}
+/* 실시간 fetch 실패 시 쓰는 스냅샷 (data.json gimhae1_schedule 과 동일) */
+const GIMHAE1_SCHEDULE_RAW = {"sheet_id":"1eo7tetVzoDHkgN1zjjeKbbmjrlLXXxy-M0BiTHi8_ck","title":"지엠로지스틱스 김해1캠프(W1)_4주 근무스케줄","days":["2026-11-29","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26"],"weeks":[{"no":1,"start":"2026-11-29","end":"2026-12-05"},{"no":2,"start":"2026-12-06","end":"2026-12-12"},{"no":3,"start":"2026-12-13","end":"2026-12-19"},{"no":4,"start":"2026-12-20","end":"2026-12-26"}],"status":{"안준상":["입차","미입차","미입차","입차","입차","입차","입차","입차","미입차","미입차","입차","입차","입차","입차","입차","미입차","미입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차"],"김대원":["입차","미입차","미입차","입차","입차","입차","입차","입차","미입차","미입차","입차","입차","입차","입차","입차","미입차","미입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차"],"정성민":["입차","입차","입차","입차","입차","미입차","미입차","입차","입차","입차","입차","입차","미입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차"],"김영근":["미입차","입차","입차","입차","미입차","입차","입차","미입차","입차","입차","입차","입차","입차","미입차","미입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차"],"김준표":["입차","입차","입차","미입차","입차","입차","입차","입차","입차","입차","미입차","미입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차"]},"drivers":[{"name":"안준상","id":"annjs0413","counts":[5,5,5,7],"cells":["311B,311C","휴무","휴무","311B,311C","311B,311C","311B,311C","311B,311C","311B,311C","휴무","휴무","311B,311C","311B,311C","311B,311C","311B,311C","311B,311C","휴무","휴무","311B,311C","311B,311C","311B,311C","311B,311C","311B,311C","311B,311C","311B,311C","311B,311C","311B,311C","311B,311C","311B,311C"]},{"name":"김대원","id":"ooowonooo","counts":[5,5,5,7],"cells":["311A,311D","휴무","휴무","311A,311D","311A,311D","311A,311D","311A,311D","311A,311D","휴무","휴무","311A,311D","311A,311D","311A,311D","311A,311D","311A,311D","휴무","휴무","311A,311D","311A,311D","311A,311D","311A,311D","311A,311D","311A,311D","311A,311D","311A,311D","311A,311D","311A,311D","311A,311D"]},{"name":"정성민","id":"jsm6319","counts":[5,6,7,7],"cells":["410A,410D","410A,410D","410A,410D","410A,410D","410A,410D","휴무","휴무","410A,410D","410A,410D","410A,410D","410A,410D","410A,410D","휴무","410A,410D","410A,410D","410A,410D","410A,410D","410A,410D","410A,410D","410A,410D","410A,410D","410A,410D","410A,410D","410A,410D","410A,410D","410A,410D","410A,410D","410A,410D"]},{"name":"김영근","id":"roniiel","counts":[5,5,6,7],"cells":["휴무","410B,410C","410B,410C","410B,410C","휴무","410B,410C","410B,410C","휴무","410B,410C","410B,410C","410B,410C","410B,410C","410B,410C","휴무","휴무","410B,410C","410B,410C","410B,410C","410B,410C","410B,410C","410B,410C","410B,410C","410B,410C","410B,410C","410B,410C","410B,410C","410B,410C","410B,410C"]}],"backup":{"김준표":["410B,410C","311A,311B,311C","311A,311B,311C","휴무","410B,410C","410A,410D","410A,410D","410B,410C","311A,311B,311C","311A,311B,311C","휴무","휴무","410A,410D","410B,410C","410B,410C","311A,311B,311C","311A,311B,311C","휴무","휴무","휴무","휴무","휴무","휴무","휴무","휴무","휴무","휴무","휴무"]},"updated":"11-30 08:55 KST"};
+let GIMHAE1 = gh1Build(GIMHAE1_SCHEDULE_RAW);
+
+/* 이름·날짜 → 김해1 배정 셀 ("311B,311C" / "휴무" / "" = 김해1 배정 없음) */
+function gh1CellFor(name, iso) {
+  if (!GIMHAE1) return "";
+  const i = (GIMHAE1.days || []).indexOf(iso);
+  if (i < 0) return "";
+  const row = (GIMHAE1.drivers || []).find(d => d.name === name);
+  if (row) return String((row.cells || [])[i] || "").trim();
+  const bk = GIMHAE1.backup && GIMHAE1.backup[name];
+  return Array.isArray(bk) ? String(bk[i] || "").trim() : "";
+}
+/* 김준표 처럼 backup 만 있는 기사의 4주 합계 */
+function gh1BackupCounts() {
+  const out = {};
+  const bk = (GIMHAE1 && GIMHAE1.backup) || {};
+  Object.keys(bk).forEach(name => {
+    const cells = bk[name] || [];
+    out[name] = ((GIMHAE1 && GIMHAE1.weeks) || []).map(w => (GIMHAE1.days || []).reduce((n, iso, i) =>
+      (iso >= w.start && iso <= w.end && cells[i] && cells[i] !== "휴무" ? n + 1 : n), 0));
+  });
+  return out;
+}
+/* 김해1 시트 → 실시간 탭 기사 매칭(SCHEDULE) 보강 */
+function gh1ApplySchedule() {
+  if (!GIMHAE1 || typeof SCHEDULE === "undefined") return;
+  const days = GIMHAE1.days || [];
+  days.forEach((iso, i) => {
+    if (!SCHEDULE[iso]) return;
+    const map = {};
+    (GIMHAE1.drivers || []).forEach(drv => {
+      const cell = String((drv.cells || [])[i] || "").trim();
+      if (cell && cell !== "휴무" && cell !== "미입차") map[drv.name] = w2ExpandRoutes(cell);
+    });
+    const bk = (GIMHAE1.backup && GIMHAE1.backup[GH1_BACKUP.name]) || [];
+    const bcell = String(bk[i] || "").trim();
+    if (bcell && bcell !== "휴무" && bcell !== "미입차") map[GH1_BACKUP.name] = w2ExpandRoutes(bcell);
+    SCHEDULE[iso][GH1_CAMP] = Object.assign({}, SCHEDULE[iso][GH1_CAMP] || {}, map);
+  });
+}
+/* 김해1 시트 실시간 fetch (실패하면 내장·data.json 스냅샷 유지) */
+async function loadSheetGH1(force) {
+  if (schedState.loadingGH1) return;
+  const now = Date.now();
+  if (!force && schedState.syncedGH1At && now - schedState.syncedGH1At < 60000) return;
+  schedState.loadingGH1 = true;
+  let next = null;
+  try {
+    const res = await fetch(SHEET_GH1_URL.gviz + "&_=" + now, { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    next = parseGimhae1(gvizRows(await res.text()));
+    if (!next) throw new Error("parse");
+  } catch (e) {
+    next = null;
+    try {
+      const res2 = await fetch(SHEET_GH1_URL.csv + "&_=" + now, { cache: "no-store" });
+      if (!res2.ok) throw new Error("HTTP " + res2.status);
+      next = parseGimhae1(parseCsvText(await res2.text()));
+      if (!next) throw new Error("parse");
+    } catch (e2) { next = null; }
+  }
+  schedState.loadingGH1 = false;
+  if (next) {
+    GIMHAE1 = next;
+    schedState.liveGH1 = true;
+    schedState.syncedGH1At = Date.now();
+  } else {
+    schedState.liveGH1 = false;
+  }
+  gh1ApplySchedule();
+  renderSchedule();
+  if (typeof refreshSettleCal === "function") refreshSettleCal();
+}
+
 /* "816CD" → ["816C","816D"] · "816CD,815CD" → ["816C","816D","815C","815D"] */
 function w2ExpandRoutes(cell) {
   const out = [];
@@ -5050,11 +5269,15 @@ function schedDays() {
 function schedList() {
   const out = [];
   ((BUSAN1 && BUSAN1.drivers) || []).forEach(d => { if (!out.some(x => x.name === d.name)) out.push({ name: d.name, wave: "WAVE1", camp: B1_CAMP }); });
+  ((GIMHAE1 && GIMHAE1.drivers) || []).forEach(d => { if (!out.some(x => x.name === d.name)) out.push({ name: d.name, wave: "WAVE1", camp: GH1_CAMP }); });
+  if (GIMHAE1 && GIMHAE1.backup) Object.keys(GIMHAE1.backup).forEach(n => {
+    if (!out.some(x => x.name === n)) out.push({ name: n, wave: "WAVE1", camp: GH1_CAMP });
+  });
   ((WEEKLY && WEEKLY.drivers) || []).forEach(d => { if (!out.some(x => x.name === d.name)) out.push({ name: d.name, wave: "WAVE1" }); });
   ((DAYTIME && DAYTIME.drivers) || []).forEach(d => { if (!out.some(x => x.name === d.name)) out.push({ name: d.name, wave: "WAVE2" }); });
+  const pri = c => c === B1_CAMP ? 0 : (c === GH1_CAMP ? 1 : 2);
   return out.sort((a, b) => (a.wave === b.wave)
-    ? ((a.camp === B1_CAMP ? 0 : 1) - (b.camp === B1_CAMP ? 0 : 1))
-      || String(a.name).localeCompare(String(b.name), "ko")
+    ? (pri(a.camp) - pri(b.camp)) || String(a.name).localeCompare(String(b.name), "ko")
     : (a.wave === "WAVE1" ? -1 : 1));
 }
 /* 서효빈처럼 부산1 백업이 있는 기사는 23명 시트 셀에 백업 배정을 덮어쓴다 */
@@ -5071,6 +5294,10 @@ function nightCellsWithBackup(name, cells) {
 function schedDriver(name) {
   const b1 = ((BUSAN1 && BUSAN1.drivers) || []).find(d => d.name === name);
   if (b1) return { name: b1.name, counts: b1.counts, cells: b1.cells, wave: "WAVE1", camp: B1_CAMP };
+  const gh1 = ((GIMHAE1 && GIMHAE1.drivers) || []).find(d => d.name === name);
+  if (gh1) return { name: gh1.name, counts: gh1.counts, cells: gh1.cells, wave: "WAVE1", camp: GH1_CAMP };
+  const gh1bk = (GIMHAE1 && GIMHAE1.backup && GIMHAE1.backup[name]) || null;
+  if (Array.isArray(gh1bk)) return { name, counts: gh1BackupCounts()[name] || [], cells: gh1bk, wave: "WAVE1", camp: GH1_CAMP };
   const night = ((WEEKLY && WEEKLY.drivers) || []).find(d => d.name === name);
   if (night) return { name: night.name, counts: night.counts,
     cells: nightCellsWithBackup(night.name, night.cells), wave: "WAVE1" };
@@ -5096,8 +5323,8 @@ function renderSchedule() {
   if (!seg) return;
   const wk = schedWeeks();
   const drivers = schedList();
-  const isLive = !!(schedState.live || schedState.liveW2 || schedState.liveB1);
-  const stamp = (schedState.liveB1 && BUSAN1 && BUSAN1.updated) || (schedState.live && WEEKLY && WEEKLY.updated) || (schedState.liveW2 && DAYTIME && DAYTIME.updated) || "";
+  const isLive = !!(schedState.live || schedState.liveW2 || schedState.liveB1 || schedState.liveGH1);
+  const stamp = (schedState.liveGH1 && GIMHAE1 && GIMHAE1.updated) || (schedState.liveB1 && BUSAN1 && BUSAN1.updated) || (schedState.live && WEEKLY && WEEKLY.updated) || (schedState.liveW2 && DAYTIME && DAYTIME.updated) || "";
   if (!wk.length || !drivers.length) {
     seg.innerHTML = "";
     document.getElementById("schedPerson").innerHTML = "";
@@ -5120,10 +5347,12 @@ function renderSchedule() {
     if (!drivers.some(d => d.name === schedState.name)) schedState.name = drivers[0].name;
     const optOf = list => list.map(d => `<option value="${d.name}">${d.name}</option>`).join("");
     const b1List = drivers.filter(d => d.camp === B1_CAMP);
-    const n1List = drivers.filter(d => d.wave === "WAVE1" && d.camp !== B1_CAMP);
+    const gh1List = drivers.filter(d => d.camp === GH1_CAMP);
+    const n1List = drivers.filter(d => d.wave === "WAVE1" && d.camp !== B1_CAMP && d.camp !== GH1_CAMP);
     const n2List = drivers.filter(d => d.wave === "WAVE2");
     sel.innerHTML =
       (b1List.length ? `<optgroup label="🚌 부산1 야간 · 류우준·이재종 (${b1List.length}명)">${optOf(b1List)}</optgroup>` : "") +
+      (gh1List.length ? `<optgroup label="🚚 김해1 야간 · 안준상·김대원·김영근·정성민·김준표 (${gh1List.length}명)">${optOf(gh1List)}</optgroup>` : "") +
       (n1List.length ? `<optgroup label="🌙 야간 WAVE1 · ${n1List.length}명">${optOf(n1List)}</optgroup>` : "") +
       (n2List.length ? `<optgroup label="☀️ 주간 WAVE2 · 부산2 ${n2List.length}명">${optOf(n2List)}</optgroup>` : "");
     sel.value = schedState.name;
@@ -5154,7 +5383,7 @@ function renderSchedWeek() {
   const today = isoToday();
   person.innerHTML = `
     <span class="nm">${drv.name}</span>
-    <span class="wk">${drv.wave === "WAVE2" ? "☀️ 주간 · 부산2" : drv.camp === B1_CAMP ? "🚌 야간 · 부산1(102)" : "🌙 야간"} · ${wk.no}주차 · ${shortMD(wk.start)} ~ ${shortMD(wk.end)}</span>
+    <span class="wk">${drv.wave === "WAVE2" ? "☀️ 주간 · 부산2" : drv.camp === B1_CAMP ? "🚌 야간 · 부산1(102)" : drv.camp === GH1_CAMP ? "🚚 야간 · 김해1(311·410)" : "🌙 야간"} · ${wk.no}주차 · ${shortMD(wk.start)} ~ ${shortMD(wk.end)}</span>
     <span class="wd">이 주 <b>${weekDays}</b>일 출근</span>
     ${all4 ? `<span class="tot">4주 합계 <b>${all4}일</b></span>` : ""}`;
   const rows = days.slice(start, start + 7).map((iso, i) => {
@@ -5368,6 +5597,48 @@ function qfBuildRows(weekIdx) {
       }
     });
   }
+  /* ── 🚚 김해1 야간(311·410) — 안준상·김대원·정성민·김영근 (+ 김준표 백업) ── */
+  if (GIMHAE1 && Array.isArray(GIMHAE1.days)) {
+    const i0 = GIMHAE1.days.indexOf(w.start);
+    const start = i0 >= 0 ? i0 : wi * 7;
+    (GIMHAE1.drivers || []).forEach(drv => {
+      const id = drv.id || GH1_ID[drv.name];
+      if (!id) return;
+      for (let i = 0; i < 7; i++) {
+        const iso = GIMHAE1.days[start + i];
+        if (!iso) continue;
+        const cell = String((drv.cells || [])[start + i] == null ? "" : drv.cells[start + i]).trim();
+        if (!cell) continue;
+        skip.add(drv.name + "|" + iso);
+        if (cell === "휴무" || cell === "미입차") {
+          rows.push({ date: iso, camp: GH1_CAMP, name: drv.name, id, status: "휴무", turn: "", routes: "", wave: GH1_WAVE });
+          continue;
+        }
+        const routes = w2ExpandRoutes(cell);
+        if (!routes.length) continue;
+        rows.push({ date: iso, camp: GH1_CAMP, name: drv.name, id, status: "출근", turn: QF.turn, routes: routes.join(","), wave: GH1_WAVE });
+      }
+    });
+    const bk = GIMHAE1.backup || {};
+    Object.keys(bk).forEach(name => {
+      const id = GH1_ID[name] || QF.ids[name];
+      if (!id || !Array.isArray(bk[name])) return;
+      for (let i = 0; i < 7; i++) {
+        const iso = GIMHAE1.days[start + i];
+        if (!iso) continue;
+        const cell = String(bk[name][start + i] == null ? "" : bk[name][start + i]).trim();
+        if (!cell) continue;
+        skip.add(name + "|" + iso);
+        if (cell === "휴무" || cell === "미입차") {
+          rows.push({ date: iso, camp: GH1_CAMP, name, id, status: "휴무", turn: "", routes: "", wave: GH1_WAVE });
+          continue;
+        }
+        const routes = w2ExpandRoutes(cell);
+        if (!routes.length) continue;
+        rows.push({ date: iso, camp: GH1_CAMP, name, id, status: "출근", turn: QF.turn, routes: routes.join(","), wave: GH1_WAVE });
+      }
+    });
+  }
   /* ── 야간 WAVE1 (부산3 4주 시트 23명) ── */
   if (WEEKLY && Array.isArray(WEEKLY.drivers) && Array.isArray(WEEKLY.days)) {
     const i0 = WEEKLY.days.indexOf(w.start);
@@ -5449,7 +5720,7 @@ function loadXLSX() {
 }
 
 function qfFileName(b) {
-  return `퀵플렉스업로드_전체_부산1+WAVE1+WAVE2_${b.week.no}주차_${b.week.start}_${b.week.end}.xlsx`;
+  return `퀵플렉스업로드_전체_부산1+김해1+WAVE1+WAVE2_${b.week.no}주차_${b.week.start}_${b.week.end}.xlsx`;
 }
 
 let xlsLabelTimer = 0;
@@ -5485,11 +5756,12 @@ async function qfDownload() {
     const name = qfFileName(b);
     const how = await saveWorkbook(XLSX, wb, name);
     if (btn) btn.disabled = false;
-    const n1 = b.rows.filter(r => r.wave !== W2_WAVE && r.wave !== B1_WAVE).length;
     const nb = b.rows.filter(r => r.wave === B1_WAVE).length;
-    const n2 = b.rows.length - n1 - nb;
+    const ng = b.rows.filter(r => r.wave === GH1_WAVE).length;
+    const n1 = b.rows.filter(r => r.wave !== W2_WAVE && r.wave !== B1_WAVE && r.wave !== GH1_WAVE).length;
+    const n2 = b.rows.length - n1 - nb - ng;
     const lbl = `내려받음 · ${b.rows.length}행`;
-    const mix = [nb ? `부산1 ${nb}` : "", n1 ? `야간 ${n1}` : "", n2 ? `주간 ${n2}` : ""].filter(Boolean).join("·");
+    const mix = [nb ? `부산1 ${nb}` : "", ng ? `김해1 ${ng}` : "", n1 ? `야간 ${n1}` : "", n2 ? `주간 ${n2}` : ""].filter(Boolean).join("·");
     if (how === "saved") xlsLabel(btn, mix ? `${lbl}(${mix})` : lbl, 3400);
     else if (how === "shared") xlsLabel(btn, "공유 시트로 보냄", 3000);
     else xlsLabel(btn, "외부 브라우저에서 내려받기", 3600);
@@ -5529,7 +5801,7 @@ async function mergeRemote(){
     if (!remote || typeof remote !== "object") return;
     let changed = false;
     Object.keys(remote).forEach(d => {
-      if (d === "settlement" || d === "daytime" || d === "weekly_schedule" || d === "daytime_schedule" || d === "busan1_schedule") return;
+      if (d === "settlement" || d === "daytime" || d === "weekly_schedule" || d === "daytime_schedule" || d === "busan1_schedule" || d === "gimhae1_schedule") return;
       if (!DATA[d] || JSON.stringify(DATA[d]) !== JSON.stringify(remote[d])) { DATA[d] = remote[d]; changed = true; }
     });
     const w2 = remote.daytime;
@@ -5567,6 +5839,15 @@ async function mergeRemote(){
         if (typeof refreshSettleCal === "function") refreshSettleCal();
       }
     }
+    if (remote.gimhae1_schedule && typeof remote.gimhae1_schedule === "object" && !schedState.liveGH1) {
+      const next = gh1Build(remote.gimhae1_schedule);
+      if (next && JSON.stringify(next.drivers) !== JSON.stringify(GIMHAE1 && GIMHAE1.drivers)) {
+        GIMHAE1 = next;
+        gh1ApplySchedule();
+        renderSchedule();
+        if (typeof refreshSettleCal === "function") refreshSettleCal();
+      }
+    }
     if (remote.settlement && typeof remote.settlement === "object"
         && JSON.stringify(remote.settlement) !== JSON.stringify(SETTLEMENT)) {
       SETTLEMENT = remote.settlement;
@@ -5590,12 +5871,13 @@ document.querySelectorAll("#viewSeg button").forEach(b => {
     syncUrl();
     renderDates();
     applyView();
-    if (state.view === "sched") { renderSchedule(); loadSheet(); loadSheetW2(); loadSheetB1(); }
-    if (state.view === "settle") { renderSettlement(); loadSheet(); loadSheetW2(); loadSheetB1(); }
+    if (state.view === "sched") { renderSchedule(); loadSheet(); loadSheetW2(); loadSheetB1(); loadSheetGH1(); }
+    if (state.view === "settle") { renderSettlement(); loadSheet(); loadSheetW2(); loadSheetB1(); loadSheetGH1(); }
     if (state.view === "teams") teamsEnter();
   });
 });
 applyView();
+gh1ApplySchedule();
 renderSchedule();
 renderW2Ref();
 if (location.protocol === "http:" || location.protocol === "https:") {
