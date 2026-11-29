@@ -689,5 +689,151 @@
     "fresh": null
    }
   ]
+ },
+ "settlement": {
+  "period_start": "2026-11-30",
+  "period_end": "2026-12-25",
+  "last_aggregated_date": null,
+  "updated": "매일 07:15 자동 집계 (11/30부터 시작)",
+  "drivers": [
+   {
+    "name": "김민수",
+    "delivery_completed": 0,
+    "freshbag_collected": 0,
+    "days_worked": 0
+   },
+   {
+    "name": "김범주",
+    "delivery_completed": 0,
+    "freshbag_collected": 0,
+    "days_worked": 0
+   },
+   {
+    "name": "박경미",
+    "delivery_completed": 0,
+    "freshbag_collected": 0,
+    "days_worked": 0
+   },
+   {
+    "name": "박규남",
+    "delivery_completed": 0,
+    "freshbag_collected": 0,
+    "days_worked": 0
+   },
+   {
+    "name": "박범진",
+    "delivery_completed": 0,
+    "freshbag_collected": 0,
+    "days_worked": 0
+   },
+   {
+    "name": "박성화",
+    "delivery_completed": 0,
+    "freshbag_collected": 0,
+    "days_worked": 0
+   },
+   {
+    "name": "박한주",
+    "delivery_completed": 0,
+    "freshbag_collected": 0,
+    "days_worked": 0
+   },
+   {
+    "name": "박현주",
+    "delivery_completed": 0,
+    "freshbag_collected": 0,
+    "days_worked": 0
+   },
+   {
+    "name": "서효빈",
+    "delivery_completed": 0,
+    "freshbag_collected": 0,
+    "days_worked": 0
+   },
+   {
+    "name": "손민혁",
+    "delivery_completed": 0,
+    "freshbag_collected": 0,
+    "days_worked": 0
+   },
+   {
+    "name": "오동건",
+    "delivery_completed": 0,
+    "freshbag_collected": 0,
+    "days_worked": 0
+   },
+   {
+    "name": "오동혁",
+    "delivery_completed": 0,
+    "freshbag_collected": 0,
+    "days_worked": 0
+   },
+   {
+    "name": "유연주",
+    "delivery_completed": 0,
+    "freshbag_collected": 0,
+    "days_worked": 0
+   },
+   {
+    "name": "유주호",
+    "delivery_completed": 0,
+    "freshbag_collected": 0,
+    "days_worked": 0
+   },
+   {
+    "name": "윤성희",
+    "delivery_completed": 0,
+    "freshbag_collected": 0,
+    "days_worked": 0
+   },
+   {
+    "name": "이상민",
+    "delivery_completed": 0,
+    "freshbag_collected": 0,
+    "days_worked": 0
+   },
+   {
+    "name": "이성진",
+    "delivery_completed": 0,
+    "freshbag_collected": 0,
+    "days_worked": 0
+   },
+   {
+    "name": "이정민",
+    "delivery_completed": 0,
+    "freshbag_collected": 0,
+    "days_worked": 0
+   },
+   {
+    "name": "이현탁",
+    "delivery_completed": 0,
+    "freshbag_collected": 0,
+    "days_worked": 0
+   },
+   {
+    "name": "채주예",
+    "delivery_completed": 0,
+    "freshbag_collected": 0,
+    "days_worked": 0
+   },
+   {
+    "name": "천각동",
+    "delivery_completed": 0,
+    "freshbag_collected": 0,
+    "days_worked": 0
+   },
+   {
+    "name": "최정희",
+    "delivery_completed": 0,
+    "freshbag_collected": 0,
+    "days_worked": 0
+   },
+   {
+    "name": "하상부",
+    "delivery_completed": 0,
+    "freshbag_collected": 0,
+    "days_worked": 0
+   }
+  ]
  }
 }

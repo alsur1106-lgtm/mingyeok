@@ -242,6 +242,54 @@
   .legend b{color:var(--txt-2);font-weight:700}
   .legend .sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}
 
+  /* ---------- 월급 정산 누적 ---------- */
+  .settle{margin-top:22px;border-radius:22px;border:1px solid var(--line);background:#fff;
+    box-shadow:0 26px 60px -46px rgba(190,24,93,.55);overflow:hidden}
+  .settle-head{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;
+    padding:15px 20px;border-bottom:1px solid var(--line);
+    background:linear-gradient(120deg,#fff2f8 0%,#fff 58%,#fdf2ff 100%)}
+  .settle-head h2{margin:0;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#4a3346}
+  .settle-head h2::before{content:"";width:4px;height:14px;border-radius:3px;background:linear-gradient(180deg,#f9a8d4,#ec4899)}
+  .settle-head .cycle{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;
+    font-size:11.5px;font-weight:700;color:#9d174d;background:#ffe4ee;border:1px solid #ffc4dc;white-space:nowrap}
+  .settle-head .cycle b{font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+  .settle-head .cycle .nx{font-weight:600;color:#a9648a;letter-spacing:0}
+  .settle-head .stamp{margin-left:auto;font-size:11.5px;color:var(--muted-2);font-variant-numeric:tabular-nums}
+  .settle-body{padding:18px 20px 20px;display:grid;gap:14px}
+  .settle-pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .settle-pick .lb{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2);font-weight:700}
+  .settle-pick .selwrap{position:relative;flex:1 1 260px;max-width:340px}
+  .settle-pick select{
+    appearance:none;-webkit-appearance:none;width:100%;font:inherit;font-size:14px;font-weight:700;color:#3d2a3a;
+    padding:11px 40px 11px 14px;border-radius:14px;border:1px solid #ffc4dc;
+    background:linear-gradient(180deg,#fff,#fff5fa);
+    box-shadow:0 12px 26px -24px rgba(190,24,93,.9), inset 0 1px 0 #fff;cursor:pointer;
+  }
+  .settle-pick select:hover{border-color:#ff9ec7}
+  .settle-pick select:focus{outline:2px solid #ff9ec7;outline-offset:1px}
+  .settle-pick .selwrap::after{content:"";position:absolute;right:15px;top:50%;width:8px;height:8px;
+    border-right:2px solid #be185d;border-bottom:2px solid #be185d;
+    transform:translateY(-70%) rotate(45deg);pointer-events:none}
+  .settle-pick .hint{font-size:12px;color:var(--muted-2)}
+  .settle-result{display:grid;gap:12px}
+  .settle-who{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+  .settle-who .nm{font-size:17.5px;font-weight:800;letter-spacing:-.3px;color:var(--txt)}
+  .settle-who .dy{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .settle-who .dy b{color:var(--txt-2);font-weight:750}
+  .settle-boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:660px}
+  .sbox{position:relative;overflow:hidden;border-radius:16px;padding:15px 18px 14px;border:1px solid var(--line);
+    background:linear-gradient(165deg,#fff 0%,#fff8fc 70%,#fff1f8 100%);
+    box-shadow:0 18px 36px -32px rgba(190,24,93,.6), inset 0 1px 0 #fff}
+  .sbox::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;
+    background:linear-gradient(90deg,transparent,var(--ac,var(--pink)),transparent)}
+  .sbox .lb{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;letter-spacing:.06em;color:var(--muted)}
+  .sbox .lb i{width:6px;height:6px;border-radius:2px;background:var(--ac,var(--pink));display:inline-block}
+  .sbox .vl{margin-top:8px;font-size:29px;font-weight:800;letter-spacing:-.9px;line-height:1.08;
+    font-variant-numeric:tabular-nums;color:var(--txt)}
+  .sbox .vl .u{font-size:13px;font-weight:650;color:var(--muted);margin-left:4px;letter-spacing:0}
+  .settle-empty{padding:15px 18px;border-radius:14px;border:1px dashed #ffc4dc;background:#fffafc;
+    font-size:12.5px;color:var(--muted-2)}
+
   footer{max-width:1480px;margin:0 auto;padding:18px 28px 34px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted-2)}
   footer .src{color:var(--muted)}
 
@@ -272,6 +320,11 @@
     .group-head .gbar{flex:1;min-width:80px}
     .group-head .ghint{margin-left:0;width:100%}
     .legend{padding:12px 15px 14px;font-size:11px;gap:4px 12px}
+    .settle{border-radius:18px}
+    .settle-head{padding:14px 15px}
+    .settle-head .stamp{margin-left:0;width:100%}
+    .settle-body{padding:15px 15px 16px}
+    .settle-pick .selwrap{max-width:none;flex:1 1 100%}
   }
   @media (max-width:520px){
     .kpis{grid-template-columns:1fr 1fr}
@@ -282,6 +335,9 @@
     .ring{width:64px;height:64px}
     .ring .ring-txt{font-size:14px}
     .gtop{gap:8px}
+    .settle-boxes{grid-template-columns:1fr;max-width:none}
+    .sbox .vl{font-size:26px}
+    .settle-head .cycle{white-space:normal;line-height:1.4}
   }
 </style>
 </head>
@@ -334,6 +390,24 @@
         <span><span class="sw" style="background:var(--slate)"></span><b>프백 위탁</b> 회수 위탁</span>
         <span>· 918B · 005D · 901C 등 계약 외 서브라우트는 배정 기사가 없습니다.</span>
         <span>· <b>김해1</b>은 418·420 라우트만 표시하고, 김해1 캠프 수치는 418·420 합산입니다.</span>
+      </div>
+    </section>
+
+    <section class="settle" id="settle" aria-label="월급 정산 누적">
+      <div class="settle-head">
+        <h2>월급 정산 누적</h2>
+        <span class="cycle" id="settleCycle">정산 주기 <b>–</b><span class="nx">· 다음 주기부터 매월 26일~25일</span></span>
+        <span class="stamp" id="settleStamp"></span>
+      </div>
+      <div class="settle-body">
+        <div class="settle-pick">
+          <span class="lb">기사</span>
+          <div class="selwrap">
+            <select id="settleSelect" aria-label="정산 기사 선택"></select>
+          </div>
+          <span class="hint">이름을 선택하면 이번 정산 주기 누적이 바로 나옵니다</span>
+        </div>
+        <div class="settle-result" id="settleResult"></div>
       </div>
     </section>
   </main>
@@ -1215,6 +1289,43 @@ const SCHEDULE = {
     }
   }
 };
+/* =========================================================================
+   3) 월급 정산 누적 — 업무 기준 정산 주기: 매월 26일 ~ 다음 달 25일
+   첫 주기는 11/30부터(이미 26일이 지나서 끊어 시작) → 다음 주기부터 26~25일
+   매일 07:15 자동 집계가 data.json의 settlement를 갱신합니다.
+   drivers: [{ name, delivery_completed, freshbag_collected, days_worked }]
+   ========================================================================= */
+let SETTLEMENT = {
+  "period_start": "2026-11-30",
+  "period_end": "2026-12-25",
+  "last_aggregated_date": null,
+  "updated": "매일 07:15 자동 집계 (11/30부터 시작)",
+  "drivers": [
+    { "name": "김민수", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
+    { "name": "김범주", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
+    { "name": "박경미", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
+    { "name": "박규남", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
+    { "name": "박범진", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
+    { "name": "박성화", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
+    { "name": "박한주", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
+    { "name": "박현주", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
+    { "name": "서효빈", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
+    { "name": "손민혁", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
+    { "name": "오동건", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
+    { "name": "오동혁", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
+    { "name": "유연주", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
+    { "name": "유주호", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
+    { "name": "윤성희", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
+    { "name": "이상민", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
+    { "name": "이성진", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
+    { "name": "이정민", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
+    { "name": "이현탁", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
+    { "name": "채주예", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
+    { "name": "천각동", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
+    { "name": "최정희", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
+    { "name": "하상부", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 }
+  ]
+};
 /* ---------- helpers ---------- */
 const CAMPS = [
   { name:"부산2", dot:"#ec4899", short:"2" },
@@ -1461,6 +1572,59 @@ function renderHeader(){
 
 function renderAll(){ renderHeader(); renderDates(); renderKpis(); renderCampCards(); renderRoutes(); }
 
+/* ---------- 월급 정산 누적 렌더링 ---------- */
+const settleState = { name: "" };
+const dotDate = v => String(v || "").slice(0, 10).replace(/-/g, ".");
+function settleDrivers(){
+  const list = (SETTLEMENT && Array.isArray(SETTLEMENT.drivers)) ? SETTLEMENT.drivers.slice() : [];
+  return list.sort((a, b) => String(a.name).localeCompare(String(b.name), "ko"));
+}
+function renderSettleResult(){
+  const box = document.getElementById("settleResult");
+  if (!box) return;
+  const d = settleDrivers().find(x => x.name === settleState.name);
+  if (!d) {
+    box.innerHTML = `<div class="settle-empty">기사 이름을 선택하면 이번 정산 주기 누적 배송 완료·프레시백 회수가 표시됩니다.</div>`;
+    return;
+  }
+  const dc = Number(d.delivery_completed) || 0;
+  const fc = Number(d.freshbag_collected) || 0;
+  const dw = Number(d.days_worked) || 0;
+  box.innerHTML = `
+    <div class="settle-who"><span class="nm">${d.name}</span><span class="dy">누적 근무 <b>${fmt(dw)}일</b></span></div>
+    <div class="settle-boxes">
+      <div class="sbox" style="--ac:#ec4899">
+        <div class="lb"><i></i>총 배송 완료</div>
+        <div class="vl">${fmt(dc)}<span class="u">개</span></div>
+      </div>
+      <div class="sbox" style="--ac:#db2777">
+        <div class="lb"><i></i>총 프레시백 회수</div>
+        <div class="vl">${fmt(fc)}<span class="u">개</span></div>
+      </div>
+    </div>`;
+}
+function renderSettlement(){
+  const s = SETTLEMENT || {};
+  const cycle = document.getElementById("settleCycle");
+  if (cycle) cycle.innerHTML =
+    `정산 주기 <b>${dotDate(s.period_start) || "–"} ~ ${dotDate(s.period_end) || "–"}</b><span class="nx">· 다음 주기부터 매월 26일~25일</span>`;
+  const stamp = document.getElementById("settleStamp");
+  if (stamp) stamp.textContent = s.updated ? `갱신 · ${s.updated}` : "";
+  const sel = document.getElementById("settleSelect");
+  if (sel) {
+    const drivers = settleDrivers();
+    sel.innerHTML = `<option value="">기사 이름을 선택하세요</option>` +
+      drivers.map(d => `<option value="${d.name}">${d.name}</option>`).join("");
+    settleState.name = drivers.some(d => d.name === settleState.name) ? settleState.name : "";
+    sel.value = settleState.name;
+  }
+  renderSettleResult();
+}
+document.getElementById("settleSelect").addEventListener("change", e => {
+  settleState.name = e.target.value;
+  renderSettleResult();
+});
+
 /* ---------- URL 공유 (?date=2026-11-30&camp=부산2) ---------- */
 function syncUrl(){
   const q = new URLSearchParams();
@@ -1484,6 +1648,7 @@ async function mergeRemote(){
     if (!remote || typeof remote !== "object") return;
     let changed = false;
     Object.keys(remote).forEach(d => {
+      if (d === "settlement") return;
       if (!DATA[d] || JSON.stringify(DATA[d]) !== JSON.stringify(remote[d])) { DATA[d] = remote[d]; changed = true; }
     });
     if (changed) {
@@ -1491,12 +1656,18 @@ async function mergeRemote(){
       Object.keys(DATA).sort().reverse().forEach(d => DATES.push(d));
       renderCamps(); renderAll();
     }
+    if (remote.settlement && typeof remote.settlement === "object"
+        && JSON.stringify(remote.settlement) !== JSON.stringify(SETTLEMENT)) {
+      SETTLEMENT = remote.settlement;
+      renderSettlement();
+    }
   } catch (e) { /* file:// 로 열면 조용히 무시 */ }
 }
 
 readUrl();
 renderCamps();
 renderAll();
+renderSettlement();
 if (location.protocol === "http:" || location.protocol === "https:") mergeRemote();
 </script>
 </body>
