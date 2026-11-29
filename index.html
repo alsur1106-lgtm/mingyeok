@@ -249,9 +249,12 @@
   .pick2-drivers button[aria-selected="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
   .pick2-drivers:empty{display:none}
   @media (max-width:520px){
-    .pick2-camps{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
-    .pick2-camps button{padding:7px 11px;font-size:12px}
-    .pick2-drivers button{padding:8px 12px;font-size:12.5px}
+    .pick2{gap:8px}
+    .pick2-camps{gap:6px}
+    .pick2-camps button{padding:7px 10px;font-size:11.5px;gap:4px}
+    .pick2-camps button small{font-size:10px}
+    .pick2-drivers{gap:6px}
+    .pick2-drivers button{padding:8px 11px;font-size:12.5px}
   }
   .settle-pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .settle-pick .lb{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2);font-weight:600}
