@@ -811,8 +811,8 @@
   "settlement": {
     "period_start": "2026-11-29",
     "period_end": "2026-12-25",
-    "last_aggregated_date": "2026-11-29",
-    "updated": "11-30 05:40 KST · 11/29 마감 반영 (야간·주간)",
+    "last_aggregated_date": "2026-11-30",
+    "updated": "11-30 07:31 KST · 11/30 야간(W1) 마감 반영",
     "drivers": [
       {
         "name": "김동진",
@@ -825,33 +825,33 @@
       },
       {
         "name": "김민수",
-        "delivery_completed": 252,
-        "freshbag_collected": 0,
-        "days_worked": 1,
+        "delivery_completed": 473,
+        "freshbag_collected": 40,
+        "days_worked": 2,
         "return_completed": 0,
         "wave": "W1"
       },
       {
         "name": "김범주",
-        "delivery_completed": 0,
-        "freshbag_collected": 0,
-        "days_worked": 0,
+        "delivery_completed": 239,
+        "freshbag_collected": 22,
+        "days_worked": 1,
         "return_completed": 0,
         "wave": "W1"
       },
       {
         "name": "류우준",
-        "delivery_completed": 553,
-        "freshbag_collected": 0,
-        "days_worked": 1,
+        "delivery_completed": 1078,
+        "freshbag_collected": 87,
+        "days_worked": 2,
         "return_completed": 0,
         "wave": "W1"
       },
       {
         "name": "박경미",
-        "delivery_completed": 217,
-        "freshbag_collected": 0,
-        "days_worked": 1,
+        "delivery_completed": 452,
+        "freshbag_collected": 27,
+        "days_worked": 2,
         "return_completed": 0,
         "wave": "W1"
       },
@@ -865,17 +865,17 @@
       },
       {
         "name": "박범진",
-        "delivery_completed": 437,
-        "freshbag_collected": 0,
-        "days_worked": 1,
+        "delivery_completed": 877,
+        "freshbag_collected": 49,
+        "days_worked": 2,
         "return_completed": 0,
         "wave": "W1"
       },
       {
         "name": "박성화",
-        "delivery_completed": 475,
-        "freshbag_collected": 0,
-        "days_worked": 1,
+        "delivery_completed": 970,
+        "freshbag_collected": 23,
+        "days_worked": 2,
         "return_completed": 0,
         "wave": "W1"
       },
@@ -897,9 +897,9 @@
       },
       {
         "name": "서효빈",
-        "delivery_completed": 520,
-        "freshbag_collected": 0,
-        "days_worked": 1,
+        "delivery_completed": 960,
+        "freshbag_collected": 30,
+        "days_worked": 2,
         "return_completed": 0,
         "wave": "W1"
       },
@@ -914,33 +914,33 @@
       },
       {
         "name": "손민혁",
-        "delivery_completed": 0,
-        "freshbag_collected": 0,
-        "days_worked": 0,
+        "delivery_completed": 426,
+        "freshbag_collected": 28,
+        "days_worked": 1,
         "return_completed": 0,
         "wave": "W1"
       },
       {
         "name": "오동건",
-        "delivery_completed": 0,
-        "freshbag_collected": 0,
-        "days_worked": 0,
+        "delivery_completed": 526,
+        "freshbag_collected": 53,
+        "days_worked": 1,
         "return_completed": 0,
         "wave": "W1"
       },
       {
         "name": "오동혁",
-        "delivery_completed": 342,
-        "freshbag_collected": 0,
-        "days_worked": 1,
+        "delivery_completed": 762,
+        "freshbag_collected": 54,
+        "days_worked": 2,
         "return_completed": 0,
         "wave": "W1"
       },
       {
         "name": "유연주",
-        "delivery_completed": 253,
-        "freshbag_collected": 0,
-        "days_worked": 1,
+        "delivery_completed": 878,
+        "freshbag_collected": 39,
+        "days_worked": 2,
         "return_completed": 0,
         "wave": "W1"
       },
@@ -954,9 +954,9 @@
       },
       {
         "name": "윤성희",
-        "delivery_completed": 355,
-        "freshbag_collected": 0,
-        "days_worked": 1,
+        "delivery_completed": 714,
+        "freshbag_collected": 27,
+        "days_worked": 2,
         "return_completed": 0,
         "wave": "W1"
       },
@@ -970,9 +970,9 @@
       },
       {
         "name": "이성진",
-        "delivery_completed": 271,
-        "freshbag_collected": 0,
-        "days_worked": 1,
+        "delivery_completed": 575,
+        "freshbag_collected": 24,
+        "days_worked": 2,
         "return_completed": 0,
         "wave": "W1"
       },
@@ -987,9 +987,9 @@
       },
       {
         "name": "이재종",
-        "delivery_completed": 84,
-        "freshbag_collected": 0,
-        "days_worked": 1,
+        "delivery_completed": 154,
+        "freshbag_collected": 9,
+        "days_worked": 2,
         "return_completed": 0,
         "wave": "W1"
       },
@@ -1029,25 +1029,25 @@
       },
       {
         "name": "채주예",
-        "delivery_completed": 433,
-        "freshbag_collected": 0,
-        "days_worked": 1,
+        "delivery_completed": 853,
+        "freshbag_collected": 38,
+        "days_worked": 2,
         "return_completed": 0,
         "wave": "W1"
       },
       {
         "name": "천각동",
-        "delivery_completed": 0,
-        "freshbag_collected": 0,
-        "days_worked": 0,
+        "delivery_completed": 286,
+        "freshbag_collected": 17,
+        "days_worked": 1,
         "return_completed": 0,
         "wave": "W1"
       },
       {
         "name": "최정희",
-        "delivery_completed": 502,
-        "freshbag_collected": 0,
-        "days_worked": 1,
+        "delivery_completed": 1003,
+        "freshbag_collected": 30,
+        "days_worked": 2,
         "return_completed": 0,
         "wave": "W1"
       },
