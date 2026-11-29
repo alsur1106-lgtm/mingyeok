@@ -259,6 +259,7 @@
   .settle-who .dy{font-size:12px;color:var(--muted-2);font-variant-numeric:tabular-nums}
   .settle-who .dy b{color:var(--txt-2);font-weight:600}
   .settle-boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:960px}
+  .settle-boxes.two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:640px}
   .sbox{position:relative;overflow:hidden;border-radius:16px;padding:16px 18px 15px;border:1px solid var(--line);
     background:#fbfbfd;
     box-shadow:none}
@@ -2631,10 +2632,11 @@ function renderSettleResult(){
   const fc = Number(d.freshbag_collected) || 0;
   const rc = Number(d.return_completed) || 0;
   const dw = Number(d.days_worked) || 0;
-  const wv = (d.wave === "W2" || d.exclude_from_ranking) ? "☀️ 주간" : "🌙 야간";
+  const isDay = (d.wave === "W2" || !!d.exclude_from_ranking);
+  const wv = isDay ? "☀️ 주간" : "🌙 야간";
   box.innerHTML = `
     <div class="settle-who">${badgeHtml(d.name, true)}<span class="nm">${d.name}</span><span class="dy">${wv} · 누적 근무 <b>${fmt(dw)}일</b></span></div>
-    <div class="settle-boxes">
+    <div class="settle-boxes${isDay ? "" : " two"}">
       <div class="sbox" style="--ac:#0071e3">
         <div class="lb"><i></i>총 배송 완료</div>
         <div class="vl">${fmt(dc)}<span class="u">개</span></div>
@@ -2643,10 +2645,10 @@ function renderSettleResult(){
         <div class="lb"><i></i>총 프레시백 회수</div>
         <div class="vl">${fmt(fc)}<span class="u">개</span></div>
       </div>
-      <div class="sbox" style="--ac:#af52de">
+      ${isDay ? `<div class="sbox" style="--ac:#af52de">
         <div class="lb"><i></i>총 반품 회수</div>
         <div class="vl">${fmt(rc)}<span class="u">개</span></div>
-      </div>
+      </div>` : ""}
     </div>`;
 }
 function renderSettlement(){
