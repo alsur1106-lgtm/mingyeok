@@ -137,11 +137,21 @@
   }
   .camp-tap:active{background:rgba(0,0,0,.016)}
   .camp-tap:focus-visible{outline:none;box-shadow:inset 0 0 0 3px rgba(0,113,227,.3)}
-  .camp-hint{position:relative;display:flex;align-items:center;justify-content:flex-end;gap:5px;
-    margin-top:13px;font-size:11.5px;font-weight:500;color:var(--muted-2);letter-spacing:-.01em}
-  .camp-hint svg{width:11px;height:11px;display:block;transition:transform .24s ease}
-  .camp-wrap.open .camp-hint{color:var(--txt-2)}
-  .camp-wrap.open .camp-hint svg{transform:rotate(180deg)}
+  .camp-more{
+    position:relative;display:flex;align-items:center;justify-content:center;gap:6px;
+    margin-top:15px;padding:12px 12px 11px;border-radius:14px;white-space:nowrap;
+    font-size:14.5px;font-weight:700;letter-spacing:-.01em;color:var(--txt);
+    background:color-mix(in srgb, var(--c) 10%, #fff);
+    box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--c) 32%, #fff);
+    transition:background .18s ease, box-shadow .18s ease;
+  }
+  .camp-more .ico{font-size:14px;line-height:1}
+  .camp-more svg{width:13px;height:13px;display:block;flex:0 0 auto;transition:transform .24s ease}
+  .camp-wrap.open .camp-more{
+    color:var(--txt-2);background:#fff;
+    box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--c) 20%, #fff);
+  }
+  .camp-wrap.open .camp-more svg{transform:rotate(180deg)}
   .camp-detail{position:relative;border-top:1px solid var(--line);background:#fcfcfd;padding:3px 20px 15px;
     animation:campDrop .22s ease}
   @keyframes campDrop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
@@ -2804,7 +2814,7 @@ function renderCampCards(){
           <div class="ring">${ringSvg(has ? rt : 0, c.dot)}<div class="ring-txt">${has ? pct(rt) : "–"}</div></div>
         </div>
         <dl class="camp-stats${w2 ? " w2" : ""}">${stats}</dl>
-        <span class="camp-hint">${open ? "접기" : "기사별 보기"}${CAMP_CHEV}</span>
+        <span class="camp-more"><span class="ico">👆</span>${open ? "접기" : "기사별 내역 보기"}${CAMP_CHEV}</span>
       </div>
       <div class="camp-detail" id="campDetail-${c.short}" role="region" aria-label="${c.name} 기사 내역"${open ? "" : " hidden"}>${campDetail(c.name)}</div>
     </div>`;
