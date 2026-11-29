@@ -212,8 +212,6 @@
   .gtop .lg{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
   .gtop .lg i{width:6px;height:6px;border-radius:2px;display:inline-block;align-self:center}
   .gtop .lg b{color:var(--txt);font-weight:600;font-size:12px}
-  .gtop .lg.sum{padding-left:9px;margin-left:1px;border-left:1px solid var(--line);color:var(--muted-2)}
-  .gtop .lg.sum b{color:var(--txt);font-weight:600}
   .gpct{margin-left:auto;font-size:13px;font-weight:600;color:var(--txt);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
   .gpct.low{color:var(--amber)}
   .gpct.done{color:var(--fresh)}
@@ -1511,7 +1509,6 @@ const DATES = Object.keys(DATA).sort().reverse();
 const nf = new Intl.NumberFormat("ko-KR");
 const fmt = n => nf.format(n);
 const total = b => b.w + b.s + b.c + b.m;
-const remain = b => b.w + b.s + b.m;
 const rate = b => { const t = total(b); return t ? (b.c / t) * 100 : 0; };
 const pct = v => (v >= 100 ? "100" : v.toFixed(v >= 10 ? 1 : 2)) + "%";
 
@@ -1657,7 +1654,6 @@ function baeGauge(b, color){
     <div class="gtop">
       <span class="lg"><i style="background:var(--slate)"></i>위탁 <b>${fmt(b.w)}</b></span>
       <span class="lg"><i style="background:color-mix(in srgb, ${color} 38%, #ffffff)"></i>스캔 <b>${fmt(b.s)}</b></span>
-      <span class="lg sum">남은 <b>${fmt(remain(b))}</b></span>
       <span class="lg"><i style="background:${color}"></i>완료 <b>${fmt(b.c)}</b></span>
       ${b.m ? `<span class="lg"><i style="background:var(--red)"></i>미배송 <b>${fmt(b.m)}</b></span>` : ""}
       <span class="gpct ${cls}">${pct(rt)}</span>
@@ -1757,10 +1753,10 @@ function renderRoutes(){
         <span class="gname">${g.camp.name}</span>
         <span class="gbar"><i style="width:${Math.min(100, rate(g.sum)).toFixed(1)}%"></i></span>
         <span class="grate">${pct(rate(g.sum))}</span>
-        <span class="ghint">남은 ${fmt(remain(g.sum))} · 완료 ${fmt(g.sum.c)}</span>
+        <span class="ghint">스캔 ${fmt(g.sum.s)} · 완료 ${fmt(g.sum.c)}</span>
       </div>
       <div class="rhead">
-        <span>라우트 · 담당</span><span>배송 물량 (위탁·스캔·남은·완료)</span><span>프레시백 (위탁·회수·미회수)</span>
+        <span>라우트 · 담당</span><span>배송 물량 (위탁·스캔·완료)</span><span>프레시백 (위탁·회수·미회수)</span>
       </div>
       ${g.rows.map(r => {
         const d = driversFor(state.date, r.camp, r.codes);
