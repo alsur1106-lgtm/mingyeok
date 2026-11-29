@@ -325,7 +325,7 @@
   .sched-person .wd b{font-size:13px;font-weight:600;color:var(--txt);font-variant-numeric:tabular-nums}
   .sched-person .tot{margin-left:auto;font-size:11.5px;color:var(--muted-2);font-variant-numeric:tabular-nums}
   .sched-person .tot b{font-weight:600;color:var(--txt-2)}
-  .day-list{display:grid;gap:8px;max-width:760px}
+  .day-list{display:grid;gap:8px;max-width:920px}
   .day-row{display:grid;grid-template-columns:32px 58px minmax(0,1fr);align-items:center;gap:12px;
     padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:#fbfbfd}
   .day-row.today{border-color:rgba(0,113,227,.34);background:#f7fbff;box-shadow:0 0 0 3px rgba(0,113,227,.07)}
@@ -2783,7 +2783,8 @@ function renderSchedule() {
 
   const sel = document.getElementById("schedSelect");
   if (sel) {
-    if (!drivers.some(d => d.name === schedState.name)) schedState.name = drivers[0].name;
+    if (!drivers.some(d => d.name === schedState.name))
+      schedState.name = (WEEKLY.drivers[0] && WEEKLY.drivers[0].name) || drivers[0].name;
     sel.innerHTML = drivers.map(d => `<option value="${d.name}">${d.name}</option>`).join("");
     sel.value = schedState.name;
   }
@@ -2791,6 +2792,10 @@ function renderSchedule() {
   if (schedState.live) setSchedSrc("live", `갱신 · ${WEEKLY.updated || kstNow()}`);
   else setSchedSrc("snap", WEEKLY && WEEKLY.updated ? `갱신 · ${WEEKLY.updated}` : "");
 }
+document.getElementById("schedSelect").addEventListener("change", e => {
+  schedState.name = e.target.value;
+  renderSchedWeek();
+});
 function renderSchedWeek() {
   const wk = WEEKLY.weeks[schedState.week];
   const drv = WEEKLY.drivers.find(d => d.name === schedState.name);
