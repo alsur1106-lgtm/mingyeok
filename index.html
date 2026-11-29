@@ -229,19 +229,29 @@
   .settle-head .cycle .nx{font-weight:400;color:var(--muted-2);letter-spacing:0}
   .settle-head .stamp{margin-left:auto;font-size:11.5px;color:var(--muted-2);font-variant-numeric:tabular-nums}
   .settle-body{padding:20px 22px 22px;display:grid;gap:16px}
-  .settle-filter{display:flex;gap:7px;flex-wrap:wrap}
-  .settle-filter button{appearance:none;font:inherit;font-size:12.5px;font-weight:600;color:var(--txt-2);
+  /* 캠프 버튼 → 기사 이름 버튼 (정산·스케줄 공통) */
+  .pick2{display:grid;gap:10px}
+  .pick2-camps{display:flex;gap:7px;flex-wrap:wrap}
+  .pick2-camps button{appearance:none;font:inherit;font-size:12.5px;font-weight:600;color:var(--txt-2);
     padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;
     display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
     transition:background .15s,border-color .15s,color .15s}
-  .settle-filter button small{font-weight:500;font-size:11px;color:var(--muted-2);font-variant-numeric:tabular-nums}
-  .settle-filter button:hover{border-color:#c7c7cc}
-  .settle-filter button[aria-selected="true"]{background:var(--txt);border-color:var(--txt);color:#fff}
-  .settle-filter button[aria-selected="true"] small{color:rgba(255,255,255,.72)}
-  .settle-filter button:disabled{opacity:.38;cursor:default}
+  .pick2-camps button small{font-weight:500;font-size:11px;color:var(--muted-2);font-variant-numeric:tabular-nums}
+  .pick2-camps button:hover{border-color:#c7c7cc}
+  .pick2-camps button[aria-selected="true"]{background:var(--txt);border-color:var(--txt);color:#fff}
+  .pick2-camps button[aria-selected="true"] small{color:rgba(255,255,255,.72)}
+  .pick2-camps button:disabled{opacity:.38;cursor:default}
+  .pick2-drivers{display:flex;gap:6px;flex-wrap:wrap;padding-top:2px}
+  .pick2-drivers button{appearance:none;font:inherit;font-size:13px;font-weight:600;color:var(--txt-2);
+    padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:#f5f5f7;cursor:pointer;
+    white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+  .pick2-drivers button:hover{background:#ededf0;border-color:#d6d6db}
+  .pick2-drivers button[aria-selected="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+  .pick2-drivers:empty{display:none}
   @media (max-width:520px){
-    .settle-filter{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
-    .settle-filter button{padding:7px 11px;font-size:12px}
+    .pick2-camps{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+    .pick2-camps button{padding:7px 11px;font-size:12px}
+    .pick2-drivers button{padding:8px 12px;font-size:12.5px}
   }
   .settle-pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .settle-pick .lb{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2);font-weight:600}
@@ -659,14 +669,11 @@
         <span class="stamp" id="settleStamp"></span>
       </div>
       <div class="settle-body">
-        <div class="settle-filter" id="settleFilter" role="tablist" aria-label="캠프·구분 선택"></div>
-        <div class="settle-pick">
-          <span class="lb">기사</span>
-          <div class="selwrap">
-            <select id="settleSelect" aria-label="정산 기사 선택"></select>
-          </div>
-          <span class="hint">캠프를 고르면 그 캠프 기사만 나옵니다 · 이름을 선택하면 이번 주기 누적이 바로 나옵니다</span>
+        <div class="pick2" aria-label="정산 기사 선택">
+          <div class="pick2-camps" id="settleFilter" role="tablist" aria-label="캠프·구분 선택"></div>
+          <div class="pick2-drivers" id="settleDrivers" role="tablist" aria-label="기사 선택"></div>
         </div>
+        <span class="hint" style="font-size:12px;color:var(--muted-2)">캠프를 고르면 그 캠프 기사가 나옵니다 · 이름을 누르면 이번 정산 주기 누적이 바로 뜹니다</span>
         <div class="settle-result" id="settleResult"></div>
       </div>
     </section>
@@ -684,13 +691,11 @@
           <div class="seg week" id="weekSeg" role="tablist" aria-label="주차 선택"></div>
           <button type="button" class="btn-dl" id="xlsBtn" title="선택한 주차의 부산1 야간(류우준·이재종) + 김해1 야간(안준상·김대원·김영근·정성민·김준표) + 야간 WAVE1 23명 + 주간 WAVE2 부산2 5명 전체를 퀵플렉스 어드민 스케줄 업로드용 .xlsx 한 파일로 내려받습니다">📥 엑셀 다운로드</button>
         </div>
-        <div class="settle-pick">
-          <span class="lb">기사</span>
-          <div class="selwrap">
-            <select id="schedSelect" aria-label="스케줄 기사 선택"></select>
-          </div>
-          <span class="hint" id="schedHint">이름을 선택하면 그 주 일~토 배정이 나옵니다</span>
+        <div class="pick2">
+          <div class="pick2-camps" id="schedCamps" role="tablist" aria-label="캠프·구분 선택"></div>
+          <div class="pick2-drivers" id="schedDrivers" role="tablist" aria-label="기사 선택"></div>
         </div>
+        <span class="hint" id="schedHint" style="font-size:12px;color:var(--muted-2)">캠프를 고르면 그 캠프 기사가 나옵니다 · 이름을 누르면 그 주 일~토 배정이 바로 뜹니다</span>
         <div class="sched-person" id="schedPerson"></div>
         <div id="schedWeek"></div>
       </div>
@@ -3843,39 +3848,45 @@ function renderAll(){ renderHeader(); renderDates(); renderKpis(); renderCampCar
 
 /* ---------- 월급 정산 누적 렌더링 ---------- */
 const settleState = { name: "", group: "all" };
-/* 캠프별·백업기사별 필터 — 이름 목록은 고정 배정 기준(시트·카톡 보고로 확인) */
-const SETTLE_GROUPS = [
-  { key: "all",     label: "전체",       names: null },
+/* 캠프별·백업기사별 2단 픽커 — 이름 목록은 고정 배정 기준(시트·카톡 보고로 확인)
+   · 김해1 백업 김준표는 김해1에 · 부산2 주간 백업 성현경은 부산2 주간에 함께 표시
+   · 백업기사는 부산 야간 백업 6명만 */
+const DRIVER_GROUPS = [
   { key: "busan1",  label: "부산1",      names: ["류우준", "이재종"] },
   { key: "busan2n", label: "부산2 야간", names: ["이성진", "최정희", "윤성희", "하상부", "채주예", "김범주"] },
   { key: "busan2d", label: "부산2 주간", names: ["이용인", "정보혜", "이준석", "김동진", "성현경"] },
   { key: "busan3",  label: "부산3",      names: ["박경미", "오동건", "이현탁", "이상민"] },
   { key: "busan4",  label: "부산4",      names: ["천각동", "박성화"] },
-  { key: "gimhae1", label: "김해1",      names: ["손민혁", "박한주", "박규남", "박현주", "김민수", "안준상", "김대원", "김영근", "정성민"] },
-  { key: "backup",  label: "백업기사",   names: ["유연주", "박범진", "서효빈", "오동혁", "유주호", "이정민", "김준표"] }
+  { key: "gimhae1", label: "김해1",      names: ["손민혁", "박한주", "박규남", "박현주", "김민수", "안준상", "김대원", "김영근", "정성민", "김준표"] },
+  { key: "backup",  label: "백업기사",   names: ["유연주", "박범진", "서효빈", "오동혁", "유주호", "이정민"] }
 ];
-function settleGroupDrivers(){
-  const g = SETTLE_GROUPS.find(x => x.key === settleState.group) || SETTLE_GROUPS[0];
-  const list = settleDrivers();
-  if (!g.names) return list;
-  const order = new Map(g.names.map((n, i) => [n, i]));
-  return list.filter(d => order.has(d.name)).sort((a, b) => order.get(a.name) - order.get(b.name));
+function groupMembers(group, pool){
+  const g = DRIVER_GROUPS.find(x => x.key === group) || DRIVER_GROUPS[0];
+  const byName = new Map(pool.map(d => [d.name, d]));
+  return { group: g, list: g.names.map(n => byName.get(n)).filter(Boolean) };
 }
-function renderSettleFilter(){
-  const box = document.getElementById("settleFilter");
-  if (!box) return;
+function renderSettlePicker(){
+  const campBox = document.getElementById("settleFilter");
+  const drvBox = document.getElementById("settleDrivers");
+  if (!campBox || !drvBox) return;
   const all = settleDrivers();
-  box.innerHTML = SETTLE_GROUPS.map(g => {
-    const n = g.names ? all.filter(d => g.names.indexOf(d.name) >= 0).length : all.length;
-    return `<button type="button" role="tab" data-group="${g.key}" aria-selected="${settleState.group === g.key}"${n ? "" : " disabled"}>${g.label}<small>${n}</small></button>`;
-  }).join("");
-  box.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+  const sets = DRIVER_GROUPS.map(g => ({ ...g, list: groupMembers(g.key, all).list }));
+  let cur = sets.find(x => x.key === settleState.group) || sets.find(x => x.list.length) || sets[0];
+  settleState.group = cur.key;
+  if (!cur.list.some(d => d.name === settleState.name)) settleState.name = cur.list.length ? cur.list[0].name : "";
+  campBox.innerHTML = sets.map(x =>
+    `<button type="button" role="tab" data-group="${x.key}" aria-selected="${x.key === cur.key}"${x.list.length ? "" : " disabled"}>${x.label}<small>${x.list.length}</small></button>`).join("");
+  drvBox.innerHTML = cur.list.map(d =>
+    `<button type="button" role="tab" data-name="${d.name}" aria-selected="${d.name === settleState.name}">${d.name}</button>`).join("");
+  campBox.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
     if (settleState.group === b.dataset.group) return;
     settleState.group = b.dataset.group;
-    const list = settleGroupDrivers();
-    settleState.name = (settleState.group !== "all" && list.length)
-      ? list[0].name
-      : (list.some(d => d.name === settleState.name) ? settleState.name : "");
+    const nx = groupMembers(b.dataset.group, all).list;
+    settleState.name = nx.length ? nx[0].name : "";
+    renderSettlement();
+  }));
+  drvBox.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    settleState.name = b.dataset.name;
     renderSettlement();
   }));
 }
@@ -4187,26 +4198,9 @@ function renderSettlement(){
     `정산 주기 <b>${dotDate(s.period_start) || "–"} ~ ${dotDate(s.period_end) || "–"}</b><span class="nx">· 다음 주기부터 매월 26일~25일</span>`;
   const stamp = document.getElementById("settleStamp");
   if (stamp) stamp.textContent = s.updated ? `갱신 · ${s.updated}` : "";
-  renderSettleFilter();
-  const sel = document.getElementById("settleSelect");
-  if (sel) {
-    const drivers = settleGroupDrivers();
-    const dayDrivers = drivers.filter(d => isRankingExcluded(d));
-    const nightDrivers = drivers.filter(d => !isRankingExcluded(d));
-    const opt = d => `<option value="${d.name}">${d.name}</option>`;
-    sel.innerHTML = `<option value="">기사 이름을 선택하세요</option>`
-      + (nightDrivers.length ? `<optgroup label="🌙 야간 (WAVE1)">${nightDrivers.map(opt).join("")}</optgroup>` : "")
-      + (dayDrivers.length ? `<optgroup label="☀️ 주간 (WAVE2)">${dayDrivers.map(opt).join("")}</optgroup>` : "");
-    if (!drivers.some(d => d.name === settleState.name))
-      settleState.name = (settleState.group !== "all" && drivers.length) ? drivers[0].name : "";
-    sel.value = settleState.name;
-  }
+  renderSettlePicker();
   renderSettleResult();
 }
-document.getElementById("settleSelect").addEventListener("change", e => {
-  settleState.name = e.target.value;
-  renderSettleResult();
-});
 document.getElementById("settleResult").addEventListener("click", e => {
   const btn = e.target.closest("#settleXlsBtn");
   if (btn) settleDownload(btn);
@@ -4272,7 +4266,7 @@ const PREFIX_CAMP = {
   "311": "김해1", "418": "김해1", "420": "김해1"
 };
 let WEEKLY = (typeof WEEKLY_SCHEDULE !== "undefined") ? WEEKLY_SCHEDULE : null;
-const schedState = { week: 0, name: "", live: false, loading: false, syncedAt: 0, liveW2: false, loadingW2: false, syncedW2At: 0, liveB1: false, loadingB1: false, syncedB1At: 0, liveGH1: false, loadingGH1: false, syncedGH1At: 0 };
+const schedState = { week: 0, name: "", camp: "busan1", live: false, loading: false, syncedAt: 0, liveW2: false, loadingW2: false, syncedW2At: 0, liveB1: false, loadingB1: false, syncedB1At: 0, liveGH1: false, loadingGH1: false, syncedGH1At: 0 };
 
 /* ---------- ☀️ 부산2 WAVE2(주간) 근무스케줄 — Google Sheets 실시간 + 성현경 백업 배정 규칙 ---------- */
 const SHEET_W2_ID = "1gyjQNAaZn0x2zDZA8yf16plJfZMR5TbHm9d7RfXcrdw";
@@ -5342,28 +5336,36 @@ function renderSchedule() {
     renderSchedule();
   }));
 
-  const sel = document.getElementById("schedSelect");
-  if (sel) {
-    if (!drivers.some(d => d.name === schedState.name)) schedState.name = drivers[0].name;
-    const optOf = list => list.map(d => `<option value="${d.name}">${d.name}</option>`).join("");
-    const b1List = drivers.filter(d => d.camp === B1_CAMP);
-    const gh1List = drivers.filter(d => d.camp === GH1_CAMP);
-    const n1List = drivers.filter(d => d.wave === "WAVE1" && d.camp !== B1_CAMP && d.camp !== GH1_CAMP);
-    const n2List = drivers.filter(d => d.wave === "WAVE2");
-    sel.innerHTML =
-      (b1List.length ? `<optgroup label="🚌 부산1 야간 · 류우준·이재종 (${b1List.length}명)">${optOf(b1List)}</optgroup>` : "") +
-      (gh1List.length ? `<optgroup label="🚚 김해1 야간 · 안준상·김대원·김영근·정성민·김준표 (${gh1List.length}명)">${optOf(gh1List)}</optgroup>` : "") +
-      (n1List.length ? `<optgroup label="🌙 야간 WAVE1 · ${n1List.length}명">${optOf(n1List)}</optgroup>` : "") +
-      (n2List.length ? `<optgroup label="☀️ 주간 WAVE2 · 부산2 ${n2List.length}명">${optOf(n2List)}</optgroup>` : "");
-    sel.value = schedState.name;
-  }
+  renderSchedPicker(drivers);
   renderSchedWeek();
   setSchedSrc(isLive ? "live" : "snap", stamp ? `갱신 · ${stamp}` : (isLive ? `갱신 · ${kstNow()}` : ""));
 }
-document.getElementById("schedSelect").addEventListener("change", e => {
-  schedState.name = e.target.value;
-  renderSchedWeek();
-});
+/* 캠프 버튼 → 기사 이름 버튼 (스케줄) */
+function renderSchedPicker(drivers) {
+  const campBox = document.getElementById("schedCamps");
+  const drvBox = document.getElementById("schedDrivers");
+  if (!campBox || !drvBox) return;
+  const sets = DRIVER_GROUPS.map(g => ({ ...g, list: groupMembers(g.key, drivers).list })).filter(x => x.list.length);
+  let cur = sets.find(x => x.key === schedState.camp) || sets[0];
+  if (!cur) { campBox.innerHTML = ""; drvBox.innerHTML = ""; return; }
+  schedState.camp = cur.key;
+  if (!cur.list.some(d => d.name === schedState.name)) schedState.name = cur.list[0].name;
+  campBox.innerHTML = sets.map(x =>
+    `<button type="button" role="tab" data-camp="${x.key}" aria-selected="${x.key === cur.key}">${x.label}<small>${x.list.length}</small></button>`).join("");
+  drvBox.innerHTML = cur.list.map(d =>
+    `<button type="button" role="tab" data-name="${d.name}" aria-selected="${d.name === schedState.name}">${d.name}</button>`).join("");
+  campBox.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    if (schedState.camp === b.dataset.camp) return;
+    schedState.camp = b.dataset.camp;
+    const nx = groupMembers(b.dataset.camp, drivers).list;
+    schedState.name = nx.length ? nx[0].name : "";
+    renderSchedule();
+  }));
+  drvBox.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    schedState.name = b.dataset.name;
+    renderSchedule();
+  }));
+}
 function renderSchedWeek() {
   const weeks = schedWeeks();
   const wk = weeks[schedState.week];
