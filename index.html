@@ -2856,7 +2856,7 @@ async function mergeRemote(){
     if (!remote || typeof remote !== "object") return;
     let changed = false;
     Object.keys(remote).forEach(d => {
-      if (d === "settlement" || d === "daytime") return;
+      if (d === "settlement" || d === "daytime" || d === "weekly_schedule") return;
       if (!DATA[d] || JSON.stringify(DATA[d]) !== JSON.stringify(remote[d])) { DATA[d] = remote[d]; changed = true; }
     });
     const w2 = remote.daytime;
