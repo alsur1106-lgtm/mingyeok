@@ -2974,24 +2974,24 @@ function qfBuildRows(weekIdx, camp) {
   const start = i0 >= 0 ? i0 : wi * 7;
   const days7 = WEEKLY.days.slice(start, start + 7);
   const rows = [];
-  const st = { work: 0, off: 0, tbd: 0, other: 0, unknown: 0 };
+  const st = { work: 0, off: 0, tbd: 0, other: 0, noId: 0, badCell: 0 };
   (WEEKLY.drivers || []).forEach(drv => {
     const id = QF.ids[String(drv.name || "").trim()];
-    if (!id) { st.unknown++; return; }
+    if (!id) { st.noId++; return; }
     const weekCells = (drv.cells || []).slice(start, start + 7);
     days7.forEach((iso, i) => {
       const cell = String(weekCells[i] == null ? "" : weekCells[i]).trim();
       if (!cell) { st.tbd++; return; }
       if (cell === "미입차") {
         const c = qfOffCamp(drv, start, i, weekCells);
-        if (!c) { st.unknown++; return; }
+        if (!c) { st.badCell++; return; }
         if (camp !== "전체" && c !== camp) { st.other++; return; }
         rows.push({ date: iso, camp: c, name: drv.name, id, status: "휴무", turn: "", routes: "" });
         st.off++;
         return;
       }
       const r = qfCellRoute(cell);
-      if (!r || !r.camp || !r.routes.length) { st.unknown++; return; }
+      if (!r || !r.camp || !r.routes.length) { st.badCell++; return; }
       if (camp !== "전체" && r.camp !== camp) { st.other++; return; }
       rows.push({ date: iso, camp: r.camp, name: drv.name, id, status: "출근", turn: QF.turn, routes: r.routes.join(",") });
       st.work++;
@@ -3016,7 +3016,8 @@ function updateXlsNote() {
   bits.push(`휴무 ${s.off}`);
   if (s.tbd) bits.push(`미정 ${s.tbd}칸 제외`);
   if (camp !== "전체" && s.other) bits.push(`다른 캠프 ${s.other}칸 제외`);
-  if (s.unknown) bits.push(`<span class="bad">확인 필요 ${s.unknown}</span>`);
+  if (s.noId) bits.push(`<span class="bad">아이디 미등록 ${s.noId}명 제외</span>`);
+  if (s.badCell) bits.push(`<span class="bad">형식 확인 ${s.badCell}칸</span>`);
   note.innerHTML = `${camp === "전체" ? "전체 캠프" : camp} · ${QF.wave} · ${b.week.no}주차 · ${bits.join(" · ")}`;
 }
 
