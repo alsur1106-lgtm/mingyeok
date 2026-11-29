@@ -1594,8 +1594,8 @@ function renderKpis(){
     `<span><i class="cd" style="background:${CAMP_MAP[c.name].dot}"></i>${c.name} <b>${rate(sumBae(c.routes)).toFixed(1)}%</b></span>`).join("");
 
   const cards = [
-    { accent:"#ff9f0a", label:"남은 배송", value:fmt(remain(b)), unit:"건",
-      sub:`<div class="mini"><span>위탁 <b>${fmt(b.w)}</b></span><span>스캔 <b>${fmt(b.s)}</b></span><span>미배송 <b>${fmt(b.m)}</b></span></div>` },
+    { accent:"#ff9f0a", label:"스캔", value:fmt(b.s), unit:"건",
+      sub:`<div class="mini"><span>위탁 <b>${fmt(b.w)}</b></span><span>미배송 <b>${fmt(b.m)}</b></span></div>` },
     { accent:"#34c759", label:"배송 완료", value:fmt(b.c), unit:"건",
       sub:`<div class="mini"><span>PDD Miss <b>${fmt(b.pdd)}</b></span><span>전체 물량 <b>${fmt(total(b))}</b></span></div>` },
     { accent:"#0071e3", label:"평균 배송 완료율", value:rate(b).toFixed(1), unit:"%",
@@ -1638,7 +1638,7 @@ function renderCampCards(){
         <div class="ring">${ringSvg(rt, c.dot)}<div class="ring-txt">${pct(rt)}</div></div>
       </div>
       <dl class="camp-stats">
-        <div><dt>남은</dt><dd>${fmt(remain(b))}</dd></div>
+        <div><dt>스캔</dt><dd>${fmt(b.s)}</dd></div>
         <div><dt>완료</dt><dd>${fmt(b.c)}</dd></div>
         <div><dt>미배송</dt><dd>${fmt(b.m)}<small>/${fmt(b.pdd)}</small></dd></div>
         <div><dt>프백 회수</dt><dd>${f ? fmt(f.c) : "–"}<small>${f ? "/" + fmt(f.w + f.c + f.m) : ""}</small></dd></div>
