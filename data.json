@@ -3,55 +3,55 @@
     "label": "11.30 (월)",
     "tag": "진행중",
     "live": true,
-    "updated": "11-30 04:33 KST",
+    "updated": "11-30 04:47 KST",
     "camps": {
       "부산1": {
         "bae": {
           "w": 2,
-          "s": 239,
-          "c": 355,
+          "s": 207,
+          "c": 387,
           "m": 0,
           "pdd": 0
         },
         "fresh": {
-          "w": 6,
-          "c": 90,
+          "w": 5,
+          "c": 91,
           "m": 5
         }
       },
       "부산2": {
         "bae": {
           "w": 1,
-          "s": 856,
-          "c": 1591,
+          "s": 718,
+          "c": 1729,
           "m": 1,
           "pdd": 0
         },
         "fresh": {
-          "w": 35,
-          "c": 150,
+          "w": 34,
+          "c": 151,
           "m": 32
         }
       },
       "부산3": {
         "bae": {
           "w": 5,
-          "s": 741,
-          "c": 880,
+          "s": 688,
+          "c": 933,
           "m": 2,
           "pdd": 0
         },
         "fresh": {
-          "w": 104,
-          "c": 124,
+          "w": 103,
+          "c": 125,
           "m": 7
         }
       },
       "부산4": {
         "bae": {
-          "w": 4,
-          "s": 278,
-          "c": 501,
+          "w": 2,
+          "s": 238,
+          "c": 543,
           "m": 2,
           "pdd": 0
         },
@@ -64,78 +64,19 @@
       "김해1": {
         "bae": {
           "w": 0,
-          "s": 258,
-          "c": 608,
+          "s": 274,
+          "c": 813,
           "m": 0,
           "pdd": 0
         },
         "fresh": {
-          "w": 30,
-          "c": 37,
+          "w": 48,
+          "c": 81,
           "m": 25
         }
       }
     },
     "routes": [
-      {
-        "camp": "부산1",
-        "codes": [
-          "102B01",
-          "102B02",
-          "102B03"
-        ],
-        "bae": {
-          "w": 0,
-          "s": 43,
-          "c": 27,
-          "m": 0,
-          "pdd": 0
-        },
-        "fresh": {
-          "w": 6,
-          "c": 3,
-          "m": 0
-        }
-      },
-      {
-        "camp": "부산3",
-        "codes": [
-          "405C00",
-          "405D00"
-        ],
-        "bae": {
-          "w": 1,
-          "s": 141,
-          "c": 94,
-          "m": 1,
-          "pdd": 0
-        },
-        "fresh": {
-          "w": 15,
-          "c": 12,
-          "m": 0
-        }
-      },
-      {
-        "camp": "부산2",
-        "codes": [
-          "816A01",
-          "816A02",
-          "816B03"
-        ],
-        "bae": {
-          "w": 0,
-          "s": 144,
-          "c": 95,
-          "m": 0,
-          "pdd": 0
-        },
-        "fresh": {
-          "w": 4,
-          "c": 13,
-          "m": 3
-        }
-      },
       {
         "camp": "부산3",
         "codes": [
@@ -150,8 +91,8 @@
         ],
         "bae": {
           "w": 3,
-          "s": 310,
-          "c": 215,
+          "s": 305,
+          "c": 220,
           "m": 0,
           "pdd": 0
         },
@@ -159,6 +100,45 @@
           "w": 36,
           "c": 27,
           "m": 1
+        }
+      },
+      {
+        "camp": "부산3",
+        "codes": [
+          "405C00",
+          "405D00"
+        ],
+        "bae": {
+          "w": 1,
+          "s": 126,
+          "c": 109,
+          "m": 1,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 14,
+          "c": 13,
+          "m": 0
+        }
+      },
+      {
+        "camp": "부산2",
+        "codes": [
+          "816A01",
+          "816A02",
+          "816B03"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 122,
+          "c": 117,
+          "m": 0,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 4,
+          "c": 13,
+          "m": 3
         }
       },
       {
@@ -174,8 +154,8 @@
         ],
         "bae": {
           "w": 0,
-          "s": 316,
-          "c": 309,
+          "s": 294,
+          "c": 331,
           "m": 0,
           "pdd": 0
         },
@@ -183,6 +163,26 @@
           "w": 16,
           "c": 24,
           "m": 4
+        }
+      },
+      {
+        "camp": "부산1",
+        "codes": [
+          "102B01",
+          "102B02",
+          "102B03"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 32,
+          "c": 38,
+          "m": 0,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 5,
+          "c": 4,
+          "m": 0
         }
       },
       {
@@ -196,8 +196,8 @@
         ],
         "bae": {
           "w": 0,
-          "s": 205,
-          "c": 221,
+          "s": 188,
+          "c": 238,
           "m": 0,
           "pdd": 0
         },
@@ -217,9 +217,9 @@
           "234D01"
         ],
         "bae": {
-          "w": 3,
-          "s": 123,
-          "c": 161,
+          "w": 1,
+          "s": 112,
+          "c": 174,
           "m": 1,
           "pdd": 0
         },
@@ -243,8 +243,8 @@
         ],
         "bae": {
           "w": 1,
-          "s": 118,
-          "c": 185,
+          "s": 109,
+          "c": 194,
           "m": 0,
           "pdd": 0
         },
@@ -265,8 +265,8 @@
         ],
         "bae": {
           "w": 2,
-          "s": 196,
-          "c": 328,
+          "s": 175,
+          "c": 349,
           "m": 0,
           "pdd": 0
         },
@@ -286,8 +286,8 @@
         ],
         "bae": {
           "w": 1,
-          "s": 159,
-          "c": 262,
+          "s": 146,
+          "c": 275,
           "m": 1,
           "pdd": 0
         },
@@ -308,8 +308,8 @@
         ],
         "bae": {
           "w": 1,
-          "s": 155,
-          "c": 340,
+          "s": 126,
+          "c": 369,
           "m": 1,
           "pdd": 0
         },
@@ -333,8 +333,8 @@
         ],
         "bae": {
           "w": 0,
-          "s": 131,
-          "c": 309,
+          "s": 111,
+          "c": 329,
           "m": 0,
           "pdd": 0
         },
@@ -345,23 +345,22 @@
         }
       },
       {
-        "camp": "부산2",
+        "camp": "김해1",
         "codes": [
-          "816B01",
-          "816C01",
-          "816D01"
+          "311D01",
+          "311D02"
         ],
         "bae": {
           "w": 0,
-          "s": 83,
-          "c": 276,
+          "s": 53,
+          "c": 168,
           "m": 0,
           "pdd": 0
         },
         "fresh": {
-          "w": 2,
-          "c": 31,
-          "m": 5
+          "w": 23,
+          "c": 39,
+          "m": 0
         }
       },
       {
@@ -376,8 +375,8 @@
         ],
         "bae": {
           "w": 0,
-          "s": 92,
-          "c": 328,
+          "s": 77,
+          "c": 343,
           "m": 0,
           "pdd": 0
         },
@@ -390,6 +389,26 @@
       {
         "camp": "부산2",
         "codes": [
+          "816B01",
+          "816C01",
+          "816D01"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 56,
+          "c": 303,
+          "m": 0,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 1,
+          "c": 32,
+          "m": 5
+        }
+      },
+      {
+        "camp": "부산2",
+        "codes": [
           "724C01",
           "724C02",
           "724C03",
@@ -397,8 +416,8 @@
         ],
         "bae": {
           "w": 0,
-          "s": 102,
-          "c": 399,
+          "s": 60,
+          "c": 441,
           "m": 1,
           "pdd": 0
         },
@@ -422,14 +441,14 @@
         ],
         "bae": {
           "w": 0,
-          "s": 53,
-          "c": 387,
+          "s": 33,
+          "c": 407,
           "m": 0,
           "pdd": 0
         },
         "fresh": {
-          "w": 5,
-          "c": 23,
+          "w": 0,
+          "c": 28,
           "m": 5
         }
       }
@@ -790,16 +809,16 @@
     ]
   },
   "settlement": {
-    "period_start": "2026-11-30",
+    "period_start": "2026-11-29",
     "period_end": "2026-12-25",
-    "last_aggregated_date": null,
-    "updated": "매일 07:15 자동 집계 (11/30부터 시작)",
+    "last_aggregated_date": "2026-11-29",
+    "updated": "11-30 04:47 KST · 11/29 마감 반영",
     "drivers": [
       {
         "name": "김민수",
-        "delivery_completed": 0,
+        "delivery_completed": 252,
         "freshbag_collected": 0,
-        "days_worked": 0
+        "days_worked": 1
       },
       {
         "name": "김범주",
@@ -809,15 +828,15 @@
       },
       {
         "name": "류우준",
-        "delivery_completed": 0,
+        "delivery_completed": 553,
         "freshbag_collected": 0,
-        "days_worked": 0
+        "days_worked": 1
       },
       {
         "name": "박경미",
-        "delivery_completed": 0,
+        "delivery_completed": 217,
         "freshbag_collected": 0,
-        "days_worked": 0
+        "days_worked": 1
       },
       {
         "name": "박규남",
@@ -827,21 +846,21 @@
       },
       {
         "name": "박범진",
-        "delivery_completed": 0,
+        "delivery_completed": 437,
         "freshbag_collected": 0,
-        "days_worked": 0
+        "days_worked": 1
       },
       {
         "name": "박성화",
-        "delivery_completed": 0,
+        "delivery_completed": 475,
         "freshbag_collected": 0,
-        "days_worked": 0
+        "days_worked": 1
       },
       {
         "name": "박한주",
-        "delivery_completed": 0,
+        "delivery_completed": 413,
         "freshbag_collected": 0,
-        "days_worked": 0
+        "days_worked": 1
       },
       {
         "name": "박현주",
@@ -851,9 +870,9 @@
       },
       {
         "name": "서효빈",
-        "delivery_completed": 0,
+        "delivery_completed": 520,
         "freshbag_collected": 0,
-        "days_worked": 0
+        "days_worked": 1
       },
       {
         "name": "손민혁",
@@ -869,27 +888,27 @@
       },
       {
         "name": "오동혁",
-        "delivery_completed": 0,
+        "delivery_completed": 342,
         "freshbag_collected": 0,
-        "days_worked": 0
+        "days_worked": 1
       },
       {
         "name": "유연주",
-        "delivery_completed": 0,
+        "delivery_completed": 253,
         "freshbag_collected": 0,
-        "days_worked": 0
+        "days_worked": 1
       },
       {
         "name": "유주호",
-        "delivery_completed": 0,
+        "delivery_completed": 492,
         "freshbag_collected": 0,
-        "days_worked": 0
+        "days_worked": 1
       },
       {
         "name": "윤성희",
-        "delivery_completed": 0,
+        "delivery_completed": 355,
         "freshbag_collected": 0,
-        "days_worked": 0
+        "days_worked": 1
       },
       {
         "name": "이상민",
@@ -899,15 +918,15 @@
       },
       {
         "name": "이성진",
-        "delivery_completed": 0,
+        "delivery_completed": 271,
         "freshbag_collected": 0,
-        "days_worked": 0
+        "days_worked": 1
       },
       {
         "name": "이재종",
-        "delivery_completed": 0,
+        "delivery_completed": 84,
         "freshbag_collected": 0,
-        "days_worked": 0
+        "days_worked": 1
       },
       {
         "name": "이정민",
@@ -923,9 +942,9 @@
       },
       {
         "name": "채주예",
-        "delivery_completed": 0,
+        "delivery_completed": 433,
         "freshbag_collected": 0,
-        "days_worked": 0
+        "days_worked": 1
       },
       {
         "name": "천각동",
@@ -935,15 +954,15 @@
       },
       {
         "name": "최정희",
-        "delivery_completed": 0,
+        "delivery_completed": 502,
         "freshbag_collected": 0,
-        "days_worked": 0
+        "days_worked": 1
       },
       {
         "name": "하상부",
-        "delivery_completed": 0,
+        "delivery_completed": 571,
         "freshbag_collected": 0,
-        "days_worked": 0
+        "days_worked": 1
       }
     ]
   }
