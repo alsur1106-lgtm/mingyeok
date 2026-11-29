@@ -3104,7 +3104,7 @@ function schedForDriver(d, iso){
   if (isDay) {
     const byDay = (typeof SCHEDULE_W2 !== "undefined" && SCHEDULE_W2) ? SCHEDULE_W2[iso] : null;
     if (!byDay) return "none";
-    let found = "blank";
+    let found = "off";                       /* W2 시트는 출근자만 적힘 → 없는 기사는 그 날 휴무 */
     Object.keys(byDay).forEach(camp => {
       const person = byDay[camp] && byDay[camp][d.name];
       if (person && person.length) { const lb = compactSubroutes(person); if (lb) found = "route:" + lb; }
