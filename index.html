@@ -1340,7 +1340,7 @@ function renderCampCards(){
           <div class="badge">${c.short}</div>
           <div>
             <h3>${c.name}</h3>
-            <p>야간 WAVE1 · 라우트 ${c.routes.length}개 · 출근 ${drivers.length}명${c.sub ? ` · ${c.sub}` : ""}</p>
+            <p>야간 WAVE1 · ${c.sub ? `${c.sub} 전용` : `라우트 ${c.routes.length}개`} · 출근 ${drivers.length}명</p>
           </div>
         </div>
         <div class="ring">${ringSvg(rt, c.dot)}<div class="ring-txt">${pct(rt)}</div></div>
