@@ -1810,8 +1810,9 @@ function renderRank(){
   const el = document.getElementById("rankWrap");
   if (!el) return;
   const s = SETTLEMENT || {};
-  const span = (s.period_start && s.period_end) ? `${dotDate(s.period_start)} ~ ${dotDate(s.period_end)}` : "";
-  const hint = span ? `누적 ${span}` : "정산 주기 누적";
+  const span = (s.period_start && s.period_end)
+    ? `${dotDate(s.period_start).slice(5)} ~ ${dotDate(s.period_end).slice(5)}` : "";
+  const hint = span ? span : "정산 주기 누적";
   el.innerHTML =
     podiumCard({ title:"이달의 배송왕", icon:"🚚", key:"delivery_completed", accent:"#ec4899", hint }) +
     podiumCard({ title:"이달의 회수왕", icon:"♻️", key:"freshbag_collected", accent:"#db2777", hint });
