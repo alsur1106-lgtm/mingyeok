@@ -812,7 +812,7 @@
     "period_start": "2026-11-26",
     "period_end": "2026-12-25",
     "last_aggregated_date": "2026-11-30",
-    "updated": "11-30 08:50 KST · 11/26~11/30 카톡 완료보고(야간·부산1·부산2 주간) 반영",
+    "updated": "11-30 09:05 KST · 11/26~11/30 카톡 완료보고 + 11/26~28 퀵플렉서 스케줄 반영",
     "drivers": [
       {
         "name": "김동진",
@@ -1134,7 +1134,7 @@
       },
       {
         "name": "서효빈",
-        "delivery_completed": 2442,
+        "delivery_completed": 2787,
         "freshbag_collected": 435,
         "days_worked": 5,
         "return_completed": 0,
@@ -1152,16 +1152,16 @@
           {
             "date": "2026-11-27",
             "camp": "부산1",
-            "route": "102(A·B·D)",
-            "delivery": 468,
+            "route": "102A·B·C·D",
+            "delivery": 643,
             "freshbag": 132,
             "return_completed": 0
           },
           {
             "date": "2026-11-28",
             "camp": "부산1",
-            "route": "102(A·B·D)",
-            "delivery": 403,
+            "route": "102A·B·C·D",
+            "delivery": 573,
             "freshbag": 142,
             "return_completed": 0
           },
@@ -1577,9 +1577,9 @@
       },
       {
         "name": "이재종",
-        "delivery_completed": 604,
+        "delivery_completed": 259,
         "freshbag_collected": 54,
-        "days_worked": 5,
+        "days_worked": 3,
         "return_completed": 0,
         "wave": "W1",
         "id": "jaejong1",
@@ -1590,22 +1590,6 @@
             "route": "102B",
             "delivery": 105,
             "freshbag": 15,
-            "return_completed": 0
-          },
-          {
-            "date": "2026-11-27",
-            "camp": "부산1",
-            "route": "102C(이관)",
-            "delivery": 175,
-            "freshbag": 0,
-            "return_completed": 0
-          },
-          {
-            "date": "2026-11-28",
-            "camp": "부산1",
-            "route": "102C(이관)",
-            "delivery": 170,
-            "freshbag": 0,
             "return_completed": 0
           },
           {
@@ -1868,7 +1852,401 @@
         ]
       }
     ],
-    "note": "주간(WAVE2) 기사는 랭킹·배지에서 제외(exclude_from_ranking). 11/26~11/30 누적은 카톡 Daily 완료 보고 기준(완료·프레시백 회수, 주간은 반품 포함)."
+    "note": "주간(WAVE2) 기사는 랭킹·배지에서 제외(exclude_from_ranking). 11/26~11/30 누적은 카톡 Daily 완료 보고(완료·프레시백 회수, 주간은 반품 포함), 11/26~28 휴무·배정은 어드민 퀵플렉서 스케줄 기준.",
+    "past_schedule": {
+      "2026-11-26": {
+        "김동진": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "816D"
+        },
+        "김민수": {
+          "state": "work",
+          "camp": "부산3",
+          "route": "405C·D"
+        },
+        "김범주": {
+          "state": "off"
+        },
+        "류우준": {
+          "state": "work",
+          "camp": "부산1",
+          "route": "102A·C·D"
+        },
+        "박경미": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "724C"
+        },
+        "박규남": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "804"
+        },
+        "박범진": {
+          "state": "off"
+        },
+        "박성화": {
+          "state": "work",
+          "camp": "부산4",
+          "route": "235"
+        },
+        "박한주": {
+          "state": "work",
+          "camp": "김해1",
+          "route": "420"
+        },
+        "박현주": {
+          "state": "off"
+        },
+        "서효빈": {
+          "state": "work",
+          "camp": "부산3",
+          "route": "002"
+        },
+        "성현경": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "816A·B"
+        },
+        "손민혁": {
+          "state": "work",
+          "camp": "김해1",
+          "route": "418"
+        },
+        "오동건": {
+          "state": "off"
+        },
+        "오동혁": {
+          "state": "work",
+          "camp": "부산3",
+          "route": "405A·B"
+        },
+        "유연주": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "816B·C·D"
+        },
+        "유주호": {
+          "state": "work",
+          "camp": "김해1",
+          "route": "420"
+        },
+        "윤성희": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "816A·B"
+        },
+        "이상민": {
+          "state": "work",
+          "camp": "부산3",
+          "route": "405A·B"
+        },
+        "이성진": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "916"
+        },
+        "이용인": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "815C·D"
+        },
+        "이재종": {
+          "state": "work",
+          "camp": "부산1",
+          "route": "102B"
+        },
+        "이정민": {
+          "state": "off"
+        },
+        "이준석": {
+          "state": "off"
+        },
+        "이현탁": {
+          "state": "work",
+          "camp": "부산3",
+          "route": "603"
+        },
+        "정보혜": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "816C"
+        },
+        "채주예": {
+          "state": "off"
+        },
+        "천각동": {
+          "state": "work",
+          "camp": "부산4",
+          "route": "234"
+        },
+        "최정희": {
+          "state": "off"
+        },
+        "하상부": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "815"
+        }
+      },
+      "2026-11-27": {
+        "김동진": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "816D"
+        },
+        "김민수": {
+          "state": "work",
+          "camp": "부산3",
+          "route": "405C·D"
+        },
+        "김범주": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "816B·C·D"
+        },
+        "류우준": {
+          "state": "off"
+        },
+        "박경미": {
+          "state": "off"
+        },
+        "박규남": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "724·804"
+        },
+        "박범진": {
+          "state": "work",
+          "camp": "부산4",
+          "route": "235"
+        },
+        "박성화": {
+          "state": "off"
+        },
+        "박한주": {
+          "state": "work",
+          "camp": "김해1",
+          "route": "420"
+        },
+        "박현주": {
+          "state": "off"
+        },
+        "서효빈": {
+          "state": "work",
+          "camp": "부산1",
+          "route": "102A·B·C·D"
+        },
+        "성현경": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "816A·B"
+        },
+        "손민혁": {
+          "state": "off"
+        },
+        "오동건": {
+          "state": "work",
+          "camp": "부산3",
+          "route": "002"
+        },
+        "오동혁": {
+          "state": "work",
+          "camp": "부산3",
+          "route": "405A·B"
+        },
+        "유연주": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "815"
+        },
+        "유주호": {
+          "state": "work",
+          "camp": "김해1",
+          "route": "418"
+        },
+        "윤성희": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "816A·B"
+        },
+        "이상민": {
+          "state": "off"
+        },
+        "이성진": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "916"
+        },
+        "이용인": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "815C·D"
+        },
+        "이재종": {
+          "state": "off"
+        },
+        "이정민": {
+          "state": "off"
+        },
+        "이준석": {
+          "state": "off"
+        },
+        "이현탁": {
+          "state": "work",
+          "camp": "부산3",
+          "route": "603"
+        },
+        "정보혜": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "816C"
+        },
+        "채주예": {
+          "state": "off"
+        },
+        "천각동": {
+          "state": "work",
+          "camp": "부산4",
+          "route": "234"
+        },
+        "최정희": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "724C"
+        },
+        "하상부": {
+          "state": "off"
+        }
+      },
+      "2026-11-28": {
+        "김동진": {
+          "state": "off"
+        },
+        "김민수": {
+          "state": "off"
+        },
+        "김범주": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "816B·C·D"
+        },
+        "류우준": {
+          "state": "off"
+        },
+        "박경미": {
+          "state": "work",
+          "camp": "부산3",
+          "route": "405C·D"
+        },
+        "박규남": {
+          "state": "off"
+        },
+        "박범진": {
+          "state": "work",
+          "camp": "부산4",
+          "route": "235"
+        },
+        "박성화": {
+          "state": "off"
+        },
+        "박한주": {
+          "state": "work",
+          "camp": "김해1",
+          "route": "420"
+        },
+        "박현주": {
+          "state": "off"
+        },
+        "서효빈": {
+          "state": "work",
+          "camp": "부산1",
+          "route": "102A·B·C·D"
+        },
+        "성현경": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "816B·C·D"
+        },
+        "손민혁": {
+          "state": "off"
+        },
+        "오동건": {
+          "state": "work",
+          "camp": "부산3",
+          "route": "002"
+        },
+        "오동혁": {
+          "state": "off"
+        },
+        "유연주": {
+          "state": "off"
+        },
+        "유주호": {
+          "state": "work",
+          "camp": "김해1",
+          "route": "418"
+        },
+        "윤성희": {
+          "state": "off"
+        },
+        "이상민": {
+          "state": "work",
+          "camp": "부산3",
+          "route": "405A·B"
+        },
+        "이성진": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "916"
+        },
+        "이용인": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "815C·D"
+        },
+        "이재종": {
+          "state": "off"
+        },
+        "이정민": {
+          "state": "off"
+        },
+        "이준석": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "816A·B"
+        },
+        "이현탁": {
+          "state": "work",
+          "camp": "부산3",
+          "route": "603"
+        },
+        "정보혜": {
+          "state": "off"
+        },
+        "채주예": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "804"
+        },
+        "천각동": {
+          "state": "work",
+          "camp": "부산4",
+          "route": "234"
+        },
+        "최정희": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "724C"
+        },
+        "하상부": {
+          "state": "work",
+          "camp": "부산2",
+          "route": "815"
+        }
+      }
+    }
   },
   "daytime": {
     "2026-11-30": {
