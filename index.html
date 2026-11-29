@@ -505,6 +505,12 @@
     border:1px solid var(--line);cursor:zoom-in;background:#f5f5f7;transition:transform .16s,box-shadow .16s;
   }
   .tmsg-pics img:hover{transform:scale(1.02);box-shadow:0 6px 18px rgba(0,0,0,.10)}
+  /* 채널 글의 답글 — 팀즈처럼 원글 아래 왼쪽 선 + 연한 배경으로 묶음 */
+  .tmsg-group{display:flex;flex-direction:column;gap:6px}
+  .thread{margin-left:10px;padding:4px 0 2px 12px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:6px}
+  .thread-cap{font-size:11.5px;font-weight:600;color:var(--muted-2)}
+  .tmsg.reply{background:#fafafc;border-radius:12px;padding:11px 13px;box-shadow:none}
+  .tmsg.reply .tmsg-txt{font-size:13px}
   .pic-modal{
     position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.82);
     display:flex;align-items:center;justify-content:center;padding:20px;
@@ -3300,41 +3306,74 @@ function tmTimeKey(m){
   return "";
 }
 
-function tmRenderFeed(){
-  const feed = document.getElementById("teamFeed");
-  const allRooms = tmRooms();
-  let rows = [];
-  if (TEAMS_ROOM === "전체") {
-    allRooms.forEach(r => r.messages.forEach(m => rows.push({ room: r.name, m })));
-    rows = rows.filter(x => tmTimeKey(x.m)).sort((a, b) => tmTimeKey(b.m).localeCompare(tmTimeKey(a.m))).slice(0, 40);
-    if (!rows.length) {
-      allRooms.forEach(r => r.messages.forEach(m => rows.push({ room: r.name, m })));
-      rows = rows.slice().reverse().slice(0, 40);
+/* 답글 → 원글 묶기 (reply_to / replies 구조 우선, 없으면 id 규칙·순서로) */
+function tmThreads(list){
+  const groups = [], byId = {};
+  const isReplyId = m => /(^|[-_])r(eply)?\d+$/i.test(String((m && m.id) || ""));
+  list.forEach(m => {
+    const parentId = m.reply_to || m.replyTo || m.parent_id || m.parentId;
+    if (parentId && byId[parentId]) { byId[parentId].replies.push(m); return; }
+    if (Array.isArray(m.replies) && m.replies.length) {
+      const g = { m: m, replies: m.replies.slice() };
+      if (m.id) byId[m.id] = g;
+      groups.push(g); return;
     }
-  } else {
-    const r = allRooms.find(x => x.name === TEAMS_ROOM);
-    if (r) {
-      rows = r.messages.map(m => ({ room: r.name, m }));
-      const timed = rows.filter(x => tmTimeKey(x.m));
-      if (timed.length === rows.length) rows = rows.slice().sort((a, b) => tmTimeKey(b.m).localeCompare(tmTimeKey(a.m)));
-      else rows = rows.slice().reverse();
-    }
-  }
-  if (!rows.length) { feed.innerHTML = `<div class="sched-note">표시할 메시지가 없습니다.</div>`; return; }
-  feed.innerHTML = rows.map(({ room, m }, i) => {
-    const when = m.ts ? m.ts.replace(" ", " ") : (m.time || "");
-    const pics = (m.pics || []).map((p, k) =>
-      `<img src="${p.d}" data-i="${i}-${k}" alt="첨부 사진" loading="lazy" width="${p.w}" height="${p.h}">`).join("");
-    return `<article class="tmsg">
+    if (isReplyId(m) && groups.length) { groups[groups.length - 1].replies.push(m); return; }
+    const g = { m: m, replies: [] };
+    if (m.id) byId[m.id] = g;
+    groups.push(g);
+  });
+  return groups;
+}
+
+function tmGroupKey(g){
+  return [g.m].concat(g.replies).map(tmTimeKey).filter(Boolean).sort().pop() || "";
+}
+
+function tmMsgHtml(m, i, showRoom, isReply){
+  const when = m.ts ? m.ts : (m.time || "");
+  const pics = (m.pics || []).map((p, k) =>
+    `<img src="${p.d}" data-i="${i}-${k}" alt="첨부 사진" loading="lazy" width="${p.w}" height="${p.h}">`).join("");
+  return `<article class="tmsg${isReply ? " reply" : ""}">
       <div class="tmsg-top">
         <span class="tmsg-who">${tmEsc(m.author || "알 수 없음")}</span>
         <span class="tmsg-when">${tmEsc(when)}</span>
-        ${TEAMS_ROOM === "전체" ? `<span class="tmsg-room">${tmEsc(room)}</span>` : ""}
+        ${showRoom ? `<span class="tmsg-room">${tmEsc(showRoom)}</span>` : ""}
       </div>
       <div class="tmsg-txt">${tmEsc(m.text || "")}</div>
       ${pics ? `<div class="tmsg-pics">${pics}</div>` : ""}
       ${m.note ? `<div class="tmsg-note">${tmEsc(m.note)}</div>` : ""}
     </article>`;
+}
+
+function tmRenderFeed(){
+  const feed = document.getElementById("teamFeed");
+  const allRooms = tmRooms();
+  let groups = [];
+  if (TEAMS_ROOM === "전체") {
+    allRooms.forEach(r => tmThreads(r.messages).forEach(g => { g.room = r.name; groups.push(g); }));
+    const timed = groups.filter(g => tmGroupKey(g));
+    groups = timed.length
+      ? timed.sort((a, b) => tmGroupKey(b).localeCompare(tmGroupKey(a))).slice(0, 40)
+      : groups.slice(0, 40).reverse();
+  } else {
+    const r = allRooms.find(x => x.name === TEAMS_ROOM);
+    if (r) {
+      groups = tmThreads(r.messages);
+      const allTimed = groups.length > 0 && groups.every(g => tmGroupKey(g));
+      groups = allTimed
+        ? groups.slice().sort((a, b) => tmGroupKey(b).localeCompare(tmGroupKey(a)))
+        : groups.slice().reverse();
+    }
+  }
+  if (!groups.length) { feed.innerHTML = `<div class="sched-note">표시할 메시지가 없습니다.</div>`; return; }
+  feed.innerHTML = groups.map((g, i) => {
+    const parent = tmMsgHtml(g.m, i, TEAMS_ROOM === "전체" ? g.room : "", false);
+    const rep = g.replies.length
+      ? `<div class="thread"><div class="thread-cap">↳ 답글 ${g.replies.length}건</div>` +
+        g.replies.map(m => tmMsgHtml(m, i, false, true)).join("") + `</div>`
+      : "";
+    return `<div class="tmsg-group">${parent}${rep}</div>`;
   }).join("");
   feed.querySelectorAll(".tmsg-pics img").forEach(img => img.addEventListener("click", () => tmShowPic(img.src)));
 }
