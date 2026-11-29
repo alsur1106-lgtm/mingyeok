@@ -253,16 +253,14 @@
   .settle-who .nm{font-size:18px;font-weight:600;letter-spacing:-.02em;color:var(--txt)}
   .settle-who .dy{font-size:12px;color:var(--muted-2);font-variant-numeric:tabular-nums}
   .settle-who .dy b{color:var(--txt-2);font-weight:600}
-  .settle-boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:960px}
-  .settle-boxes.two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:640px}
-  .sbox{position:relative;overflow:hidden;border-radius:16px;padding:16px 18px 15px;border:1px solid var(--line);
-    background:#fbfbfd;
-    box-shadow:none}
-  .sbox .lb{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:500;letter-spacing:.04em;color:var(--muted-2)}
-  .sbox .lb i{width:6px;height:6px;border-radius:50%;background:var(--ac,var(--blue));display:inline-block}
-  .sbox .vl{margin-top:9px;font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1.08;
+  .settle-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:10px;max-width:980px}
+  .skpi{position:relative;overflow:hidden;border-radius:16px;padding:14px 16px 13px;border:1px solid var(--line);
+    background:#fbfbfd;box-shadow:none}
+  .skpi .lb{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:500;letter-spacing:.03em;color:var(--muted-2)}
+  .skpi .lb i{width:6px;height:6px;border-radius:50%;background:var(--ac,var(--blue));display:inline-block;flex:0 0 auto}
+  .skpi .vl{margin-top:7px;font-size:24px;font-weight:600;letter-spacing:-.03em;line-height:1.08;
     font-variant-numeric:tabular-nums;color:var(--txt)}
-  .sbox .vl .u{font-size:13px;font-weight:500;color:var(--muted-2);margin-left:4px;letter-spacing:0}
+  .skpi .vl .u{font-size:12px;font-weight:500;color:var(--muted-2);margin-left:3px;letter-spacing:0}
 
   /* ---------- 💰 정산 엑셀 내려받기 · 정산 주기 달력 ---------- */
   .settle-actions{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
@@ -460,9 +458,10 @@
     .pod-who{min-height:74px}
     .pod-step{font-size:22px}
     .pod.r1 .pod-step .rk{font-size:27px}
-    .settle-boxes{grid-template-columns:1fr;max-width:none}
-    .settle-boxes.two{grid-template-columns:1fr;max-width:none}
-    .sbox .vl{font-size:26px}
+    .settle-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .skpi{padding:11px 12px 10px;border-radius:14px}
+    .skpi .vl{font-size:20px;margin-top:5px}
+    .skpi .vl .u{font-size:11px}
     .cal{border-radius:16px}
     .cal-head{padding:12px 12px 10px;gap:4px 10px}
     .cal-head .ttl{font-size:12.5px;letter-spacing:-.01em}
@@ -3027,19 +3026,33 @@ function renderSettleResult(){
   const dw = Number(d.days_worked) || 0;
   const isDay = (d.wave === "W2" || !!d.exclude_from_ranking);
   const wv = isDay ? "☀️ 주간" : "🌙 야간";
+  const off = settleOffDays(d);
+  const avg = dw > 0 ? Math.round(dc / dw) : 0;
   box.innerHTML = `
-    <div class="settle-who">${badgeHtml(d.name, true)}<span class="nm">${d.name}</span><span class="dy">${wv} · 누적 근무 <b>${fmt(dw)}일</b></span></div>
-    <div class="settle-boxes${isDay ? "" : " two"}">
-      <div class="sbox" style="--ac:#0071e3">
-        <div class="lb"><i></i>총 배송 완료</div>
-        <div class="vl">${fmt(dc)}<span class="u">개</span></div>
+    <div class="settle-who">${badgeHtml(d.name, true)}<span class="nm">${d.name}</span><span class="dy">${wv}</span></div>
+    <div class="settle-kpis">
+      <div class="skpi" style="--ac:#0071e3">
+        <div class="lb"><i></i>근무</div>
+        <div class="vl">${fmt(dw)}<span class="u">일</span></div>
       </div>
-      <div class="sbox" style="--ac:#34c759">
-        <div class="lb"><i></i>총 프레시백 회수</div>
+      <div class="skpi" style="--ac:#ff3b30">
+        <div class="lb"><i></i>휴무</div>
+        <div class="vl">${fmt(off)}<span class="u">일</span></div>
+      </div>
+      <div class="skpi" style="--ac:#5856d6">
+        <div class="lb"><i></i>평균 개수</div>
+        <div class="vl">${fmt(avg)}<span class="u">건</span></div>
+      </div>
+      <div class="skpi" style="--ac:#1d1d1f">
+        <div class="lb"><i></i>총 완료 개수</div>
+        <div class="vl">${fmt(dc)}<span class="u">건</span></div>
+      </div>
+      <div class="skpi" style="--ac:#34c759">
+        <div class="lb"><i></i>프레시백 총 회수</div>
         <div class="vl">${fmt(fc)}<span class="u">개</span></div>
       </div>
-      ${isDay ? `<div class="sbox" style="--ac:#af52de">
-        <div class="lb"><i></i>총 반품 회수</div>
+      ${isDay ? `<div class="skpi" style="--ac:#af52de">
+        <div class="lb"><i></i>반품 총 회수</div>
         <div class="vl">${fmt(rc)}<span class="u">개</span></div>
       </div>` : ""}
     </div>
@@ -3064,46 +3077,59 @@ function settleCycle(){
   const y = +end.slice(0, 4), m = +end.slice(5, 7), dd = +end.slice(8, 10);
   return { start: new Date(y, m - 2, 26), end: new Date(y, m - 1, dd) };   /* 끝나는 달의 전달 26일 ~ period_end */
 }
-function settleCalendarHtml(d){
+function settleDayModel(d){
   const cyc = settleCycle();
-  if (!cyc) return "";
+  if (!cyc) return [];
   const logs = Array.isArray(d.daily_logs) ? d.daily_logs : [];
   const byDate = {};
   logs.forEach(l => { byDate[String(l.date || "").slice(0, 10)] = l; });
-  const isDay = (d.wave === "W2" || !!d.exclude_from_ranking);
-  const firstData = (SETTLEMENT && SETTLEMENT.period_start) || (logs[0] && String(logs[0].date).slice(0, 10)) || "";
+  const firstData = (SETTLEMENT && SETTLEMENT.period_start) || (logs[0] ? String(logs[0].date).slice(0, 10) : "");
   const lastAgg = (SETTLEMENT && SETTLEMENT.last_aggregated_date) || "";
   const today = kstTodayISO();
+  const out = [];
+  for (let t = new Date(cyc.start); t <= cyc.end; t.setDate(t.getDate() + 1)) {
+    const iso = isoDate(t);
+    let kind;
+    if (byDate[iso]) kind = "work";
+    else if (iso > today) kind = "future";
+    else if (firstData && iso < firstData) kind = "nodata";   /* 11/29 첫 집계 이전 → 휴무로 보지 않음 */
+    else if (lastAgg && iso <= lastAgg) kind = "off";
+    else kind = "nodata";
+    out.push({ iso, wd: t.getDay(), mm: t.getMonth() + 1, dd: t.getDate(), kind, log: byDate[iso] || null, today: iso === today });
+  }
+  return out;
+}
+function settleOffDays(d){ return settleDayModel(d).filter(x => x.kind === "off").length; }
+function settleCalendarHtml(d){
+  const cyc = settleCycle();
+  if (!cyc) return "";
+  const isDay = (d.wave === "W2" || !!d.exclude_from_ranking);
+  const days = settleDayModel(d);
   const cells = [];
   for (let i = 0; i < cyc.start.getDay(); i++) cells.push(`<div class="cal-cell empty" aria-hidden="true"></div>`);
-  for (let t = new Date(cyc.start); t <= cyc.end; t.setDate(t.getDate() + 1)) {
-    const iso = isoDate(t), wd = t.getDay(), mm = t.getMonth() + 1, dd = t.getDate();
-    const log = byDate[iso];
-    const dateHtml = `<div class="d"><b>${dd === 1 ? `${mm}/${dd}` : dd}</b></div>`;
-    let cls = "cal-cell" + (wd === 0 ? " sun" : wd === 6 ? " sat" : "");
+  days.forEach(x => {
+    let cls = "cal-cell" + (x.wd === 0 ? " sun" : x.wd === 6 ? " sat" : "");
+    const dateHtml = `<div class="d"><b>${x.dd === 1 ? `${x.mm}/${x.dd}` : x.dd}</b></div>`;
     let body = "";
-    if (log) {
-      const del = Number(log.delivery) || 0, fb = Number(log.freshbag) || 0, rt = Number(log.return_completed) || 0;
+    if (x.kind === "work") {
+      const log = x.log, del = Number(log.delivery) || 0, fb = Number(log.freshbag) || 0, rt = Number(log.return_completed) || 0;
       cls += " work";
       body = `<span class="rt" title="${log.camp || ""} ${log.route || ""}">${log.route || "–"}</span>`
         + `<span class="n">${fmt(del)}<em>건</em></span>`
         + ((fb > 0 || !isDay) ? `<span class="f">프백 <b>${fmt(fb)}</b></span>` : "")
         + (isDay ? `<span class="r">반품 <b>${fmt(rt)}</b></span>` : "");
-    } else if (iso > today) {
-      body = "";
-    } else if (firstData && iso < firstData) {
-      body = `<span class="nul-lb">–</span>`;
-    } else if (lastAgg && iso <= lastAgg) {
+    } else if (x.kind === "off") {
       cls += " off";
       body = `<span class="off-lb">휴무</span>`;
-    } else {
+    } else if (x.kind === "nodata") {
       body = `<span class="nul-lb">–</span>`;
     }
-    if (iso === today) cls += " today";
+    if (x.today) cls += " today";
     cells.push(`<div class="${cls}">${dateHtml}${body}</div>`);
-  }
+  });
   while (cells.length % 7) cells.push(`<div class="cal-cell empty" aria-hidden="true"></div>`);
   const periodTxt = `${cyc.start.getFullYear()}년 ${cyc.start.getMonth() + 1}월 ${cyc.start.getDate()}일 ~ ${cyc.end.getMonth() + 1}월 ${cyc.end.getDate()}일`;
+  const lastAgg = (SETTLEMENT && SETTLEMENT.last_aggregated_date) || "";
   return `<section class="cal" aria-label="정산 주기 달력">
     <div class="cal-head">
       <span class="ttl">${periodTxt}</span>
