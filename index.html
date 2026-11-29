@@ -88,6 +88,7 @@
   }
   .seg button:hover{color:var(--txt)}
   .seg button[aria-selected="true"]{color:#fff;background:#1d1d1f;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+  .seg .e{font-size:11.5px;line-height:1;display:inline-block;transform:translateY(-.5px)}
   .seg.date button small{font-weight:500;color:inherit;opacity:.6;margin-left:5px}
   .seg.date button[aria-selected="true"] small{opacity:.72}
   .view-pane[hidden], #campBar[hidden]{display:none!important}
@@ -380,8 +381,8 @@
         <div class="live" id="liveBadge"><span class="dot"></span><span id="liveText">LIVE</span><span class="stamp" id="stamp"></span></div>
         <div class="seg date" id="dateSeg" role="tablist" aria-label="업무일 선택"></div>
         <div class="seg view" id="viewSeg" role="tablist" aria-label="화면 선택">
-          <button type="button" role="tab" data-view="rank" aria-selected="false">🏆 랭킹</button>
-          <button type="button" role="tab" data-view="settle" aria-selected="false">💰 정산</button>
+          <button type="button" role="tab" data-view="rank" aria-selected="false"><span class="e">🏆</span> 랭킹</button>
+          <button type="button" role="tab" data-view="settle" aria-selected="false"><span class="e">💰</span> 정산</button>
         </div>
       </div>
     </div>
