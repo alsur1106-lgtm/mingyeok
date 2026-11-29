@@ -91,6 +91,7 @@
   .seg .e{font-size:11.5px;line-height:1;display:inline-block;transform:translateY(-.5px)}
   .seg.date button small{font-weight:500;color:inherit;opacity:.6;margin-left:5px}
   .seg.date button[aria-selected="true"] small{opacity:.72}
+  .seg.wave button[aria-selected="true"]{background:#1d1d1f}
   .view-pane[hidden], #campBar[hidden]{display:none!important}
   #rankView .section-head{margin-top:4px}
   #settleView .settle{margin-top:0}
@@ -103,6 +104,7 @@
 
   /* ---------- KPI ---------- */
   .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .kpis.w2{grid-template-columns:repeat(5,minmax(0,1fr))}
   .kpi{
     position:relative;overflow:hidden;border-radius:var(--radius);border:1px solid var(--line);
     background:var(--panel);padding:20px 22px 18px;box-shadow:var(--card-shadow);
@@ -123,6 +125,7 @@
   .section-head .hint{font-size:12.5px;color:var(--muted-2)}
 
   .camps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+  .camps.solo{grid-template-columns:minmax(0,470px)}
   .camp{
     position:relative;overflow:hidden;border-radius:var(--radius);border:1px solid var(--line);
     background:var(--panel);padding:20px 20px 18px;box-shadow:var(--card-shadow);
@@ -142,6 +145,7 @@
   .ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);display:block}
   .ring .ring-txt{position:absolute;inset:0;display:grid;place-items:center;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--txt)}
   .camp-stats{position:relative;margin-top:18px;padding-top:15px;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .camp-stats.w2{grid-template-columns:repeat(5,minmax(0,1fr))}
   .camp-stats dt{font-size:11px;color:var(--muted-2);letter-spacing:0;margin:0 0 4px;white-space:nowrap}
   .camp-stats dd{margin:0;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--txt)}
   .camp-stats dd small{font-size:11px;font-weight:400;color:var(--muted-2);margin-left:1px}
@@ -254,7 +258,7 @@
   .settle-who .nm{font-size:18px;font-weight:600;letter-spacing:-.02em;color:var(--txt)}
   .settle-who .dy{font-size:12px;color:var(--muted-2);font-variant-numeric:tabular-nums}
   .settle-who .dy b{color:var(--txt-2);font-weight:600}
-  .settle-boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:660px}
+  .settle-boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:960px}
   .sbox{position:relative;overflow:hidden;border-radius:16px;padding:16px 18px 15px;border:1px solid var(--line);
     background:#fbfbfd;
     box-shadow:none}
@@ -304,6 +308,7 @@
   }
   @media (max-width:1180px){
     .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .kpis.w2{grid-template-columns:repeat(2,minmax(0,1fr))}
     .camps{grid-template-columns:repeat(2,minmax(0,1fr))}
     .camp-stats{gap:6px}
     .rhead,.rrow{grid-template-columns:minmax(210px,1.2fr) minmax(220px,1.35fr) minmax(180px,1.05fr);gap:14px}
@@ -346,6 +351,7 @@
   }
   @media (max-width:520px){
     .kpis{grid-template-columns:1fr}
+    .kpis.w2{grid-template-columns:1fr}
     .brand .logo{width:36px;height:36px;font-size:16px}
     .controls{gap:8px}
     .seg button{padding:6px 11px;font-size:12px}
@@ -377,6 +383,10 @@
       </div>
       <div class="controls">
         <div class="live" id="liveBadge"><span class="dot"></span><span id="liveText">LIVE</span><span class="stamp" id="stamp"></span></div>
+        <div class="seg wave" id="waveSeg" role="tablist" aria-label="주야간 선택">
+          <button type="button" role="tab" data-wave="W1" aria-selected="true"><span class="e">🌙</span> 야간</button>
+          <button type="button" role="tab" data-wave="W2" aria-selected="false"><span class="e">☀️</span> 주간</button>
+        </div>
         <div class="seg date" id="dateSeg" role="tablist" aria-label="업무일 선택"></div>
         <div class="seg view" id="viewSeg" role="tablist" aria-label="화면 선택">
           <button type="button" role="tab" data-view="rank" aria-selected="false"><span class="e">🏆</span> 랭킹</button>
@@ -439,7 +449,7 @@
   </main>
 
   <footer>
-    <span class="src">데이터 출처 · CLS Quickflex Admin 실시간 배송 현황 / 퀵플렉서 스케줄 (부산1·부산2·부산3·부산4·김해1 · WAVE1)</span>
+    <span class="src">데이터 출처 · CLS Quickflex Admin 실시간 배송 현황 / 퀵플렉서 스케줄 (야간 WAVE1 · 부산1·부산2·부산3·부산4·김해1 / 주간 WAVE2 · 부산2)</span>
     <span>GMD · 정적 스냅샷 페이지</span>
   </footer>
 </div>
@@ -455,76 +465,76 @@ const DATA = {
     "label": "11.30 (월)",
     "tag": "진행중",
     "live": true,
-    "updated": "11-30 04:47 KST",
+    "updated": "11-30 05:32 KST",
     "camps": {
       "부산1": {
         "bae": {
-          "w": 2,
-          "s": 207,
-          "c": 387,
+          "w": 0,
+          "s": 86,
+          "c": 508,
           "m": 0,
           "pdd": 0
         },
         "fresh": {
-          "w": 5,
-          "c": 91,
+          "w": 0,
+          "c": 96,
           "m": 5
         }
       },
       "부산2": {
         "bae": {
-          "w": 1,
-          "s": 718,
-          "c": 1729,
+          "w": 0,
+          "s": 292,
+          "c": 2156,
           "m": 1,
           "pdd": 0
         },
         "fresh": {
-          "w": 34,
-          "c": 151,
-          "m": 32
+          "w": 22,
+          "c": 165,
+          "m": 33
         }
       },
       "부산3": {
         "bae": {
           "w": 5,
-          "s": 688,
-          "c": 933,
+          "s": 396,
+          "c": 1225,
           "m": 2,
           "pdd": 0
         },
         "fresh": {
-          "w": 103,
-          "c": 125,
-          "m": 7
+          "w": 77,
+          "c": 147,
+          "m": 11
         }
       },
       "부산4": {
         "bae": {
           "w": 2,
-          "s": 238,
-          "c": 543,
+          "s": 136,
+          "c": 645,
           "m": 2,
           "pdd": 0
         },
         "fresh": {
-          "w": 9,
-          "c": 35,
-          "m": 10
+          "w": 4,
+          "c": 36,
+          "m": 14
         }
       },
       "김해1": {
         "bae": {
           "w": 0,
-          "s": 274,
-          "c": 813,
+          "s": 73,
+          "c": 1014,
           "m": 0,
           "pdd": 0
         },
         "fresh": {
-          "w": 48,
-          "c": 81,
-          "m": 25
+          "w": 34,
+          "c": 92,
+          "m": 30
         }
       }
     },
@@ -543,15 +553,15 @@ const DATA = {
         ],
         "bae": {
           "w": 3,
-          "s": 305,
-          "c": 220,
+          "s": 187,
+          "c": 338,
           "m": 0,
           "pdd": 0
         },
         "fresh": {
-          "w": 36,
-          "c": 27,
-          "m": 1
+          "w": 24,
+          "c": 37,
+          "m": 3
         }
       },
       {
@@ -562,35 +572,15 @@ const DATA = {
         ],
         "bae": {
           "w": 1,
-          "s": 126,
-          "c": 109,
+          "s": 79,
+          "c": 156,
           "m": 1,
           "pdd": 0
         },
         "fresh": {
-          "w": 14,
-          "c": 13,
+          "w": 11,
+          "c": 16,
           "m": 0
-        }
-      },
-      {
-        "camp": "부산2",
-        "codes": [
-          "816A01",
-          "816A02",
-          "816B03"
-        ],
-        "bae": {
-          "w": 0,
-          "s": 122,
-          "c": 117,
-          "m": 0,
-          "pdd": 0
-        },
-        "fresh": {
-          "w": 4,
-          "c": 13,
-          "m": 3
         }
       },
       {
@@ -606,57 +596,15 @@ const DATA = {
         ],
         "bae": {
           "w": 0,
-          "s": 294,
-          "c": 331,
+          "s": 169,
+          "c": 456,
           "m": 0,
           "pdd": 0
         },
         "fresh": {
-          "w": 16,
-          "c": 24,
+          "w": 14,
+          "c": 29,
           "m": 4
-        }
-      },
-      {
-        "camp": "부산1",
-        "codes": [
-          "102B01",
-          "102B02",
-          "102B03"
-        ],
-        "bae": {
-          "w": 0,
-          "s": 32,
-          "c": 38,
-          "m": 0,
-          "pdd": 0
-        },
-        "fresh": {
-          "w": 5,
-          "c": 4,
-          "m": 0
-        }
-      },
-      {
-        "camp": "김해1",
-        "codes": [
-          "418A00",
-          "418A01",
-          "418B01",
-          "418C01",
-          "418D01"
-        ],
-        "bae": {
-          "w": 0,
-          "s": 188,
-          "c": 238,
-          "m": 0,
-          "pdd": 0
-        },
-        "fresh": {
-          "w": 25,
-          "c": 14,
-          "m": 20
         }
       },
       {
@@ -670,15 +618,122 @@ const DATA = {
         ],
         "bae": {
           "w": 1,
-          "s": 112,
-          "c": 174,
+          "s": 67,
+          "c": 219,
           "m": 1,
           "pdd": 0
         },
         "fresh": {
-          "w": 9,
-          "c": 12,
-          "m": 6
+          "w": 4,
+          "c": 13,
+          "m": 10
+        }
+      },
+      {
+        "camp": "부산3",
+        "codes": [
+          "405A01",
+          "405A02",
+          "405A03",
+          "405B00"
+        ],
+        "bae": {
+          "w": 1,
+          "s": 95,
+          "c": 326,
+          "m": 1,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 39,
+          "c": 48,
+          "m": 4
+        }
+      },
+      {
+        "camp": "부산2",
+        "codes": [
+          "816A01",
+          "816A02",
+          "816B03"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 50,
+          "c": 189,
+          "m": 0,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 0,
+          "c": 16,
+          "m": 4
+        }
+      },
+      {
+        "camp": "부산1",
+        "codes": [
+          "102A01",
+          "102A02",
+          "102C01",
+          "102D01",
+          "102D02"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 86,
+          "c": 438,
+          "m": 0,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 0,
+          "c": 87,
+          "m": 5
+        }
+      },
+      {
+        "camp": "김해1",
+        "codes": [
+          "418A00",
+          "418A01",
+          "418B01",
+          "418C01",
+          "418D01"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 73,
+          "c": 353,
+          "m": 0,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 12,
+          "c": 22,
+          "m": 25
+        }
+      },
+      {
+        "camp": "부산4",
+        "codes": [
+          "235A01",
+          "235A02",
+          "235B01",
+          "235C01",
+          "235D01"
+        ],
+        "bae": {
+          "w": 1,
+          "s": 66,
+          "c": 429,
+          "m": 1,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 0,
+          "c": 23,
+          "m": 4
         }
       },
       {
@@ -694,81 +749,39 @@ const DATA = {
           "916D03"
         ],
         "bae": {
-          "w": 1,
-          "s": 109,
-          "c": 194,
+          "w": 0,
+          "s": 35,
+          "c": 269,
           "m": 0,
           "pdd": 0
         },
         "fresh": {
-          "w": 4,
-          "c": 21,
+          "w": 1,
+          "c": 24,
           "m": 11
         }
       },
       {
-        "camp": "부산1",
+        "camp": "부산2",
         "codes": [
-          "102A01",
-          "102A02",
-          "102C01",
-          "102D01",
-          "102D02"
+          "804A00",
+          "804A01",
+          "804A03",
+          "804B00",
+          "804C00",
+          "804D00"
         ],
         "bae": {
-          "w": 2,
-          "s": 175,
-          "c": 349,
+          "w": 0,
+          "s": 37,
+          "c": 383,
           "m": 0,
           "pdd": 0
         },
         "fresh": {
-          "w": 0,
-          "c": 87,
-          "m": 5
-        }
-      },
-      {
-        "camp": "부산3",
-        "codes": [
-          "405A01",
-          "405A02",
-          "405A03",
-          "405B00"
-        ],
-        "bae": {
-          "w": 1,
-          "s": 146,
-          "c": 275,
-          "m": 1,
-          "pdd": 0
-        },
-        "fresh": {
-          "w": 49,
-          "c": 40,
-          "m": 2
-        }
-      },
-      {
-        "camp": "부산4",
-        "codes": [
-          "235A01",
-          "235A02",
-          "235B01",
-          "235C01",
-          "235D01"
-        ],
-        "bae": {
-          "w": 1,
-          "s": 126,
-          "c": 369,
-          "m": 1,
-          "pdd": 0
-        },
-        "fresh": {
-          "w": 0,
-          "c": 23,
-          "m": 4
+          "w": 6,
+          "c": 34,
+          "m": 6
         }
       },
       {
@@ -785,57 +798,15 @@ const DATA = {
         ],
         "bae": {
           "w": 0,
-          "s": 111,
-          "c": 329,
+          "s": 33,
+          "c": 407,
           "m": 0,
           "pdd": 0
         },
         "fresh": {
-          "w": 4,
-          "c": 45,
+          "w": 3,
+          "c": 46,
           "m": 4
-        }
-      },
-      {
-        "camp": "김해1",
-        "codes": [
-          "311D01",
-          "311D02"
-        ],
-        "bae": {
-          "w": 0,
-          "s": 53,
-          "c": 168,
-          "m": 0,
-          "pdd": 0
-        },
-        "fresh": {
-          "w": 23,
-          "c": 39,
-          "m": 0
-        }
-      },
-      {
-        "camp": "부산2",
-        "codes": [
-          "804A00",
-          "804A01",
-          "804A03",
-          "804B00",
-          "804C00",
-          "804D00"
-        ],
-        "bae": {
-          "w": 0,
-          "s": 77,
-          "c": 343,
-          "m": 0,
-          "pdd": 0
-        },
-        "fresh": {
-          "w": 9,
-          "c": 31,
-          "m": 6
         }
       },
       {
@@ -847,36 +818,15 @@ const DATA = {
         ],
         "bae": {
           "w": 0,
-          "s": 56,
-          "c": 303,
+          "s": 0,
+          "c": 359,
           "m": 0,
           "pdd": 0
         },
         "fresh": {
-          "w": 1,
-          "c": 32,
+          "w": 0,
+          "c": 33,
           "m": 5
-        }
-      },
-      {
-        "camp": "부산2",
-        "codes": [
-          "724C01",
-          "724C02",
-          "724C03",
-          "724C04"
-        ],
-        "bae": {
-          "w": 0,
-          "s": 60,
-          "c": 441,
-          "m": 1,
-          "pdd": 0
-        },
-        "fresh": {
-          "w": 0,
-          "c": 30,
-          "m": 3
         }
       },
       {
@@ -893,15 +843,75 @@ const DATA = {
         ],
         "bae": {
           "w": 0,
-          "s": 33,
-          "c": 407,
+          "s": 0,
+          "c": 440,
           "m": 0,
           "pdd": 0
         },
         "fresh": {
           "w": 0,
-          "c": 28,
+          "c": 30,
           "m": 5
+        }
+      },
+      {
+        "camp": "부산2",
+        "codes": [
+          "724C01",
+          "724C02",
+          "724C03",
+          "724C04"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 0,
+          "c": 501,
+          "m": 1,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 0,
+          "c": 30,
+          "m": 3
+        }
+      },
+      {
+        "camp": "김해1",
+        "codes": [
+          "311D01",
+          "311D02"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 0,
+          "c": 221,
+          "m": 0,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 22,
+          "c": 40,
+          "m": 0
+        }
+      },
+      {
+        "camp": "부산1",
+        "codes": [
+          "102B01",
+          "102B02",
+          "102B03"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 0,
+          "c": 70,
+          "m": 0,
+          "pdd": 0
+        },
+        "fresh": {
+          "w": 0,
+          "c": 9,
+          "m": 0
         }
       }
     ]
@@ -1456,6 +1466,287 @@ const SCHEDULE = {
     }
   }
 };
+/* 부산2 WAVE2(주간) 스케줄 — 업무일별 출근자와 배정 라우트 (2026-11-29 ~ 12-05 조회) */
+const SCHEDULE_W2 = {
+  "2026-11-29": {
+    "부산2": {
+      "이용인": [
+        "815C",
+        "815D"
+      ],
+      "이준석": [
+        "816A",
+        "816B"
+      ],
+      "성현경": [
+        "816C",
+        "816D"
+      ]
+    }
+  },
+  "2026-11-30": {
+    "부산2": {
+      "성현경": [
+        "815C",
+        "815D"
+      ],
+      "이준석": [
+        "816A",
+        "816B"
+      ],
+      "정보혜": [
+        "816C"
+      ],
+      "김동진": [
+        "816D"
+      ]
+    }
+  },
+  "2026-12-01": {
+    "부산2": {
+      "이용인": [
+        "815C",
+        "815D"
+      ],
+      "이준석": [
+        "816A",
+        "816B"
+      ],
+      "정보혜": [
+        "816C"
+      ],
+      "김동진": [
+        "816D"
+      ]
+    }
+  },
+  "2026-12-02": {
+    "부산2": {
+      "이용인": [
+        "815C",
+        "815D"
+      ],
+      "이준석": [
+        "816A",
+        "816B"
+      ],
+      "정보혜": [
+        "816C"
+      ],
+      "김동진": [
+        "816D"
+      ]
+    }
+  },
+  "2026-12-03": {
+    "부산2": {
+      "이용인": [
+        "815C",
+        "815D"
+      ],
+      "성현경": [
+        "816A",
+        "816B"
+      ],
+      "정보혜": [
+        "816C"
+      ],
+      "김동진": [
+        "816D"
+      ]
+    }
+  },
+  "2026-12-04": {
+    "부산2": {
+      "이준석": [
+        "816A",
+        "816B"
+      ],
+      "성현경": [
+        "815C",
+        "815D"
+      ],
+      "정보혜": [
+        "816C"
+      ],
+      "김동진": [
+        "816D"
+      ]
+    }
+  },
+  "2026-12-05": {
+    "부산2": {
+      "이용인": [
+        "815C",
+        "815D"
+      ],
+      "이준석": [
+        "816A",
+        "816B"
+      ],
+      "성현경": [
+        "816C",
+        "816D"
+      ]
+    }
+  }
+};
+/* 부산2 WAVE2(주간) 실시간 현황 — 날짜별 */
+const DATA_W2 = {
+  "2026-11-30": {
+    "label": "11.30 (월)",
+    "tag": "대기",
+    "live": false,
+    "pending": true,
+    "note": "주간 업무 시작 전 · 실시간 데이터 없음",
+    "updated": "11-30 05:32 KST · 주간 미집계",
+    "camps": {
+      "부산2": {
+        "bae": null,
+        "ret": null,
+        "fresh": null
+      }
+    },
+    "routes": [
+      {
+        "camp": "부산2",
+        "codes": [
+          "815C",
+          "815D"
+        ],
+        "bae": null,
+        "ret": null,
+        "fresh": null
+      },
+      {
+        "camp": "부산2",
+        "codes": [
+          "816A",
+          "816B"
+        ],
+        "bae": null,
+        "ret": null,
+        "fresh": null
+      },
+      {
+        "camp": "부산2",
+        "codes": [
+          "816C"
+        ],
+        "bae": null,
+        "ret": null,
+        "fresh": null
+      },
+      {
+        "camp": "부산2",
+        "codes": [
+          "816D"
+        ],
+        "bae": null,
+        "ret": null,
+        "fresh": null
+      }
+    ]
+  },
+  "2026-11-29": {
+    "label": "11.29 (일)",
+    "tag": "마감",
+    "live": false,
+    "pending": false,
+    "updated": "11-30 05:32 KST",
+    "camps": {
+      "부산2": {
+        "bae": {
+          "w": 0,
+          "s": 0,
+          "c": 1069,
+          "m": 5,
+          "pdd": 5
+        },
+        "ret": {
+          "w": 0,
+          "c": 133,
+          "m": 10,
+          "absent": 10,
+          "attempt": 100
+        },
+        "fresh": null
+      }
+    },
+    "routes": [
+      {
+        "camp": "부산2",
+        "codes": [
+          "816C01",
+          "816D01"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 0,
+          "c": 359,
+          "m": 3,
+          "pdd": 3
+        },
+        "ret": {
+          "w": 0,
+          "c": 35,
+          "m": 7,
+          "absent": 7,
+          "attempt": 100
+        },
+        "fresh": null
+      },
+      {
+        "camp": "부산2",
+        "codes": [
+          "816A01",
+          "816A02",
+          "816B01",
+          "816B03"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 0,
+          "c": 334,
+          "m": 1,
+          "pdd": 1
+        },
+        "ret": {
+          "w": 0,
+          "c": 51,
+          "m": 1,
+          "absent": 1,
+          "attempt": 100
+        },
+        "fresh": null
+      },
+      {
+        "camp": "부산2",
+        "codes": [
+          "815C01",
+          "815C02",
+          "815D01",
+          "815D02"
+        ],
+        "bae": {
+          "w": 0,
+          "s": 0,
+          "c": 376,
+          "m": 1,
+          "pdd": 1
+        },
+        "ret": {
+          "w": 0,
+          "c": 47,
+          "m": 2,
+          "absent": 2,
+          "attempt": 100
+        },
+        "fresh": null
+      }
+    ]
+  }
+};
 /* =========================================================================
    3) 월급 정산 누적 — 업무 기준 정산 주기: 매월 26일 ~ 다음 달 25일
    첫 주기는 11/29 마감분부터 시작(이미 26일이 지나 끊어 시작) → 다음 주기부터 26~25일
@@ -1466,34 +1757,255 @@ let SETTLEMENT = {
   "period_start": "2026-11-29",
   "period_end": "2026-12-25",
   "last_aggregated_date": "2026-11-29",
-  "updated": "11-30 04:47 KST · 11/29 마감 반영",
+  "updated": "11-30 05:40 KST · 11/29 마감 반영 (야간·주간)",
   "drivers": [
-    { "name": "김민수", "delivery_completed": 252, "freshbag_collected": 0, "days_worked": 1 },
-    { "name": "김범주", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
-    { "name": "류우준", "delivery_completed": 553, "freshbag_collected": 0, "days_worked": 1 },
-    { "name": "박경미", "delivery_completed": 217, "freshbag_collected": 0, "days_worked": 1 },
-    { "name": "박규남", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
-    { "name": "박범진", "delivery_completed": 437, "freshbag_collected": 0, "days_worked": 1 },
-    { "name": "박성화", "delivery_completed": 475, "freshbag_collected": 0, "days_worked": 1 },
-    { "name": "박한주", "delivery_completed": 413, "freshbag_collected": 0, "days_worked": 1 },
-    { "name": "박현주", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
-    { "name": "서효빈", "delivery_completed": 520, "freshbag_collected": 0, "days_worked": 1 },
-    { "name": "손민혁", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
-    { "name": "오동건", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
-    { "name": "오동혁", "delivery_completed": 342, "freshbag_collected": 0, "days_worked": 1 },
-    { "name": "유연주", "delivery_completed": 253, "freshbag_collected": 0, "days_worked": 1 },
-    { "name": "유주호", "delivery_completed": 492, "freshbag_collected": 0, "days_worked": 1 },
-    { "name": "윤성희", "delivery_completed": 355, "freshbag_collected": 0, "days_worked": 1 },
-    { "name": "이상민", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
-    { "name": "이성진", "delivery_completed": 271, "freshbag_collected": 0, "days_worked": 1 },
-    { "name": "이재종", "delivery_completed": 84, "freshbag_collected": 0, "days_worked": 1 },
-    { "name": "이정민", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
-    { "name": "이현탁", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
-    { "name": "채주예", "delivery_completed": 433, "freshbag_collected": 0, "days_worked": 1 },
-    { "name": "천각동", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
-    { "name": "최정희", "delivery_completed": 502, "freshbag_collected": 0, "days_worked": 1 },
-    { "name": "하상부", "delivery_completed": 571, "freshbag_collected": 0, "days_worked": 1 }
-  ]
+    {
+      "name": "김동진",
+      "delivery_completed": 0,
+      "freshbag_collected": 0,
+      "return_completed": 0,
+      "days_worked": 0,
+      "wave": "W2",
+      "exclude_from_ranking": true
+    },
+    {
+      "name": "김민수",
+      "delivery_completed": 252,
+      "freshbag_collected": 0,
+      "days_worked": 1,
+      "return_completed": 0,
+      "wave": "W1"
+    },
+    {
+      "name": "김범주",
+      "delivery_completed": 0,
+      "freshbag_collected": 0,
+      "days_worked": 0,
+      "return_completed": 0,
+      "wave": "W1"
+    },
+    {
+      "name": "류우준",
+      "delivery_completed": 553,
+      "freshbag_collected": 0,
+      "days_worked": 1,
+      "return_completed": 0,
+      "wave": "W1"
+    },
+    {
+      "name": "박경미",
+      "delivery_completed": 217,
+      "freshbag_collected": 0,
+      "days_worked": 1,
+      "return_completed": 0,
+      "wave": "W1"
+    },
+    {
+      "name": "박규남",
+      "delivery_completed": 0,
+      "freshbag_collected": 0,
+      "days_worked": 0,
+      "return_completed": 0,
+      "wave": "W1"
+    },
+    {
+      "name": "박범진",
+      "delivery_completed": 437,
+      "freshbag_collected": 0,
+      "days_worked": 1,
+      "return_completed": 0,
+      "wave": "W1"
+    },
+    {
+      "name": "박성화",
+      "delivery_completed": 475,
+      "freshbag_collected": 0,
+      "days_worked": 1,
+      "return_completed": 0,
+      "wave": "W1"
+    },
+    {
+      "name": "박한주",
+      "delivery_completed": 413,
+      "freshbag_collected": 0,
+      "days_worked": 1,
+      "return_completed": 0,
+      "wave": "W1"
+    },
+    {
+      "name": "박현주",
+      "delivery_completed": 0,
+      "freshbag_collected": 0,
+      "days_worked": 0,
+      "return_completed": 0,
+      "wave": "W1"
+    },
+    {
+      "name": "서효빈",
+      "delivery_completed": 520,
+      "freshbag_collected": 0,
+      "days_worked": 1,
+      "return_completed": 0,
+      "wave": "W1"
+    },
+    {
+      "name": "성현경",
+      "delivery_completed": 359,
+      "freshbag_collected": 0,
+      "return_completed": 35,
+      "days_worked": 1,
+      "wave": "W2",
+      "exclude_from_ranking": true
+    },
+    {
+      "name": "손민혁",
+      "delivery_completed": 0,
+      "freshbag_collected": 0,
+      "days_worked": 0,
+      "return_completed": 0,
+      "wave": "W1"
+    },
+    {
+      "name": "오동건",
+      "delivery_completed": 0,
+      "freshbag_collected": 0,
+      "days_worked": 0,
+      "return_completed": 0,
+      "wave": "W1"
+    },
+    {
+      "name": "오동혁",
+      "delivery_completed": 342,
+      "freshbag_collected": 0,
+      "days_worked": 1,
+      "return_completed": 0,
+      "wave": "W1"
+    },
+    {
+      "name": "유연주",
+      "delivery_completed": 253,
+      "freshbag_collected": 0,
+      "days_worked": 1,
+      "return_completed": 0,
+      "wave": "W1"
+    },
+    {
+      "name": "유주호",
+      "delivery_completed": 492,
+      "freshbag_collected": 0,
+      "days_worked": 1,
+      "return_completed": 0,
+      "wave": "W1"
+    },
+    {
+      "name": "윤성희",
+      "delivery_completed": 355,
+      "freshbag_collected": 0,
+      "days_worked": 1,
+      "return_completed": 0,
+      "wave": "W1"
+    },
+    {
+      "name": "이상민",
+      "delivery_completed": 0,
+      "freshbag_collected": 0,
+      "days_worked": 0,
+      "return_completed": 0,
+      "wave": "W1"
+    },
+    {
+      "name": "이성진",
+      "delivery_completed": 271,
+      "freshbag_collected": 0,
+      "days_worked": 1,
+      "return_completed": 0,
+      "wave": "W1"
+    },
+    {
+      "name": "이용인",
+      "delivery_completed": 376,
+      "freshbag_collected": 0,
+      "return_completed": 47,
+      "days_worked": 1,
+      "wave": "W2",
+      "exclude_from_ranking": true
+    },
+    {
+      "name": "이재종",
+      "delivery_completed": 84,
+      "freshbag_collected": 0,
+      "days_worked": 1,
+      "return_completed": 0,
+      "wave": "W1"
+    },
+    {
+      "name": "이정민",
+      "delivery_completed": 0,
+      "freshbag_collected": 0,
+      "days_worked": 0,
+      "return_completed": 0,
+      "wave": "W1"
+    },
+    {
+      "name": "이준석",
+      "delivery_completed": 334,
+      "freshbag_collected": 0,
+      "return_completed": 51,
+      "days_worked": 1,
+      "wave": "W2",
+      "exclude_from_ranking": true
+    },
+    {
+      "name": "이현탁",
+      "delivery_completed": 0,
+      "freshbag_collected": 0,
+      "days_worked": 0,
+      "return_completed": 0,
+      "wave": "W1"
+    },
+    {
+      "name": "정보혜",
+      "delivery_completed": 0,
+      "freshbag_collected": 0,
+      "return_completed": 0,
+      "days_worked": 0,
+      "wave": "W2",
+      "exclude_from_ranking": true
+    },
+    {
+      "name": "채주예",
+      "delivery_completed": 433,
+      "freshbag_collected": 0,
+      "days_worked": 1,
+      "return_completed": 0,
+      "wave": "W1"
+    },
+    {
+      "name": "천각동",
+      "delivery_completed": 0,
+      "freshbag_collected": 0,
+      "days_worked": 0,
+      "return_completed": 0,
+      "wave": "W1"
+    },
+    {
+      "name": "최정희",
+      "delivery_completed": 502,
+      "freshbag_collected": 0,
+      "days_worked": 1,
+      "return_completed": 0,
+      "wave": "W1"
+    },
+    {
+      "name": "하상부",
+      "delivery_completed": 571,
+      "freshbag_collected": 0,
+      "days_worked": 1,
+      "return_completed": 0,
+      "wave": "W1"
+    }
+  ],
+  "note": "주간(WAVE2) 기사는 랭킹·배지에서 제외(exclude_from_ranking). 반품 회수는 주간 마감분만 집계."
 };
 /* ---------- helpers ---------- */
 const CAMPS = [
@@ -1505,6 +2017,10 @@ const CAMPS = [
 ];
 const CAMP_MAP = Object.fromEntries(CAMPS.map(c => [c.name, c]));
 const DATES = Object.keys(DATA).sort().reverse();
+const DATES_W2 = Object.keys(DATA_W2).sort().reverse();
+const datesFor = w => (w === "W2" ? DATES_W2 : DATES);
+const dayFor = (w, d) => (w === "W2" ? DATA_W2 : DATA)[d];
+const W2_CAMPS = ["부산2"];              /* 주간(WAVE2) 계약 캠프 */
 
 const nf = new Intl.NumberFormat("ko-KR");
 const fmt = n => nf.format(n);
@@ -1513,9 +2029,10 @@ const rate = b => { const t = total(b); return t ? (b.c / t) * 100 : 0; };
 const pct = v => (v >= 100 ? "100" : v.toFixed(v >= 10 ? 1 : 2)) + "%";
 
 function sumBae(list){
-  return list.reduce((a, r) => ({
-    w:a.w + r.bae.w, s:a.s + r.bae.s, c:a.c + r.bae.c, m:a.m + r.bae.m, pdd:a.pdd + r.bae.pdd
-  }), {w:0,s:0,c:0,m:0,pdd:0});
+  return list.reduce((a, r) => {
+    const b = r.bae || {w:0,s:0,c:0,m:0,pdd:0};
+    return { w:a.w + b.w, s:a.s + b.s, c:a.c + b.c, m:a.m + b.m, pdd:a.pdd + b.pdd };
+  }, {w:0,s:0,c:0,m:0,pdd:0});
 }
 function sumFresh(list){
   const v = list.filter(r => r.fresh);
@@ -1523,10 +2040,18 @@ function sumFresh(list){
   return v.reduce((a, r) => ({ w:a.w + r.fresh.w, c:a.c + r.fresh.c, m:a.m + r.fresh.m }), {w:0,c:0,m:0});
 }
 const freshRate = f => { if (!f) return null; const t = f.w + f.c + f.m; return t ? (f.c / t) * 100 : 0; };
+/* 반품 회수 (주간 WAVE2 별도 집계) */
+function sumRet(list){
+  const v = list.filter(r => r.ret);
+  if (!v.length) return null;
+  return v.reduce((a, r) => ({ w:a.w + (r.ret.w || 0), c:a.c + r.ret.c, m:a.m + r.ret.m }), {w:0,c:0,m:0});
+}
+const retRate = r => { if (!r) return null; const t = r.w + r.c + r.m; return t ? (r.c / t) * 100 : 0; };
 
 /* 담당 기사: 라우트 서브코드 앞 4자리(예 816A)로 스케줄 배정과 매칭 */
 function driversFor(dateStr, camp, codes){
-  const sched = (SCHEDULE[dateStr] || {})[camp] || {};
+  const src = state.wave === "W2" ? SCHEDULE_W2 : SCHEDULE;
+  const sched = (src[dateStr] || {})[camp] || {};
   const hit = [];
   Object.keys(sched).forEach(name => {
     const areas = sched[name];
@@ -1537,23 +2062,34 @@ function driversFor(dateStr, camp, codes){
   return hit;
 }
 
-const state = { date: DATES[0], camp: "전체", view: "live" };  /* view: live | rank | settle */
-const inCamp = name => state.camp === "전체" || state.camp === name;
+const state = { wave: "W1", date: DATES[0], camp: "전체", view: "live" };  /* wave: W1 야간 | W2 주간 · view: live | rank | settle */
+const inCamp = name => state.wave === "W2" ? true : (state.camp === "전체" || state.camp === name);
+const campList = () => state.wave === "W2" ? CAMPS.filter(c => W2_CAMPS.includes(c.name)) : CAMPS;
 
 function visibleCamps(){
-  return CAMPS.filter(c => inCamp(c.name)).map(c => ({
-    ...c, routes: DATA[state.date].routes.filter(r => r.camp === c.name)
+  const day = dayFor(state.wave, state.date) || { routes: [] };
+  return campList().filter(c => inCamp(c.name)).map(c => ({
+    ...c, routes: (day.routes || []).filter(r => r.camp === c.name)
   }));
 }
 
 /* ---------- renderers ---------- */
 function renderDates(){
   const el = document.getElementById("dateSeg");
-  el.innerHTML = DATES.map(d =>
-    `<button role="tab" data-date="${d}" aria-selected="${state.view === "live" && d === state.date}">${DATA[d].label}<small>${DATA[d].tag}</small></button>`
+  const src = state.wave === "W2" ? DATA_W2 : DATA;
+  el.innerHTML = datesFor(state.wave).map(d =>
+    `<button role="tab" data-date="${d}" aria-selected="${state.view === "live" && d === state.date}">${src[d].label}<small>${src[d].tag}</small></button>`
   ).join("");
   el.querySelectorAll("button").forEach(b =>
     b.addEventListener("click", () => { state.date = b.dataset.date; state.view = "live"; syncUrl(); renderAll(); }));
+}
+
+/* ---------- 주야간 전환 ---------- */
+function setWave(w){
+  state.wave = w;
+  state.camp = "전체";
+  if (!datesFor(w).includes(state.date)) state.date = datesFor(w)[0];
+  syncUrl(); renderCamps(); renderAll();
 }
 
 /* ---------- 화면 전환: 실시간 / 랭킹 / 정산 ---------- */
@@ -1564,14 +2100,16 @@ function applyView(){
     if (el) el.hidden = (k !== v);
   });
   const bar = document.getElementById("campBar");
-  if (bar) bar.hidden = (v !== "live");
+  if (bar) bar.hidden = (v !== "live" || state.wave === "W2");
   document.querySelectorAll("#viewSeg button").forEach(b =>
     b.setAttribute("aria-selected", String(b.dataset.view === v)));
+  document.querySelectorAll("#waveSeg button").forEach(b =>
+    b.setAttribute("aria-selected", String(b.dataset.wave === state.wave)));
 }
 
 function renderCamps(){
   const el = document.getElementById("campSeg");
-  const items = [{name:"전체", dot:"#d2d2d7"}, ...CAMPS];
+  const items = [{name:"전체", dot:"#d2d2d7"}, ...campList()];
   el.innerHTML = items.map(c =>
     `<button role="tab" data-camp="${c.name}" aria-selected="${c.name === state.camp}">
        ${c.name === "전체" ? "" : `<span class="dotc" style="background:${c.dot}"></span>`}${c.name}
@@ -1585,12 +2123,30 @@ function renderKpis(){
   const routes = camps.flatMap(c => c.routes);
   const b = sumBae(routes);
   const f = sumFresh(routes);
+  const r = sumRet(routes);
   const fr = freshRate(f);
+  const rr = retRate(r);
+  const has = routes.some(x => x.bae);
+  const w2 = state.wave === "W2";
 
   const campRateLines = camps.map(c =>
     `<span><i class="cd" style="background:${CAMP_MAP[c.name].dot}"></i>${c.name} <b>${rate(sumBae(c.routes)).toFixed(1)}%</b></span>`).join("");
 
-  const cards = [
+  const cards = w2 ? [
+    { accent:"#ff9f0a", label:"스캔", value: has ? fmt(b.s) : "–", unit: has ? "건" : "",
+      sub: has ? `<div class="mini"><span>위탁 <b>${fmt(b.w)}</b></span><span>미배송 <b>${fmt(b.m)}</b></span></div>`
+                : `<div class="mini"><span>주간 업무 시작 전</span></div>` },
+    { accent:"#34c759", label:"배송 완료", value: has ? fmt(b.c) : "–", unit: has ? "건" : "",
+      sub: has ? `<div class="mini"><span>PDD Miss <b>${fmt(b.pdd)}</b></span><span>전체 물량 <b>${fmt(total(b))}</b></span></div>` : "" },
+    { accent:"#0071e3", label:"평균 배송 완료율", value: has ? rate(b).toFixed(1) : "–", unit: has ? "%" : "",
+      sub: `<div class="mini">${has ? campRateLines : "부산2 주간"}</div>` },
+    { accent:"#af52de", label:"반품 회수율", value: rr === null ? "–" : rr.toFixed(1), unit: rr === null ? "" : "%",
+      sub: r ? `<div class="mini"><span>회수 <b>${fmt(r.c)}</b></span><span>미회수 <b>${fmt(r.m)}</b></span></div>`
+             : `<div class="mini"><span>데이터 없음</span></div>` },
+    { accent:"#30b0c7", label:"프레시백 회수율", value: fr === null ? "–" : fr.toFixed(1), unit: fr === null ? "" : "%",
+      sub: f ? `<div class="mini"><span>위탁 <b>${fmt(f.w)}</b></span><span>회수 <b>${fmt(f.c)}</b></span><span>미회수 <b>${fmt(f.m)}</b></span></div>`
+             : `<div class="mini"><span>데이터 없음</span></div>` }
+  ] : [
     { accent:"#ff9f0a", label:"스캔", value:fmt(b.s), unit:"건",
       sub:`<div class="mini"><span>위탁 <b>${fmt(b.w)}</b></span><span>미배송 <b>${fmt(b.m)}</b></span></div>` },
     { accent:"#34c759", label:"배송 완료", value:fmt(b.c), unit:"건",
@@ -1602,6 +2158,7 @@ function renderKpis(){
              : `<div class="mini"><span>${state.date === "2026-11-29" ? "마감 후 프레시백 데이터 없음" : "데이터 없음"}</span></div>` }
   ];
 
+  document.getElementById("kpis").className = "kpis" + (w2 ? " w2" : "");
   document.getElementById("kpis").innerHTML = cards.map(c => `
     <article class="kpi" style="--accent:${c.accent}">
       <div class="k-label"><i></i>${c.label}</div>
@@ -1622,30 +2179,49 @@ function ringSvg(value, color){
 
 function renderCampCards(){
   const camps = visibleCamps();
-  document.getElementById("campHint").textContent =
-    state.camp === "전체" ? "부산1(102) · 부산2 · 부산3 · 부산4 · 김해1(418·420·311D) 합산" : state.camp + " 단일 캠프";
-  document.getElementById("camps").innerHTML = camps.map(c => {
-    const b = sumBae(c.routes), f = sumFresh(c.routes), rt = rate(b);
+  const w2 = state.wave === "W2";
+  const day = dayFor(state.wave, state.date) || {};
+  document.getElementById("campHint").textContent = w2
+    ? (day.pending ? "부산2 주간 · 업무 시작 전 (담당 배정만 표시)" : "부산2 주간 단일 캠프")
+    : (state.camp === "전체" ? "부산1(102) · 부산2 · 부산3 · 부산4 · 김해1(418·420·311D) 합산" : state.camp + " 단일 캠프");
+  const el = document.getElementById("camps");
+  el.className = "camps" + (w2 ? " solo" : "");
+  el.innerHTML = camps.map(c => {
+    const b = sumBae(c.routes), f = sumFresh(c.routes), r = sumRet(c.routes), rt = rate(b);
+    const has = c.routes.some(x => x.bae);
+    const stats = w2
+      ? `<div><dt>스캔</dt><dd>${has ? fmt(b.s) : "–"}</dd></div>
+         <div><dt>완료</dt><dd>${has ? fmt(b.c) : "–"}</dd></div>
+         <div><dt>미배송</dt><dd>${has ? `${fmt(b.m)}<small>/${fmt(b.pdd)}</small>` : "–"}</dd></div>
+         <div><dt>반품 회수</dt><dd>${r ? `${fmt(r.c)}<small>/${fmt(r.w + r.c + r.m)}</small>` : "–"}</dd></div>
+         <div><dt>프백 회수</dt><dd>${f ? `${fmt(f.c)}<small>/${fmt(f.w + f.c + f.m)}</small>` : "–"}</dd></div>`
+      : `<div><dt>스캔</dt><dd>${fmt(b.s)}</dd></div>
+         <div><dt>완료</dt><dd>${fmt(b.c)}</dd></div>
+         <div><dt>미배송</dt><dd>${fmt(b.m)}<small>/${fmt(b.pdd)}</small></dd></div>
+         <div><dt>프백 회수</dt><dd>${f ? fmt(f.c) : "–"}<small>${f ? "/" + fmt(f.w + f.c + f.m) : ""}</small></dd></div>`;
     return `<article class="camp" style="--c:${c.dot}">
       <div class="camp-top">
         <div class="camp-name">
           <div class="badge">${c.short}</div>
           <h3>${c.name}</h3>
         </div>
-        <div class="ring">${ringSvg(rt, c.dot)}<div class="ring-txt">${pct(rt)}</div></div>
+        <div class="ring">${ringSvg(has ? rt : 0, c.dot)}<div class="ring-txt">${has ? pct(rt) : "–"}</div></div>
       </div>
-      <dl class="camp-stats">
-        <div><dt>스캔</dt><dd>${fmt(b.s)}</dd></div>
-        <div><dt>완료</dt><dd>${fmt(b.c)}</dd></div>
-        <div><dt>미배송</dt><dd>${fmt(b.m)}<small>/${fmt(b.pdd)}</small></dd></div>
-        <div><dt>프백 회수</dt><dd>${f ? fmt(f.c) : "–"}<small>${f ? "/" + fmt(f.w + f.c + f.m) : ""}</small></dd></div>
-      </dl>
+      <dl class="camp-stats${w2 ? " w2" : ""}">${stats}</dl>
     </article>`;
   }).join("");
 }
 
+/* 데이터 없는 영역 표시 */
+function emptyGauge(label){
+  return `<div class="g">
+    <div class="gtop"><span>${label}</span><span class="gpct na">–</span></div>
+    <div class="gbar"></div>
+  </div>`;
+}
 /* 물량 게이지 (위탁·스캔·완료·미배송) */
 function baeGauge(b, color){
+  if (!b) return emptyGauge("배송 데이터 없음");
   const t = total(b) || 1;
   const p = v => (v / t) * 100;
   const rt = rate(b);
@@ -1668,12 +2244,7 @@ function baeGauge(b, color){
 }
 /* 프레시백 게이지 (위탁·회수·미회수) */
 function freshGauge(f){
-  if (!f) {
-    return `<div class="g">
-      <div class="gtop"><span>프레시백 데이터 없음</span><span class="gpct na">–</span></div>
-      <div class="gbar"></div>
-    </div>`;
-  }
+  if (!f) return emptyGauge("프레시백 데이터 없음");
   const t = f.w + f.c + f.m || 1;
   const p = v => (v / t) * 100;
   const fr = freshRate(f);
@@ -1691,6 +2262,26 @@ function freshGauge(f){
     </div>
   </div>`;
 }
+/* 반품 회수 게이지 (위탁·회수·미회수) — 주간 WAVE2 */
+function retGauge(r){
+  if (!r) return emptyGauge("반품 데이터 없음");
+  const t = r.w + r.c + r.m || 1;
+  const p = v => (v / t) * 100;
+  const rr = retRate(r);
+  return `<div class="g">
+    <div class="gtop">
+      <span class="lg"><i style="background:var(--slate)"></i>위탁 <b>${fmt(r.w)}</b></span>
+      <span class="lg"><i style="background:#af52de"></i>회수 <b>${fmt(r.c)}</b></span>
+      <span class="lg"><i style="background:var(--red)"></i>미회수 <b>${fmt(r.m)}</b></span>
+      <span class="gpct" style="color:#af52de">${pct(rr)}</span>
+    </div>
+    <div class="gbar">
+      <span class="sg" style="width:${p(r.w).toFixed(2)}%;background:var(--slate)"></span>
+      <span class="sg" style="width:${PctMin(p(r.c)).toFixed(2)}%;background:#af52de"></span>
+      <span class="sg" style="width:${p(r.m).toFixed(2)}%;background:var(--red)"></span>
+    </div>
+  </div>`;
+}
 /* 0이 아닌 값이 보이도록 최소 폭 확보 */
 function PctMin(v){ return v > 0 && v < 2.2 ? 2.2 : v; }
 
@@ -1703,8 +2294,9 @@ const BADGE_ICON = {
 };
 let _badgeCache = { sig: "", map: null };
 function badgeRanks(){
-  const list = (SETTLEMENT && Array.isArray(SETTLEMENT.drivers)) ? SETTLEMENT.drivers : [];
-  const sig = list.map(d => `${d.name}:${Number(d.delivery_completed) || 0}:${Number(d.freshbag_collected) || 0}`).join("|");
+  const list = ((SETTLEMENT && Array.isArray(SETTLEMENT.drivers)) ? SETTLEMENT.drivers : [])
+    .filter(d => !isRankingExcluded(d));   /* 주간(WAVE2) 기사는 배지 대상 제외 */
+  const sig = "v2|" + list.map(d => `${d.name}:${Number(d.delivery_completed) || 0}:${Number(d.freshbag_collected) || 0}`).join("|");
   if (_badgeCache.map && sig === _badgeCache.sig) return _badgeCache.map;
   const map = {};
   Object.keys(BADGE_KEY).forEach(kind => {
@@ -1736,10 +2328,11 @@ function badgeHtml(name, big){
 }
 
 function renderRoutes(){
-  const day = DATA[state.date];
-  const groups = CAMPS.filter(c => inCamp(c.name)).map(c => {
-    const rows = day.routes.filter(r => r.camp === c.name)
-      .map(r => ({...r, _rate: rate(r.bae)}))
+  const day = dayFor(state.wave, state.date) || { routes: [] };
+  const w2 = state.wave === "W2";
+  const groups = campList().filter(c => inCamp(c.name)).map(c => {
+    const rows = (day.routes || []).filter(r => r.camp === c.name)
+      .map(r => ({...r, _rate: r.bae ? rate(r.bae) : 999}))
       .sort((a, b) => a._rate - b._rate);
     return { camp: c, rows, sum: sumBae(rows) };
   }).filter(g => g.rows.length);
@@ -1748,15 +2341,16 @@ function renderRoutes(){
 
   document.getElementById("routes").innerHTML = groups.map(g => {
     const color = g.camp.dot;
+    const has = g.rows.some(r => r.bae);
     return `<div class="group" style="--c:${color}">
       <div class="group-head">
         <span class="gname">${g.camp.name}</span>
-        <span class="gbar"><i style="width:${Math.min(100, rate(g.sum)).toFixed(1)}%"></i></span>
-        <span class="grate">${pct(rate(g.sum))}</span>
-        <span class="ghint">스캔 ${fmt(g.sum.s)} · 완료 ${fmt(g.sum.c)}</span>
+        <span class="gbar"><i style="width:${has ? Math.min(100, rate(g.sum)).toFixed(1) : 0}%"></i></span>
+        <span class="grate">${has ? pct(rate(g.sum)) : "–"}</span>
+        <span class="ghint">${has ? `스캔 ${fmt(g.sum.s)} · 완료 ${fmt(g.sum.c)}` : "주간 업무 시작 전 · 담당 배정만 표시"}</span>
       </div>
       <div class="rhead">
-        <span>라우트 · 담당</span><span>배송 물량 (위탁·스캔·완료)</span><span>프레시백 (위탁·회수·미회수)</span>
+        <span>라우트 · 담당</span><span>배송 물량 (위탁·스캔·완료)</span>${w2 ? `<span>반품 회수 (위탁·회수·미회수)</span>` : `<span>프레시백 (위탁·회수·미회수)</span>`}
       </div>
       ${g.rows.map(r => {
         const d = driversFor(state.date, r.camp, r.codes);
@@ -1775,7 +2369,7 @@ function renderRoutes(){
             <div class="codes" title="${r.codes.join(", ")}">${r.codes.join(" · ")}</div>
           </div>
           ${baeGauge(r.bae, color)}
-          ${freshGauge(r.fresh)}
+          ${w2 ? retGauge(r.ret) : freshGauge(r.fresh)}
         </div>`;
       }).join("")}
     </div>`;
@@ -1783,11 +2377,11 @@ function renderRoutes(){
 }
 
 function renderHeader(){
-  const day = DATA[state.date];
+  const day = dayFor(state.wave, state.date) || {};
   const badge = document.getElementById("liveBadge");
   badge.classList.toggle("closed", !day.live);
-  document.getElementById("liveText").textContent = day.live ? "LIVE" : "마감";
-  document.getElementById("stamp").textContent = "· " + day.updated;
+  document.getElementById("liveText").textContent = day.live ? "LIVE" : (day.pending ? "대기" : "마감");
+  document.getElementById("stamp").textContent = "· " + (day.updated || "");
   document.title = "GMD 부산 어드민";
 }
 
@@ -1796,6 +2390,7 @@ function renderAll(){ renderHeader(); renderDates(); renderKpis(); renderCampCar
 /* ---------- 월급 정산 누적 렌더링 ---------- */
 const settleState = { name: "" };
 const dotDate = v => String(v || "").slice(0, 10).replace(/-/g, ".");
+const isRankingExcluded = d => !!(d && (d.exclude_from_ranking || d.wave === "W2"));
 function settleDrivers(){
   const list = (SETTLEMENT && Array.isArray(SETTLEMENT.drivers)) ? SETTLEMENT.drivers.slice() : [];
   return list.sort((a, b) => String(a.name).localeCompare(String(b.name), "ko"));
@@ -1805,14 +2400,16 @@ function renderSettleResult(){
   if (!box) return;
   const d = settleDrivers().find(x => x.name === settleState.name);
   if (!d) {
-    box.innerHTML = `<div class="settle-empty">기사 이름을 선택하면 이번 정산 주기 누적 배송 완료·프레시백 회수가 표시됩니다.</div>`;
+    box.innerHTML = `<div class="settle-empty">기사 이름을 선택하면 이번 정산 주기 누적 배송 완료·프레시백 회수·반품 회수가 표시됩니다.</div>`;
     return;
   }
   const dc = Number(d.delivery_completed) || 0;
   const fc = Number(d.freshbag_collected) || 0;
+  const rc = Number(d.return_completed) || 0;
   const dw = Number(d.days_worked) || 0;
+  const wv = (d.wave === "W2" || d.exclude_from_ranking) ? "☀️ 주간" : "🌙 야간";
   box.innerHTML = `
-    <div class="settle-who">${badgeHtml(d.name, true)}<span class="nm">${d.name}</span><span class="dy">누적 근무 <b>${fmt(dw)}일</b></span></div>
+    <div class="settle-who">${badgeHtml(d.name, true)}<span class="nm">${d.name}</span><span class="dy">${wv} · 누적 근무 <b>${fmt(dw)}일</b></span></div>
     <div class="settle-boxes">
       <div class="sbox" style="--ac:#0071e3">
         <div class="lb"><i></i>총 배송 완료</div>
@@ -1821,6 +2418,10 @@ function renderSettleResult(){
       <div class="sbox" style="--ac:#34c759">
         <div class="lb"><i></i>총 프레시백 회수</div>
         <div class="vl">${fmt(fc)}<span class="u">개</span></div>
+      </div>
+      <div class="sbox" style="--ac:#af52de">
+        <div class="lb"><i></i>총 반품 회수</div>
+        <div class="vl">${fmt(rc)}<span class="u">개</span></div>
       </div>
     </div>`;
 }
@@ -1834,8 +2435,12 @@ function renderSettlement(){
   const sel = document.getElementById("settleSelect");
   if (sel) {
     const drivers = settleDrivers();
-    sel.innerHTML = `<option value="">기사 이름을 선택하세요</option>` +
-      drivers.map(d => `<option value="${d.name}">${d.name}</option>`).join("");
+    const dayDrivers = drivers.filter(d => isRankingExcluded(d));
+    const nightDrivers = drivers.filter(d => !isRankingExcluded(d));
+    const opt = d => `<option value="${d.name}">${d.name}</option>`;
+    sel.innerHTML = `<option value="">기사 이름을 선택하세요</option>`
+      + (nightDrivers.length ? `<optgroup label="🌙 야간 (WAVE1)">${nightDrivers.map(opt).join("")}</optgroup>` : "")
+      + (dayDrivers.length ? `<optgroup label="☀️ 주간 (WAVE2)">${dayDrivers.map(opt).join("")}</optgroup>` : "");
     settleState.name = drivers.some(d => d.name === settleState.name) ? settleState.name : "";
     sel.value = settleState.name;
   }
@@ -1850,7 +2455,8 @@ document.getElementById("settleSelect").addEventListener("change", e => {
 const RANK_SEQ = [2, 1, 3];              /* 단상 배치: 왼쪽 2등 · 가운데 1등 · 오른쪽 3등 */
 const RANK_MEDAL = { 1: "👑", 2: "🥈", 3: "🥉" };
 function rankTop(key){
-  const rows = settleDrivers().map(d => ({ name: String(d.name), v: Number(d[key]) || 0 }));
+  const rows = settleDrivers().filter(d => !isRankingExcluded(d))
+    .map(d => ({ name: String(d.name), v: Number(d[key]) || 0 }));
   rows.sort((a, b) => (b.v - a.v) || a.name.localeCompare(b.name, "ko"));
   return { rows: rows.slice(0, 3), live: rows.some(r => r.v > 0) };
 }
@@ -1888,19 +2494,21 @@ function renderRank(){
     podiumCard({ title:"이달의 회수왕", kind:"rec", key:"freshbag_collected", accent:"#34c759", hint });
 }
 
-/* ---------- URL 공유 (?date=2026-11-30&camp=부산2) ---------- */
+/* ---------- URL 공유 (?wave=W2&date=2026-11-30&camp=부산2) ---------- */
 function syncUrl(){
   const q = new URLSearchParams();
+  if (state.wave === "W2") q.set("wave", "W2");
   q.set("date", state.date);
-  if (state.camp !== "전체") q.set("camp", state.camp);
+  if (state.wave !== "W2" && state.camp !== "전체") q.set("camp", state.camp);
   if (state.view !== "live") q.set("view", state.view);
   try { history.replaceState(null, "", "?" + q.toString()); } catch (e) {}
 }
 function readUrl(){
   const q = new URLSearchParams(location.search);
-  const d = q.get("date"), c = q.get("camp"), v = q.get("view");
-  if (d && DATA[d]) state.date = d;
-  if (c && (c === "전체" || CAMP_MAP[c])) state.camp = c;
+  const d = q.get("date"), c = q.get("camp"), v = q.get("view"), w = q.get("wave");
+  if (w === "W2") state.wave = "W2";
+  if (d && dayFor(state.wave, d)) state.date = d;
+  if (state.wave !== "W2" && c && (c === "전체" || CAMP_MAP[c])) state.camp = c;
   if (v === "rank" || v === "settle") state.view = v;
 }
 
@@ -1913,9 +2521,17 @@ async function mergeRemote(){
     if (!remote || typeof remote !== "object") return;
     let changed = false;
     Object.keys(remote).forEach(d => {
-      if (d === "settlement") return;
+      if (d === "settlement" || d === "daytime") return;
       if (!DATA[d] || JSON.stringify(DATA[d]) !== JSON.stringify(remote[d])) { DATA[d] = remote[d]; changed = true; }
     });
+    const w2 = remote.daytime;
+    if (w2 && typeof w2 === "object") {
+      Object.keys(w2).forEach(d => {
+        if (!DATA_W2[d] || JSON.stringify(DATA_W2[d]) !== JSON.stringify(w2[d])) { DATA_W2[d] = w2[d]; changed = true; }
+      });
+      DATES_W2.length = 0;
+      Object.keys(DATA_W2).sort().reverse().forEach(d => DATES_W2.push(d));
+    }
     if (changed) {
       DATES.length = 0;
       Object.keys(DATA).sort().reverse().forEach(d => DATES.push(d));
@@ -1936,6 +2552,9 @@ renderCamps();
 renderAll();
 renderSettlement();
 renderRank();
+document.querySelectorAll("#waveSeg button").forEach(b => {
+  b.addEventListener("click", () => { if (b.dataset.wave !== state.wave) setWave(b.dataset.wave); });
+});
 document.querySelectorAll("#viewSeg button").forEach(b => {
   b.addEventListener("click", () => {
     state.view = b.dataset.view;
