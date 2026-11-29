@@ -473,8 +473,7 @@
   .lock-err.show{opacity:1}
   .lock-card.shake{animation:lockShake .34s ease}
   @keyframes lockShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-  .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none}
-  .chips::-webkit-scrollbar{display:none}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 14px}
   .chips button{
     flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--txt-2);
     border-radius:999px;padding:8px 15px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;
@@ -3226,7 +3225,16 @@ if (location.protocol === "http:" || location.protocol === "https:") {
 const TEAMS_FILE = "teams-data.json";
 const TEAMS_SS = "gmd_teams_key";
 let TEAMS_DATA = null;
-let TEAMS_ROOM = "전체";
+/* 표시할 방 6개 — 칩 이름(짧게) → teams-data.json 의 실제 방 이름 */
+const TEAMS_TABS = [
+  { label: "김해1 야간", room: "[김해1 야간] 지엠로지스틱스" },
+  { label: "부산2 야간", room: "[부산2 야간] 지엠로지스틱스" },
+  { label: "부산3 야간", room: "[부산3 야간] 지엠로지스틱스" },
+  { label: "부산4 야간", room: "[부산4 야간] 지엠로지스틱스" },
+  { label: "부산2 주간", room: "[부산2 주간] 지엠로지스틱스" },
+  { label: "부산2 지도카", room: "28.(주)지엠로지스틱스" }
+];
+let TEAMS_ROOM = TEAMS_TABS[0].room;
 
 function tmBytes(b64){
   const bin = atob(b64);
@@ -3257,13 +3265,22 @@ function tmEsc(s){
 
 function tmRooms(){ return TEAMS_DATA ? TEAMS_DATA.rooms : []; }
 
+function tmTabs(){
+  const rooms = tmRooms();
+  const out = TEAMS_TABS.filter(t => rooms.some(r => r.name === t.room));
+  return out.length ? out : rooms.map(r => ({ label: r.name, room: r.name }));
+}
+
 function tmRenderChips(){
   const el = document.getElementById("teamChips");
-  const items = [{ name: "전체", n: tmRooms().reduce((a, r) => a + r.messages.length, 0) }]
-    .concat(tmRooms().map(r => ({ name: r.name, n: r.messages.length })));
-  el.innerHTML = items.map(it =>
-    `<button role="tab" data-room="${tmEsc(it.name)}" aria-selected="${it.name === TEAMS_ROOM}">${tmEsc(it.name)}<span class="cnt">${it.n}</span></button>`
-  ).join("");
+  const rooms = tmRooms();
+  const tabs = tmTabs();
+  if (!tabs.some(t => t.room === TEAMS_ROOM)) TEAMS_ROOM = tabs.length ? tabs[0].room : "";
+  el.innerHTML = tabs.map(t => {
+    const r = rooms.find(x => x.name === t.room);
+    const n = r ? r.messages.length : 0;
+    return `<button role="tab" data-room="${tmEsc(t.room)}" aria-selected="${t.room === TEAMS_ROOM}">${tmEsc(t.label)}<span class="cnt">${n}</span></button>`;
+  }).join("");
   el.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
     TEAMS_ROOM = b.dataset.room; tmRenderChips(); tmRenderFeed();
   }));
@@ -3328,7 +3345,7 @@ function tmUnlocked(){
   document.getElementById("teamsLock").hidden = true;
   document.getElementById("teamsBody").hidden = false;
   const st = document.getElementById("teamsStatusText");
-  st.textContent = "복호화 완료 · " + TEAMS_DATA.rooms.length + "개 방";
+  st.textContent = "복호화 완료 · " + tmTabs().length + "개 방";
   const stamp = document.getElementById("teamsStamp");
   if (stamp && TEAMS_DATA.updated) stamp.textContent = "스냅샷 " + TEAMS_DATA.updated;
   tmRenderChips();
