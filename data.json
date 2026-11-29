@@ -812,7 +812,7 @@
     "period_start": "2026-11-26",
     "period_end": "2026-12-25",
     "last_aggregated_date": "2026-11-30",
-    "updated": "11-30 09:05 KST · 11/26~11/30 카톡 완료보고 + 11/26~28 퀵플렉서 스케줄 반영",
+    "updated": "11-30 09:20 KST · 11/26~28 카톡 완료보고 + 11/29 프레시백 보완 + 11/26~28 퀵플렉서 스케줄 반영",
     "drivers": [
       {
         "name": "김동진",
@@ -887,8 +887,8 @@
       },
       {
         "name": "김범주",
-        "delivery_completed": 1181,
-        "freshbag_collected": 92,
+        "delivery_completed": 1061,
+        "freshbag_collected": 82,
         "days_worked": 3,
         "return_completed": 0,
         "wave": "W1",
@@ -913,17 +913,17 @@
           {
             "date": "2026-11-30",
             "camp": "부산2",
-            "route": "816B·C·D",
-            "delivery": 359,
-            "freshbag": 32,
+            "route": "816C·D",
+            "delivery": 239,
+            "freshbag": 22,
             "return_completed": 0
           }
         ]
       },
       {
         "name": "류우준",
-        "delivery_completed": 1675,
-        "freshbag_collected": 319,
+        "delivery_completed": 1673,
+        "freshbag_collected": 324,
         "days_worked": 3,
         "return_completed": 0,
         "wave": "W1",
@@ -941,7 +941,7 @@
             "date": "2026-11-29",
             "camp": "부산1",
             "route": "102A·C·D",
-            "delivery": 555,
+            "delivery": 553,
             "freshbag": 135,
             "return_completed": 0
           },
@@ -950,7 +950,7 @@
             "camp": "부산1",
             "route": "102A·C·D",
             "delivery": 525,
-            "freshbag": 82,
+            "freshbag": 87,
             "return_completed": 0
           }
         ]
@@ -1012,7 +1012,7 @@
       {
         "name": "박범진",
         "delivery_completed": 1881,
-        "freshbag_collected": 40,
+        "freshbag_collected": 79,
         "days_worked": 4,
         "return_completed": 0,
         "wave": "W1",
@@ -1047,7 +1047,7 @@
             "camp": "부산3",
             "route": "603",
             "delivery": 440,
-            "freshbag": 10,
+            "freshbag": 49,
             "return_completed": 0
           }
         ]
@@ -1055,7 +1055,7 @@
       {
         "name": "박성화",
         "delivery_completed": 1525,
-        "freshbag_collected": 140,
+        "freshbag_collected": 133,
         "days_worked": 3,
         "return_completed": 0,
         "wave": "W1",
@@ -1082,7 +1082,7 @@
             "camp": "부산4",
             "route": "235",
             "delivery": 495,
-            "freshbag": 30,
+            "freshbag": 23,
             "return_completed": 0
           }
         ]
@@ -1230,7 +1230,7 @@
       {
         "name": "손민혁",
         "delivery_completed": 926,
-        "freshbag_collected": 20,
+        "freshbag_collected": 38,
         "days_worked": 2,
         "return_completed": 0,
         "wave": "W1",
@@ -1249,15 +1249,15 @@
             "camp": "김해1",
             "route": "418",
             "delivery": 426,
-            "freshbag": 10,
+            "freshbag": 28,
             "return_completed": 0
           }
         ]
       },
       {
         "name": "오동건",
-        "delivery_completed": 1607,
-        "freshbag_collected": 87,
+        "delivery_completed": 1606,
+        "freshbag_collected": 111,
         "days_worked": 3,
         "return_completed": 0,
         "wave": "W1",
@@ -1283,16 +1283,16 @@
             "date": "2026-11-30",
             "camp": "부산3",
             "route": "002",
-            "delivery": 527,
-            "freshbag": 29,
+            "delivery": 526,
+            "freshbag": 53,
             "return_completed": 0
           }
         ]
       },
       {
         "name": "오동혁",
-        "delivery_completed": 1547,
-        "freshbag_collected": 195,
+        "delivery_completed": 1546,
+        "freshbag_collected": 194,
         "days_worked": 4,
         "return_completed": 0,
         "wave": "W1",
@@ -1326,16 +1326,16 @@
             "date": "2026-11-30",
             "camp": "부산3",
             "route": "405A·B",
-            "delivery": 421,
-            "freshbag": 55,
+            "delivery": 420,
+            "freshbag": 54,
             "return_completed": 0
           }
         ]
       },
       {
         "name": "유연주",
-        "delivery_completed": 1986,
-        "freshbag_collected": 124,
+        "delivery_completed": 1859,
+        "freshbag_collected": 126,
         "days_worked": 4,
         "return_completed": 0,
         "wave": "W1",
@@ -1360,8 +1360,8 @@
           {
             "date": "2026-11-29",
             "camp": "부산2",
-            "route": "816B·C·D",
-            "delivery": 380,
+            "route": "816C·D",
+            "delivery": 253,
             "freshbag": 24,
             "return_completed": 0
           },
@@ -1370,7 +1370,7 @@
             "camp": "부산2",
             "route": "815",
             "delivery": 625,
-            "freshbag": 37,
+            "freshbag": 39,
             "return_completed": 0
           }
         ]
@@ -1420,8 +1420,8 @@
       },
       {
         "name": "윤성희",
-        "delivery_completed": 965,
-        "freshbag_collected": 74,
+        "delivery_completed": 1212,
+        "freshbag_collected": 85,
         "days_worked": 4,
         "return_completed": 0,
         "wave": "W1",
@@ -1447,7 +1447,7 @@
             "date": "2026-11-29",
             "camp": "부산2",
             "route": "816A·B",
-            "delivery": 228,
+            "delivery": 355,
             "freshbag": 20,
             "return_completed": 0
           },
@@ -1455,8 +1455,8 @@
             "date": "2026-11-30",
             "camp": "부산2",
             "route": "816A·B",
-            "delivery": 239,
-            "freshbag": 16,
+            "delivery": 359,
+            "freshbag": 27,
             "return_completed": 0
           }
         ]
@@ -1483,7 +1483,7 @@
       {
         "name": "이성진",
         "delivery_completed": 1615,
-        "freshbag_collected": 200,
+        "freshbag_collected": 184,
         "days_worked": 5,
         "return_completed": 0,
         "wave": "W1",
@@ -1526,7 +1526,7 @@
             "camp": "부산2",
             "route": "916",
             "delivery": 304,
-            "freshbag": 40,
+            "freshbag": 24,
             "return_completed": 0
           }
         ]
@@ -1714,7 +1714,7 @@
       {
         "name": "채주예",
         "delivery_completed": 1307,
-        "freshbag_collected": 170,
+        "freshbag_collected": 158,
         "days_worked": 3,
         "return_completed": 0,
         "wave": "W1",
@@ -1731,7 +1731,7 @@
           {
             "date": "2026-11-29",
             "camp": "부산2",
-            "route": "804",
+            "route": "724C·901C",
             "delivery": 433,
             "freshbag": 70,
             "return_completed": 0
@@ -1741,15 +1741,15 @@
             "camp": "부산2",
             "route": "804",
             "delivery": 420,
-            "freshbag": 50,
+            "freshbag": 38,
             "return_completed": 0
           }
         ]
       },
       {
         "name": "천각동",
-        "delivery_completed": 1145,
-        "freshbag_collected": 120,
+        "delivery_completed": 1144,
+        "freshbag_collected": 107,
         "days_worked": 4,
         "return_completed": 0,
         "wave": "W1",
@@ -1783,8 +1783,8 @@
             "date": "2026-11-30",
             "camp": "부산4",
             "route": "234",
-            "delivery": 287,
-            "freshbag": 30,
+            "delivery": 286,
+            "freshbag": 17,
             "return_completed": 0
           }
         ]
@@ -1852,7 +1852,7 @@
         ]
       }
     ],
-    "note": "주간(WAVE2) 기사는 랭킹·배지에서 제외(exclude_from_ranking). 11/26~11/30 누적은 카톡 Daily 완료 보고(완료·프레시백 회수, 주간은 반품 포함), 11/26~28 휴무·배정은 어드민 퀵플렉서 스케줄 기준.",
+    "note": "주간(WAVE2) 기사는 랭킹·배지에서 제외(exclude_from_ranking). 11/26~11/28 누적과 11/29 프레시백 회수는 카톡 Daily 완료 보고 기준, 11/29·11/30 배송 완료·11/30 프레시백은 어드민 전산 실적 그대로. 11/26~28 휴무·배정은 어드민 퀵플렉서 스케줄 기준.",
     "past_schedule": {
       "2026-11-26": {
         "김동진": {
@@ -3764,268 +3764,5 @@
         ]
       }
     ]
-  },
-  "busan1_schedule": {
-    "sheet_id": "1fT4uyEY7Xv99cSxwvyqj7GYylbKMh95BZK5PtDUCk8o",
-    "title": "지엠로지스틱스 부산1캠프(W1)_4주 근무스케줄",
-    "days": [
-      "2026-11-29",
-      "2026-11-30",
-      "2026-12-01",
-      "2026-12-02",
-      "2026-12-03",
-      "2026-12-04",
-      "2026-12-05",
-      "2026-12-06",
-      "2026-12-07",
-      "2026-12-08",
-      "2026-12-09",
-      "2026-12-10",
-      "2026-12-11",
-      "2026-12-12",
-      "2026-12-13",
-      "2026-12-14",
-      "2026-12-15",
-      "2026-12-16",
-      "2026-12-17",
-      "2026-12-18",
-      "2026-12-19",
-      "2026-12-20",
-      "2026-12-21",
-      "2026-12-22",
-      "2026-12-23",
-      "2026-12-24",
-      "2026-12-25",
-      "2026-12-26"
-    ],
-    "weeks": [
-      {
-        "no": 1,
-        "start": "2026-11-29",
-        "end": "2026-12-05"
-      },
-      {
-        "no": 2,
-        "start": "2026-12-06",
-        "end": "2026-12-12"
-      },
-      {
-        "no": 3,
-        "start": "2026-12-13",
-        "end": "2026-12-19"
-      },
-      {
-        "no": 4,
-        "start": "2026-12-20",
-        "end": "2026-12-26"
-      }
-    ],
-    "status": {
-      "류우준": [
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "미입차",
-        "미입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "미입차",
-        "미입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "미입차",
-        "미입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "미입차",
-        "미입차"
-      ],
-      "이재종": [
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "미입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차"
-      ],
-      "서효빈": [
-        "미입차",
-        "미입차",
-        "미입차",
-        "미입차",
-        "미입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차",
-        "입차"
-      ]
-    },
-    "drivers": [
-      {
-        "name": "류우준",
-        "id": "wonjoryu",
-        "counts": [
-          5,
-          5,
-          5,
-          5
-        ],
-        "cells": [
-          "102A,102C,102D",
-          "102A,102C,102D",
-          "102A,102C,102D",
-          "102A,102C,102D",
-          "102A,102C,102D",
-          "휴무",
-          "휴무",
-          "102A,102C,102D",
-          "102A,102C,102D",
-          "102A,102C,102D",
-          "102A,102C,102D",
-          "102A,102C,102D",
-          "휴무",
-          "휴무",
-          "102A,102C,102D",
-          "102A,102C,102D",
-          "102A,102C,102D",
-          "102A,102C,102D",
-          "102A,102C,102D",
-          "휴무",
-          "휴무",
-          "102A,102C,102D",
-          "102A,102C,102D",
-          "102A,102C,102D",
-          "102A,102C,102D",
-          "102A,102C,102D",
-          "휴무",
-          "휴무"
-        ]
-      },
-      {
-        "name": "이재종",
-        "id": "jaejong1",
-        "counts": [
-          6,
-          5,
-          6,
-          5
-        ],
-        "cells": [
-          "102B",
-          "102B",
-          "102B",
-          "102B",
-          "102B",
-          "102C",
-          "휴무",
-          "102B",
-          "102B",
-          "102B",
-          "102B",
-          "102B",
-          "휴무",
-          "휴무",
-          "102B",
-          "102B",
-          "102B",
-          "102B",
-          "102B",
-          "102C",
-          "휴무",
-          "102B",
-          "102B",
-          "102B",
-          "102B",
-          "102B",
-          "휴무",
-          "휴무"
-        ]
-      }
-    ],
-    "backup": {
-      "서효빈": [
-        "",
-        "",
-        "",
-        "",
-        "",
-        "102A,102B,102D",
-        "102A,102B,102C,102D",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "102A,102B,102C,102D",
-        "102A,102B,102C,102D",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "102A,102B,102D",
-        "102A,102B,102C,102D",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "102A,102B,102C,102D",
-        "102A,102B,102C,102D"
-      ]
-    },
-    "updated": "11-30 08:33 KST"
   }
 }
