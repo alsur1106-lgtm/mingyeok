@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>GMLOG · 부산2·3·4 야간 실시간 배송 관제</title>
+<style>
+  :root{
+    --bg:#fff6fa;
+    --panel:#ffffff;
+    --line:#ffd6e5;
+    --line-2:#ffe7f0;
+    --txt:#1f1625;
+    --txt-2:#3d2a3a;
+    --muted:#7c5a70;
+    --muted-2:#96748a;
+    --c2:#ec4899;
+    --c3:#8b5cf6;
+    --c4:#f43f5e;
+    --pink:#ec4899;
+    --pink-deep:#be185d;
+    --pink-soft:#ffe4ee;
+    --fresh:#db2777;
+    --fresh-grad:linear-gradient(90deg,#f472b6 0%,#db2777 100%);
+    --amber:#b45309;
+    --red:#b91c1c;
+    --slate:#c9b6c5;
+    --radius:20px;
+  }
+  *{box-sizing:border-box}
+  ::selection{background:#ffd1e4;color:#1f1625}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1100px 620px at 6% -12%, #ffe1ee 0%, rgba(255,225,238,0) 62%),
+      radial-gradient(900px 540px at 96% -8%, #f6e7ff 0%, rgba(246,231,255,0) 60%),
+      radial-gradient(1000px 700px at 50% 112%, #ffdcea 0%, rgba(255,220,234,0) 62%),
+      linear-gradient(180deg,#fff9fc 0%, #fff4f9 42%, #ffeef6 100%);
+    background-attachment:fixed;
+    color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    font-size:15px;line-height:1.45;min-height:100vh;overflow-x:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(560px 320px at 16% 6%, rgba(255,255,255,.9), transparent 72%),
+      radial-gradient(620px 360px at 86% 2%, rgba(255,255,255,.75), transparent 72%);
+  }
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+    background-image:linear-gradient(rgba(236,72,153,.05) 1px, transparent 1px),
+                     linear-gradient(90deg, rgba(236,72,153,.05) 1px, transparent 1px);
+    background-size:56px 56px;
+    mask-image:radial-gradient(1200px 700px at 50% 0%, #000 25%, transparent 84%);
+  }
+  .wrap{position:relative;z-index:1}
+
+  /* ---------- header ---------- */
+  header.top{
+    position:sticky;top:0;z-index:20;backdrop-filter:blur(16px) saturate(1.15);
+    background:linear-gradient(180deg, rgba(255,249,252,.96), rgba(255,243,249,.84));
+    border-bottom:1px solid var(--line);
+    box-shadow:0 12px 30px -28px rgba(190,24,93,.65);
+  }
+  .top-row{
+    max-width:1480px;margin:0 auto;padding:18px 28px 14px;
+    display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  }
+  .brand{display:flex;align-items:center;gap:14px;min-width:0}
+  .logo{
+    width:44px;height:44px;border-radius:13px;flex:0 0 auto;display:grid;place-items:center;
+    font-weight:800;font-size:19px;letter-spacing:-.5px;color:#fff;
+    background:linear-gradient(140deg,#ff9ec7 0%,#ec4899 52%,#a855f7 100%);
+    box-shadow:0 12px 24px -10px rgba(236,72,153,.65), inset 0 1px 0 rgba(255,255,255,.55);
+  }
+  .brand h1{margin:0;font-size:19px;font-weight:800;letter-spacing:-.4px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--txt)}
+  .brand h1 .brand-name{background:linear-gradient(100deg,#ec4899,#f43f5e 55%,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand h1 .sep{color:#d3a9c0;font-weight:400;margin:0 2px}
+  .brand .sub{margin:3px 0 0;font-size:12.5px;color:var(--muted);letter-spacing:.02em}
+  .controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+
+  .live{
+    display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:999px;
+    font-size:12.5px;font-weight:700;letter-spacing:.06em;white-space:nowrap;
+    border:1px solid #a7f3d0;background:#ecfdf5;color:#047857;
+    box-shadow:0 6px 16px -14px rgba(5,150,105,.8);
+  }
+  .live.closed{border-color:var(--line);background:#fbf3f7;color:var(--muted-2);box-shadow:none}
+  .live .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+  .live:not(.closed) .dot{animation:pulse 2.2s infinite}
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(16,185,129,.55)}
+    70%{box-shadow:0 0 0 9px rgba(16,185,129,0)}
+    100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}
+  }
+  .live .stamp{font-weight:500;letter-spacing:0;color:inherit;opacity:.8}
+
+  .seg{display:inline-flex;padding:4px;gap:4px;border-radius:999px;background:#ffeef5;border:1px solid var(--line);box-shadow:inset 0 1px 2px rgba(236,72,153,.05)}
+  .seg button{
+    appearance:none;border:0;cursor:pointer;background:transparent;color:var(--muted);
+    font:inherit;font-size:13px;font-weight:650;padding:7px 14px;border-radius:999px;white-space:nowrap;
+    transition:background .18s,color .18s,box-shadow .18s;
+  }
+  .seg button:hover{color:var(--pink-deep);background:#fff}
+  .seg button[aria-selected="true"]{
+    color:#9d174d;background:linear-gradient(160deg,#ffe3ee,#ffc9e0);
+    box-shadow:inset 0 0 0 1px #ffb0d1, 0 8px 16px -12px rgba(236,72,153,.95);
+  }
+  .seg.date button small{font-weight:600;color:inherit;opacity:.62;margin-left:5px}
+
+  .camp-bar{max-width:1480px;margin:0 auto;padding:0 28px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .camp-bar .label{font-size:11.5px;letter-spacing:.16em;color:var(--muted-2);text-transform:uppercase;margin-right:2px}
+  .camp-bar .seg button[data-camp="부산2"][aria-selected="true"]{color:#9d174d;background:#ffe0ee;box-shadow:inset 0 0 0 1px #ffafd2}
+  .camp-bar .seg button[data-camp="부산3"][aria-selected="true"]{color:#6d28d9;background:#f0e8ff;box-shadow:inset 0 0 0 1px #d6c2ff}
+  .camp-bar .seg button[data-camp="부산4"][aria-selected="true"]{color:#be123c;background:#ffe4e8;box-shadow:inset 0 0 0 1px #ffb7c2}
+  .camp-bar .dotc{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:1px}
+
+  main{max-width:1480px;margin:0 auto;padding:26px 28px 40px}
+
+  /* ---------- KPI ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .kpi{
+    position:relative;overflow:hidden;border-radius:var(--radius);border:1px solid var(--line);
+    background:linear-gradient(168deg,#ffffff 0%,#fffafc 60%,#fff3f9 100%);
+    padding:18px 20px 16px;
+    box-shadow:0 20px 44px -34px rgba(190,24,93,.5), inset 0 1px 0 #fff;
+  }
+  .kpi::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;
+    background:linear-gradient(90deg,transparent,var(--accent,var(--pink)),transparent);opacity:.95}
+  .kpi .k-label{display:flex;align-items:center;gap:7px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .kpi .k-label i{width:6px;height:6px;border-radius:2px;background:var(--accent,var(--pink));display:inline-block}
+  .kpi .k-value{margin-top:10px;font-size:32px;font-weight:800;letter-spacing:-.9px;line-height:1.08;font-variant-numeric:tabular-nums;color:var(--txt)}
+  .kpi .k-value .unit{font-size:14px;font-weight:650;color:var(--muted);margin-left:4px;letter-spacing:0}
+  .kpi .k-sub{margin-top:8px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .kpi .k-sub b{color:var(--txt-2);font-weight:750}
+  .kpi .k-sub .mini{display:inline-flex;gap:10px;flex-wrap:wrap}
+  .kpi .k-sub .mini span{white-space:nowrap}
+
+  /* ---------- camp cards ---------- */
+  .section-head{display:flex;align-items:baseline;gap:12px;margin:30px 0 12px}
+  .section-head h2{margin:0;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#4a3346}
+  .section-head h2::before{content:"";width:4px;height:14px;border-radius:3px;background:linear-gradient(180deg,#f9a8d4,#ec4899)}
+  .section-head .hint{font-size:12.5px;color:var(--muted-2)}
+
+  .camps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .camp{
+    position:relative;overflow:hidden;border-radius:var(--radius);border:1px solid var(--line);
+    background:linear-gradient(165deg,#ffffff 0%,#fff8fc 62%,#fff1f8 100%);
+    padding:18px 20px 16px;box-shadow:0 20px 44px -34px rgba(190,24,93,.45);
+  }
+  .camp::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(360px 150px at 100% 0%, color-mix(in srgb, var(--c) 16%, transparent), transparent 72%);opacity:1}
+  .camp-top{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative}
+  .camp-name{display:flex;align-items:center;gap:10px}
+  .camp-name .badge{
+    width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+    font-size:13px;font-weight:800;
+    color:color-mix(in srgb, var(--c) 76%, #2a0a1a);
+    background:linear-gradient(150deg, color-mix(in srgb, var(--c) 20%, #fff), color-mix(in srgb, var(--c) 8%, #fff));
+    box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--c) 28%, #fff), 0 8px 16px -12px var(--c);
+  }
+  .camp-name h3{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.2px;color:var(--txt)}
+  .camp-name p{margin:2px 0 0;font-size:11.5px;color:var(--muted)}
+  .ring{width:76px;height:76px;position:relative;flex:0 0 auto}
+  .ring svg{transform:rotate(-90deg);display:block}
+  .ring .ring-txt{position:absolute;inset:0;display:grid;place-items:center;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.4px;color:var(--txt)}
+  .camp-stats{position:relative;margin-top:16px;padding-top:14px;border-top:1px solid var(--line-2);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .camp-stats dt{font-size:11px;color:var(--muted);letter-spacing:.04em;margin:0 0 3px;white-space:nowrap}
+  .camp-stats dd{margin:0;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.2px;color:var(--txt)}
+  .camp-stats dd small{font-size:11px;font-weight:600;color:var(--muted-2);margin-left:1px}
+
+  /* ---------- route board ---------- */
+  .board{margin-top:22px;border-radius:22px;border:1px solid var(--line);
+    background:#fff;
+    box-shadow:0 26px 60px -46px rgba(190,24,93,.55);overflow:hidden}
+  .board-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    padding:16px 20px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#fff7fb,#fff)}
+  .board-head h2{margin:0;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#4a3346}
+  .board-head h2::before{content:"";width:4px;height:14px;border-radius:3px;background:linear-gradient(180deg,#f9a8d4,#ec4899)}
+  .board-head .hint{font-size:12.5px;color:var(--muted-2)}
+  .board-head .hint b{color:var(--txt-2);font-weight:750}
+
+  .group{padding:2px 0 4px}
+  .group + .group{border-top:1px solid var(--line-2)}
+  .group-head{display:flex;align-items:center;gap:10px;padding:13px 20px 9px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+  .group-head .gname{font-weight:800;color:#2b1a28;font-size:13.5px;letter-spacing:-.1px}
+  .group-head .gbar{flex:0 0 200px;height:5px;border-radius:4px;background:#ffe4ee;overflow:hidden}
+  .group-head .gbar i{display:block;height:100%;border-radius:4px;background:var(--c)}
+  .group-head .grate{font-variant-numeric:tabular-nums;color:var(--txt-2);font-weight:750}
+  .group-head .ghint{font-size:11.5px;color:var(--muted-2);margin-left:auto}
+
+  .rhead,.rrow{
+    display:grid;
+    grid-template-columns:minmax(240px,1.28fr) minmax(250px,1.45fr) minmax(200px,1.15fr);
+    align-items:center;gap:22px;padding:0 20px;
+  }
+  .rhead{
+    height:32px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#9a7c8f;
+    border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2);
+    background:#fff9fc;
+  }
+  .rhead span:not(:first-child){padding-left:2px}
+  .rrow{min-height:64px;padding-top:11px;padding-bottom:11px;border-bottom:1px solid #ffeef6;transition:background .15s}
+  .rrow:hover{background:#fff5fa}
+  .rrow:last-child{border-bottom:0}
+
+  .rname{min-width:0}
+  .rname-top{display:flex;align-items:center;gap:8px;min-width:0}
+  .pill{flex:0 0 auto;font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:6px;
+    color:color-mix(in srgb, var(--c) 78%, #2b0a1c);
+    background:color-mix(in srgb, var(--c) 12%, #fff);
+    box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--c) 26%, #fff)}
+  .drv{font-size:13.5px;font-weight:750;color:#241624;letter-spacing:-.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .drv .plus{font-size:11px;font-weight:600;color:var(--muted);margin-left:4px}
+  .drv.none{color:var(--muted-2);font-weight:600;font-size:12.5px}
+  .codes{margin-top:3px;font-size:11.5px;color:#7d6478;letter-spacing:.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+  .g{display:flex;flex-direction:column;gap:7px;min-width:0}
+  .gtop{display:flex;align-items:baseline;gap:11px;flex-wrap:wrap;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .gtop .lg{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
+  .gtop .lg i{width:6px;height:6px;border-radius:2px;display:inline-block;align-self:center}
+  .gtop .lg b{color:#33202e;font-weight:750;font-size:12px}
+  .gtop .lg.sum{padding-left:9px;margin-left:1px;border-left:1px solid #ffd0e2;color:var(--muted)}
+  .gtop .lg.sum b{color:var(--txt);font-weight:800}
+  .gpct{margin-left:auto;font-size:13px;font-weight:800;color:#241624;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+  .gpct.low{color:var(--amber)}
+  .gpct.done{color:#047857}
+  .gpct.na{color:var(--muted-2);font-weight:600;font-size:11.5px}
+
+  .gbar{display:flex;height:9px;border-radius:99px;overflow:hidden;background:#ffe8f1;box-shadow:inset 0 1px 2px rgba(236,72,153,.1)}
+  .gbar .sg{height:100%;transition:width .5s ease}
+  .gbar .sg:last-child{border-radius:0 99px 99px 0}
+
+  .legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:14px 20px 16px;border-top:1px solid var(--line);
+    font-size:11.5px;color:var(--muted);line-height:1.6}
+  .legend b{color:var(--txt-2);font-weight:700}
+  .legend .sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}
+
+  footer{max-width:1480px;margin:0 auto;padding:18px 28px 34px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted-2)}
+  footer .src{color:var(--muted)}
+
+  @media (max-width:1180px){
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .camps{grid-template-columns:1fr}
+    .rhead,.rrow{grid-template-columns:minmax(210px,1.2fr) minmax(220px,1.35fr) minmax(180px,1.05fr);gap:14px}
+  }
+  @media (max-width:860px){
+    body{font-size:14px}
+    .top-row{padding:14px 16px 10px}
+    .brand h1{font-size:16px;white-space:normal}
+    .brand .sub{font-size:11.5px}
+    main{padding:18px 16px 32px}
+    .camp-bar{padding:0 16px 10px}
+    .kpis{gap:10px}
+    .kpi{padding:14px 15px 12px;border-radius:16px}
+    .kpi .k-value{font-size:25px}
+    .kpi .k-label{font-size:10.5px;letter-spacing:.08em}
+    .kpi .k-sub{font-size:11.5px}
+    .camp{padding:15px 15px 13px;border-radius:16px}
+    .board{border-radius:18px}
+    .rhead{display:none}
+    .rrow{grid-template-columns:1fr;gap:12px;padding:14px 15px;border-bottom:1px solid var(--line-2)}
+    .group-head{padding:12px 15px 8px}
+    .group-head .gbar{flex:1;min-width:80px}
+    .group-head .ghint{margin-left:0;width:100%}
+    .legend{padding:12px 15px 14px;font-size:11px;gap:4px 12px}
+  }
+  @media (max-width:520px){
+    .kpis{grid-template-columns:1fr 1fr}
+    .brand .logo{width:38px;height:38px;font-size:16px}
+    .controls{gap:8px}
+    .seg button{padding:6px 11px;font-size:12px}
+    .camp-stats dd{font-size:14px}
+    .ring{width:64px;height:64px}
+    .ring .ring-txt{font-size:14px}
+    .gtop{gap:8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="top-row">
+      <div class="brand">
+        <div class="logo">G</div>
+        <div>
+          <h1><span class="brand-name">GMLOG</span> <span class="sep">·</span> 부산2·3·4 야간 실시간 배송 관제</h1>
+          <p class="sub">부산2 · 부산3 · 부산4 · WAVE1(야간) · 김해1 제외</p>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="live" id="liveBadge"><span class="dot"></span><span id="liveText">LIVE</span><span class="stamp" id="stamp"></span></div>
+        <div class="seg date" id="dateSeg" role="tablist" aria-label="업무일 선택"></div>
+      </div>
+    </div>
+    <div class="camp-bar">
+      <span class="label">캠프</span>
+      <div class="seg" id="campSeg" role="tablist" aria-label="캠프 필터"></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="kpis" id="kpis" aria-label="요약 지표"></section>
+
+    <div class="section-head">
+      <h2>캠프별 요약</h2>
+      <span class="hint" id="campHint"></span>
+    </div>
+    <section class="camps" id="camps"></section>
+
+    <section class="board" aria-label="라우트별 상세">
+      <div class="board-head">
+        <h2>라우트별 상세</h2>
+        <span class="hint">완료율 낮은 순 · <b id="routeCount">0</b>개 라우트 · 담당 기사 표시</span>
+      </div>
+      <div id="routes"></div>
+      <div class="legend">
+        <span><b>담당</b> 해당 업무일 퀵플렉스 스케줄(캠프·WAVE1) 배정 기사</span>
+        <span><span class="sw" style="background:var(--slate)"></span><b>위탁</b> 배송 위탁(대기)</span>
+        <span><span class="sw" style="background:#f7a8cd"></span><b>스캔</b> 캠프 도착 스캔</span>
+        <span><span class="sw" style="background:var(--pink)"></span><b>완료</b> 배송 완료</span>
+        <span><span class="sw" style="background:var(--red)"></span><b>미배송</b> 배송 미완료</span>
+        <span><b>남은</b> = 위탁 + 스캔 + 미배송 (숫자 합계)</span>
+        <span><b>완료율</b> = 완료 ÷ (위탁 + 스캔 + 완료 + 미배송)</span>
+        <span><span class="sw" style="background:var(--fresh-grad)"></span><b>프백 회수</b> 프레시백 회수 완료</span>
+        <span><span class="sw" style="background:var(--slate)"></span><b>프백 위탁</b> 회수 위탁</span>
+        <span>· 918B · 005D · 901C 등 계약 외 서브라우트는 배정 기사가 없습니다.</span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span class="src">데이터 출처 · CLS Quickflex Admin 실시간 배송 현황 / 퀵플렉서 스케줄 (부산2·부산3·부산4 · WAVE1)</span>
+    <span>GMLOG · 정적 스냅샷 페이지</span>
+  </footer>
+</div>
+
+<script>
+/* =========================================================================
+   1) 배송 데이터 — 날짜별로 이 객체만 늘리면 됩니다. (밤마다 자동 생성·갱신 가능)
+   bae  : 배송   w=위탁  s=스캔  c=완료  m=미배송  pdd=PDD Miss
+   fresh: 프레시백 w=위탁  c=회수  m=미회수   (null = 어드민 데이터 없음)
+   ========================================================================= */
+const DATA = {
+  "2026-11-30": {
+    label:"11.30 (월)", tag:"진행중", live:true, updated:"11-30 02:02 KST",
+    camps:{
+      "부산2":{ bae:{w:141,s:1178,c:711,m:1,pdd:0}, fresh:{w:85,c:106,m:25} },
+      "부산3":{ bae:{w:41, s:597, c:445,m:1,pdd:0}, fresh:{w:142,c:89,m:4} },
+      "부산4":{ bae:{w:7,  s:314, c:208,m:1,pdd:0}, fresh:{w:28,c:22,m:4} }
+    },
+    routes:[
+      {camp:"부산2",codes:["816A01","816A02","816B01","816B03"],bae:{w:107,s:101,c:5,m:0,pdd:0},fresh:{w:19,c:1,m:0}},
+      {camp:"부산4",codes:["234A01","234B01","234B02","234C01","234D01"],bae:{w:5,s:153,c:49,m:0,pdd:0},fresh:{w:15,c:9,m:3}},
+      {camp:"부산2",codes:["815A01","815B01","815B02","815C01","815C02","815D01","815D02"],bae:{w:17,s:340,c:158,m:0,pdd:0},fresh:{w:28,c:13,m:2}},
+      {camp:"부산2",codes:["816B01","816C01","816D01"],bae:{w:3,s:193,c:91,m:0,pdd:0},fresh:{w:22,c:12,m:4}},
+      {camp:"부산3",codes:["002A01","002A03","002A04","002A05","002B01","002B02","002C01","002D01","005D02"],bae:{w:3,s:251,c:120,m:0,pdd:0},fresh:{w:43,c:20,m:1}},
+      {camp:"부산3",codes:["405C00","405D00"],bae:{w:2,s:96,c:49,m:0,pdd:0},fresh:{w:23,c:4,m:0}},
+      {camp:"부산2",codes:["916A01","916A02","916B01","916B02","916C01","916D01","916D02","916D03","918B01"],bae:{w:2,s:155,c:94,m:0,pdd:0},fresh:{w:6,c:19,m:11}},
+      {camp:"부산3",codes:["603A02","603A03","603B01","603B02","603C01","603C02","603D01","603D02"],bae:{w:0,s:169,c:118,m:0,pdd:0},fresh:{w:10,c:40,m:3}},
+      {camp:"부산2",codes:["804A00","804A01","804A03","804B00","804C00","804D00"],bae:{w:4,s:186,c:165,m:0,pdd:0},fresh:{w:10,c:31,m:5}},
+      {camp:"부산2",codes:["724C01","724C02","724C03","724C04"],bae:{w:8,s:203,c:198,m:1,pdd:0},fresh:{w:0,c:30,m:3}},
+      {camp:"부산4",codes:["235A01","235A02","235B01","235C01","235D01"],bae:{w:2,s:161,c:159,m:1,pdd:0},fresh:{w:13,c:13,m:1}},
+      {camp:"부산3",codes:["405A01","405A02","405A03","405B00"],bae:{w:36,s:81,c:158,m:1,pdd:0},fresh:{w:66,c:25,m:0}}
+    ]
+  },
+  "2026-11-29": {
+    label:"11.29 (일)", tag:"마감", live:false, updated:"11-30 02:02 KST",
+    camps:{
+      "부산2":{ bae:{w:0,s:0,c:2385,m:3,pdd:3}, fresh:null },
+      "부산3":{ bae:{w:0,s:0,c:1516,m:2,pdd:2}, fresh:null },
+      "부산4":{ bae:{w:0,s:0,c:727, m:6,pdd:6}, fresh:null }
+    },
+    routes:[
+      {camp:"부산4",codes:["235A01","235A02","235B01","235C01","235D01"],bae:{w:0,s:0,c:475,m:5,pdd:5},fresh:null},
+      {camp:"부산2",codes:["816B01","816C01","816D01"],bae:{w:0,s:0,c:380,m:2,pdd:2},fresh:null},
+      {camp:"부산3",codes:["405C00","405D00"],bae:{w:0,s:0,c:217,m:1,pdd:1},fresh:null},
+      {camp:"부산3",codes:["603A01","603A02","603A03","603B01","603B02","603C01","603C02","603D01","603D02"],bae:{w:0,s:0,c:437,m:1,pdd:1},fresh:null},
+      {camp:"부산4",codes:["234A01","234B01","234B02","234C01","234D01"],bae:{w:0,s:0,c:252,m:1,pdd:1},fresh:null},
+      {camp:"부산2",codes:["804A00","804A01","804A03","804B00","804C00","804D00"],bae:{w:0,s:0,c:433,m:1,pdd:1},fresh:null},
+      {camp:"부산2",codes:["815A01","815B01","815B02","815C01","815C02","815D01","815D02"],bae:{w:0,s:0,c:571,m:0,pdd:0},fresh:null},
+      {camp:"부산3",codes:["002A01","002A03","002A04","002A05","002B01","002B02","002C01","002D01"],bae:{w:0,s:0,c:520,m:0,pdd:0},fresh:null},
+      {camp:"부산2",codes:["724C01","724C02","724C03","724C04","901C01","901C02"],bae:{w:0,s:0,c:502,m:0,pdd:0},fresh:null},
+      {camp:"부산3",codes:["405A01","405A02","405A03","405B00"],bae:{w:0,s:0,c:342,m:0,pdd:0},fresh:null},
+      {camp:"부산2",codes:["916A01","916A02","916B01","916B02","916C01","916D01","916D02","916D03"],bae:{w:0,s:0,c:271,m:0,pdd:0},fresh:null},
+      {camp:"부산2",codes:["816A01","816A02","816B03"],bae:{w:0,s:0,c:228,m:0,pdd:0},fresh:null}
+    ]
+  }
+};
+
+/* =========================================================================
+   2) 퀵플렉스 스케줄 — 업무일별 · 캠프별 WAVE1 출근자와 배정 라우트
+   (어드민 /ui/schedule · 2026-11-29 ~ 12-05 조회값 중 11-29 / 11-30)
+   ========================================================================= */
+const SCHEDULE = {
+  "2026-11-30": {
+    "부산2": { "김범주":["816C","816D"], "윤성희":["816A","816B"], "이성진":["916A","916B","916C","916D"],
+               "최정희":["724C"], "유연주":["815A","815B","815C","815D"], "채주예":["804A","804B","804C","804D"] },
+    "부산3": { "박경미":["405C","405D"], "오동건":["002A","002B","002C","002D"],
+               "박범진":["603A","603B","603C","603D"], "오동혁":["405A","405B"] },
+    "부산4": { "천각동":["234A","234B","234C","234D"], "박성화":["235A","235B","235C","235D"] }
+  },
+  "2026-11-29": {
+    "부산2": { "윤성희":["816A","816B"], "하상부":["815A","815B","815C","815D"], "이성진":["916A","916B","916C","916D"],
+               "최정희":["724C"], "유연주":["816C","816D"], "채주예":["804A","804B","804C","804D"] },
+    "부산3": { "박경미":["405C","405D"], "박범진":["603A","603B","603C","603D"],
+               "서효빈":["002A","002B","002C","002D"], "오동혁":["405A","405B"] },
+    "부산4": { "박성화":["235A","235B","235C","235D"], "김민수":["234A","234B","234C","234D"] }
+  }
+};
+
+/* ---------- helpers ---------- */
+const CAMPS = [
+  { name:"부산2", dot:"#ec4899", short:"2" },
+  { name:"부산3", dot:"#8b5cf6", short:"3" },
+  { name:"부산4", dot:"#f43f5e", short:"4" }
+];
+const CAMP_MAP = Object.fromEntries(CAMPS.map(c => [c.name, c]));
+const DATES = Object.keys(DATA).sort().reverse();
+
+const nf = new Intl.NumberFormat("ko-KR");
+const fmt = n => nf.format(n);
+const total = b => b.w + b.s + b.c + b.m;
+const remain = b => b.w + b.s + b.m;
+const rate = b => { const t = total(b); return t ? (b.c / t) * 100 : 0; };
+const pct = v => (v >= 100 ? "100" : v.toFixed(v >= 10 ? 1 : 2)) + "%";
+
+function sumBae(list){
+  return list.reduce((a, r) => ({
+    w:a.w + r.bae.w, s:a.s + r.bae.s, c:a.c + r.bae.c, m:a.m + r.bae.m, pdd:a.pdd + r.bae.pdd
+  }), {w:0,s:0,c:0,m:0,pdd:0});
+}
+function sumFresh(list){
+  const v = list.filter(r => r.fresh);
+  if (!v.length) return null;
+  return v.reduce((a, r) => ({ w:a.w + r.fresh.w, c:a.c + r.fresh.c, m:a.m + r.fresh.m }), {w:0,c:0,m:0});
+}
+const freshRate = f => { if (!f) return null; const t = f.w + f.c + f.m; return t ? (f.c / t) * 100 : 0; };
+
+/* 담당 기사: 라우트 서브코드 앞 4자리(예 816A)로 스케줄 배정과 매칭 */
+function driversFor(dateStr, camp, codes){
+  const sched = (SCHEDULE[dateStr] || {})[camp] || {};
+  const hit = [];
+  Object.keys(sched).forEach(name => {
+    const areas = sched[name];
+    const matched = codes.filter(c => areas.includes(c.slice(0, 4)));
+    if (matched.length) hit.push({ name, n: matched.length, areas:[...new Set(matched.map(c => c.slice(0,4)))] });
+  });
+  hit.sort((a, b) => b.n - a.n);
+  return hit;
+}
+
+const state = { date: DATES[0], camp: "전체" };
+const inCamp = name => state.camp === "전체" || state.camp === name;
+
+function visibleCamps(){
+  return CAMPS.filter(c => inCamp(c.name)).map(c => ({
+    ...c, routes: DATA[state.date].routes.filter(r => r.camp === c.name)
+  }));
+}
+
+/* ---------- renderers ---------- */
+function renderDates(){
+  const el = document.getElementById("dateSeg");
+  el.innerHTML = DATES.map(d =>
+    `<button role="tab" data-date="${d}" aria-selected="${d === state.date}">${DATA[d].label}<small>${DATA[d].tag}</small></button>`
+  ).join("");
+  el.querySelectorAll("button").forEach(b =>
+    b.addEventListener("click", () => { state.date = b.dataset.date; syncUrl(); renderAll(); }));
+}
+
+function renderCamps(){
+  const el = document.getElementById("campSeg");
+  const items = [{name:"전체", dot:"#d8bccb"}, ...CAMPS];
+  el.innerHTML = items.map(c =>
+    `<button role="tab" data-camp="${c.name}" aria-selected="${c.name === state.camp}">
+       ${c.name === "전체" ? "" : `<span class="dotc" style="background:${c.dot}"></span>`}${c.name}
+     </button>`).join("");
+  el.querySelectorAll("button").forEach(b =>
+    b.addEventListener("click", () => { state.camp = b.dataset.camp; syncUrl(); renderAll(); }));
+}
+
+function renderKpis(){
+  const camps = visibleCamps();
+  const routes = camps.flatMap(c => c.routes);
+  const b = sumBae(routes);
+  const f = sumFresh(routes);
+  const fr = freshRate(f);
+
+  const campRateLines = camps.map(c =>
+    `<span style="color:${CAMP_MAP[c.name].dot};font-weight:600">${c.name} ${rate(sumBae(c.routes)).toFixed(1)}%</span>`).join("");
+
+  const cards = [
+    { accent:"#ec4899", label:"남은 배송", value:fmt(remain(b)), unit:"건",
+      sub:`<div class="mini"><span>위탁 <b>${fmt(b.w)}</b></span><span>스캔 <b>${fmt(b.s)}</b></span><span>미배송 <b>${fmt(b.m)}</b></span></div>` },
+    { accent:"#f43f5e", label:"배송 완료", value:fmt(b.c), unit:"건",
+      sub:`<div class="mini"><span>PDD Miss <b>${fmt(b.pdd)}</b></span><span>전체 물량 <b>${fmt(total(b))}</b></span></div>` },
+    { accent:"#a855f7", label:"평균 배송 완료율", value:rate(b).toFixed(1), unit:"%",
+      sub:`<div class="mini">${campRateLines}</div>` },
+    { accent:"#d946ef", label:"프레시백 회수율", value: fr === null ? "–" : fr.toFixed(1), unit: fr === null ? "" : "%",
+      sub: f ? `<div class="mini"><span>위탁 <b>${fmt(f.w)}</b></span><span>회수 <b>${fmt(f.c)}</b></span><span>미회수 <b>${fmt(f.m)}</b></span></div>`
+             : `<div class="mini"><span>${state.date === "2026-11-29" ? "마감 후 프레시백 데이터 없음" : "데이터 없음"}</span></div>` }
+  ];
+
+  document.getElementById("kpis").innerHTML = cards.map(c => `
+    <article class="kpi" style="--accent:${c.accent}">
+      <div class="k-label"><i></i>${c.label}</div>
+      <div class="k-value">${c.value}${c.unit ? `<span class="unit">${c.unit}</span>` : ""}</div>
+      <div class="k-sub">${c.sub}</div>
+    </article>`).join("");
+}
+
+function ringSvg(value, color){
+  const r = 32, C = 2 * Math.PI * r;
+  const dash = Math.max(0, Math.min(1, value / 100)) * C;
+  return `<svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true">
+    <circle cx="38" cy="38" r="${r}" fill="none" stroke="rgba(236,72,153,.13)" stroke-width="7"/>
+    <circle cx="38" cy="38" r="${r}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round"
+      stroke-dasharray="${dash.toFixed(2)} ${C.toFixed(2)}"/>
+  </svg>`;
+}
+
+function renderCampCards(){
+  const camps = visibleCamps();
+  document.getElementById("campHint").textContent =
+    state.camp === "전체" ? "부산2 · 부산3 · 부산4 합산" : state.camp + " 단일 캠프";
+  document.getElementById("camps").innerHTML = camps.map(c => {
+    const b = sumBae(c.routes), f = sumFresh(c.routes), rt = rate(b);
+    const drivers = Object.keys((SCHEDULE[state.date] || {})[c.name] || {});
+    return `<article class="camp" style="--c:${c.dot}">
+      <div class="camp-top">
+        <div class="camp-name">
+          <div class="badge">${c.short}</div>
+          <div>
+            <h3>${c.name}</h3>
+            <p>야간 WAVE1 · 라우트 ${c.routes.length}개 · 출근 ${drivers.length}명</p>
+          </div>
+        </div>
+        <div class="ring">${ringSvg(rt, c.dot)}<div class="ring-txt">${pct(rt)}</div></div>
+      </div>
+      <dl class="camp-stats">
+        <div><dt>남은</dt><dd>${fmt(remain(b))}</dd></div>
+        <div><dt>완료</dt><dd>${fmt(b.c)}</dd></div>
+        <div><dt>미배송</dt><dd>${fmt(b.m)}<small>/${fmt(b.pdd)}</small></dd></div>
+        <div><dt>프백 회수</dt><dd>${f ? fmt(f.c) : "–"}<small>${f ? "/" + fmt(f.w + f.c + f.m) : ""}</small></dd></div>
+      </dl>
+    </article>`;
+  }).join("");
+}
+
+/* 물량 게이지 (위탁·스캔·완료·미배송) */
+function baeGauge(b, color){
+  const t = total(b) || 1;
+  const p = v => (v / t) * 100;
+  const rt = rate(b);
+  const cls = rt >= 99.9 ? "done" : (rt < 40 ? "low" : "");
+  return `<div class="g">
+    <div class="gtop">
+      <span class="lg"><i style="background:var(--slate)"></i>위탁 <b>${fmt(b.w)}</b></span>
+      <span class="lg"><i style="background:color-mix(in srgb, ${color} 38%, #ffffff)"></i>스캔 <b>${fmt(b.s)}</b></span>
+      <span class="lg sum">남은 <b>${fmt(remain(b))}</b></span>
+      <span class="lg"><i style="background:${color}"></i>완료 <b>${fmt(b.c)}</b></span>
+      ${b.m ? `<span class="lg"><i style="background:var(--red)"></i>미배송 <b>${fmt(b.m)}</b></span>` : ""}
+      <span class="gpct ${cls}">${pct(rt)}</span>
+    </div>
+    <div class="gbar">
+      <span class="sg" style="width:${p(b.w).toFixed(2)}%;background:var(--slate)"></span>
+      <span class="sg" style="width:${p(b.s).toFixed(2)}%;background:color-mix(in srgb, ${color} 38%, #ffffff)"></span>
+      <span class="sg" style="width:${PctMin(p(b.c)).toFixed(2)}%;background:${color}"></span>
+      <span class="sg" style="width:${p(b.m).toFixed(2)}%;background:var(--red)"></span>
+    </div>
+  </div>`;
+}
+/* 프레시백 게이지 (위탁·회수·미회수) */
+function freshGauge(f){
+  if (!f) {
+    return `<div class="g">
+      <div class="gtop"><span>프레시백 데이터 없음</span><span class="gpct na">–</span></div>
+      <div class="gbar"></div>
+    </div>`;
+  }
+  const t = f.w + f.c + f.m || 1;
+  const p = v => (v / t) * 100;
+  const fr = freshRate(f);
+  return `<div class="g">
+    <div class="gtop">
+      <span class="lg"><i style="background:var(--slate)"></i>위탁 <b>${fmt(f.w)}</b></span>
+      <span class="lg"><i style="background:var(--fresh)"></i>회수 <b>${fmt(f.c)}</b></span>
+      <span class="lg"><i style="background:var(--red)"></i>미회수 <b>${fmt(f.m)}</b></span>
+      <span class="gpct" style="color:var(--fresh)">${pct(fr)}</span>
+    </div>
+    <div class="gbar">
+      <span class="sg" style="width:${p(f.w).toFixed(2)}%;background:var(--slate)"></span>
+      <span class="sg" style="width:${PctMin(p(f.c)).toFixed(2)}%;background:var(--fresh-grad)"></span>
+      <span class="sg" style="width:${p(f.m).toFixed(2)}%;background:var(--red)"></span>
+    </div>
+  </div>`;
+}
+/* 0이 아닌 값이 보이도록 최소 폭 확보 */
+function PctMin(v){ return v > 0 && v < 2.2 ? 2.2 : v; }
+
+function renderRoutes(){
+  const day = DATA[state.date];
+  const groups = CAMPS.filter(c => inCamp(c.name)).map(c => {
+    const rows = day.routes.filter(r => r.camp === c.name)
+      .map(r => ({...r, _rate: rate(r.bae)}))
+      .sort((a, b) => a._rate - b._rate);
+    return { camp: c, rows, sum: sumBae(rows) };
+  }).filter(g => g.rows.length);
+
+  document.getElementById("routeCount").textContent = groups.reduce((a, g) => a + g.rows.length, 0);
+
+  document.getElementById("routes").innerHTML = groups.map(g => {
+    const color = g.camp.dot;
+    return `<div class="group" style="--c:${color}">
+      <div class="group-head">
+        <span class="gname">${g.camp.name}</span>
+        <span class="gbar"><i style="width:${Math.min(100, rate(g.sum)).toFixed(1)}%"></i></span>
+        <span class="grate">${pct(rate(g.sum))}</span>
+        <span class="ghint">남은 ${fmt(remain(g.sum))} · 완료 ${fmt(g.sum.c)}</span>
+      </div>
+      <div class="rhead">
+        <span>라우트 · 담당</span><span>배송 물량 (위탁·스캔·남은·완료)</span><span>프레시백 (위탁·회수·미회수)</span>
+      </div>
+      ${g.rows.map(r => {
+        const d = driversFor(state.date, r.camp, r.codes);
+        const primary = d[0];
+        const extra = d.length - 1;
+        const extraTxt = !primary ? "" : (extra === 0 ? "" : (extra === 1 ? ` · ${d[1].name}` : ` · ${d[1].name} +${extra - 1}`));
+        const nameHtml = primary
+          ? `<span class="drv" title="${d.map(x => x.name + " · " + x.areas.join(",")).join(" / ")}">${primary.name}${extraTxt ? `<span class="plus">${extraTxt}</span>` : ""}</span>`
+          : `<span class="drv none">배정 없음</span>`;
+        return `<div class="rrow" style="--c:${color}">
+          <div class="rname">
+            <div class="rname-top"><span class="pill">${r.camp}</span>${nameHtml}</div>
+            <div class="codes" title="${r.codes.join(", ")}">${r.codes.join(" · ")}</div>
+          </div>
+          ${baeGauge(r.bae, color)}
+          ${freshGauge(r.fresh)}
+        </div>`;
+      }).join("")}
+    </div>`;
+  }).join("");
+}
+
+function renderHeader(){
+  const day = DATA[state.date];
+  const badge = document.getElementById("liveBadge");
+  badge.classList.toggle("closed", !day.live);
+  document.getElementById("liveText").textContent = day.live ? "LIVE" : "마감";
+  document.getElementById("stamp").textContent = "· " + day.updated;
+  document.title = `GMLOG · 부산2·3·4 야간 배송 관제 · ${day.label}`;
+}
+
+function renderAll(){ renderHeader(); renderDates(); renderKpis(); renderCampCards(); renderRoutes(); }
+
+/* ---------- URL 공유 (?date=2026-11-30&camp=부산2) ---------- */
+function syncUrl(){
+  const q = new URLSearchParams();
+  q.set("date", state.date);
+  if (state.camp !== "전체") q.set("camp", state.camp);
+  try { history.replaceState(null, "", "?" + q.toString()); } catch (e) {}
+}
+function readUrl(){
+  const q = new URLSearchParams(location.search);
+  const d = q.get("date"), c = q.get("camp");
+  if (d && DATA[d]) state.date = d;
+  if (c && (c === "전체" || CAMP_MAP[c])) state.camp = c;
+}
+
+/* ---------- data.json 자동 반영 (GitHub Pages 주기 갱신용) ---------- */
+async function mergeRemote(){
+  try {
+    const res = await fetch("./data.json", { cache: "no-store" });
+    if (!res.ok) return;
+    const remote = await res.json();
+    if (!remote || typeof remote !== "object") return;
+    let changed = false;
+    Object.keys(remote).forEach(d => {
+      if (!DATA[d] || JSON.stringify(DATA[d]) !== JSON.stringify(remote[d])) { DATA[d] = remote[d]; changed = true; }
+    });
+    if (changed) {
+      DATES.length = 0;
+      Object.keys(DATA).sort().reverse().forEach(d => DATES.push(d));
+      renderCamps(); renderAll();
+    }
+  } catch (e) { /* file:// 로 열면 조용히 무시 */ }
+}
+
+readUrl();
+renderCamps();
+renderAll();
+if (location.protocol === "http:" || location.protocol === "https:") mergeRemote();
+</script>
+</body>
+</html>
