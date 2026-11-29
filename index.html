@@ -294,6 +294,9 @@
   .cal-cell.work{border-top-color:var(--green);background:linear-gradient(180deg,rgba(52,199,89,.09),rgba(52,199,89,.02))}
   .cal-cell.off{border-top-color:#ff6b60;background:linear-gradient(180deg,rgba(255,59,48,.075),rgba(255,59,48,.02))}
   .cal-cell.off .off-lb{margin-top:auto;padding-bottom:2px;font-size:10.5px;font-weight:600;color:#c9382f;letter-spacing:-.01em}
+  .cal-cell.plan{border-top-color:#d2d2d7;background:linear-gradient(180deg,rgba(0,0,0,.022),rgba(0,0,0,0))}
+  .cal-cell.plan .rt{background:#f2f2f5;color:#7c7c82}
+  .cal-cell.plan .pl{margin-top:auto;font-size:9.5px;font-weight:500;color:#b0b0b6;letter-spacing:-.01em;line-height:1.1}
   .cal-cell .nul-lb{margin-top:auto;font-size:10.5px;color:#c7c7cc;line-height:1.1}
   .cal-cell.today{box-shadow:inset 0 0 0 2px var(--blue)}
   .cal-foot{display:flex;gap:6px 14px;flex-wrap:wrap;padding:9px 16px 11px;border-top:1px solid var(--line-2);
@@ -476,6 +479,7 @@
     .cal-cell .n em{font-size:7px;margin-left:0}
     .cal-cell .f,.cal-cell .r{font-size:7.5px;letter-spacing:-.05em}
     .cal-cell.off .off-lb{font-size:8.5px;letter-spacing:-.04em}
+    .cal-cell.plan .pl{font-size:7.5px}
     .cal-cell .nul-lb{font-size:8.5px}
     .cal-foot{padding:7px 10px 9px;font-size:9.5px;gap:4px 10px}
     .settle-head .cycle{white-space:normal;line-height:1.4}
@@ -3078,29 +3082,79 @@ function settleCycle(){
   const y = +end.slice(0, 4), m = +end.slice(5, 7), dd = +end.slice(8, 10);
   return { start: new Date(y, m - 2, 26), end: new Date(y, m - 1, dd) };   /* 끝나는 달의 전달 26일 ~ period_end */
 }
+/* 스케줄 시트(주간 4주 W1 · 일간 W2)에서 그 날 배정을 읽는다 */
+function compactSubroutes(list){
+  const map = new Map();
+  (list || []).forEach(x => {
+    const m = /^(\d{3})([A-Z]*)$/.exec(String(x || "").trim());
+    if (!m) { if (String(x || "").trim()) map.set(String(x).trim(), []); return; }
+    if (!map.has(m[1])) map.set(m[1], []);
+    if (m[2]) map.get(m[1]).push(m[2]);
+  });
+  return [...map.entries()].map(([p, ls]) => p + ls.join("·")).join(" ");
+}
+function weeklyRouteLabel(cell){
+  const t = String(cell || "").trim();
+  const m = /^(\d{3})([A-Z]+)$/.exec(t);
+  return m ? m[1] + m[2].split("").join("·") : t;
+}
+function schedForDriver(d, iso){
+  /* "off" = 시트 미입차 · "route:..." = 배정 · "blank" = 시트 빈칸 · "none" = 시트 범위 밖 */
+  const isDay = (d.wave === "W2" || !!d.exclude_from_ranking);
+  if (isDay) {
+    const byDay = (typeof SCHEDULE_W2 !== "undefined" && SCHEDULE_W2) ? SCHEDULE_W2[iso] : null;
+    if (!byDay) return "none";
+    let found = "blank";
+    Object.keys(byDay).forEach(camp => {
+      const person = byDay[camp] && byDay[camp][d.name];
+      if (person && person.length) { const lb = compactSubroutes(person); if (lb) found = "route:" + lb; }
+    });
+    return found;
+  }
+  const wk = WEEKLY;
+  if (!wk || !Array.isArray(wk.days)) return "none";
+  const i = wk.days.indexOf(iso);
+  if (i < 0) return "none";
+  const row = (wk.drivers || []).find(x => x.name === d.name);
+  if (!row) return "none";
+  const cell = String((row.cells || [])[i] || "").trim();
+  if (!cell) return "blank";
+  if (cell === "미입차" || cell === "휴무") return "off";
+  return "route:" + weeklyRouteLabel(cell);
+}
 function settleDayModel(d){
   const cyc = settleCycle();
   if (!cyc) return [];
   const logs = Array.isArray(d.daily_logs) ? d.daily_logs : [];
   const byDate = {};
   logs.forEach(l => { byDate[String(l.date || "").slice(0, 10)] = l; });
-  const firstData = (SETTLEMENT && SETTLEMENT.period_start) || (logs[0] ? String(logs[0].date).slice(0, 10) : "");
-  const lastAgg = (SETTLEMENT && SETTLEMENT.last_aggregated_date) || "";
+  const isDay = (d.wave === "W2" || !!d.exclude_from_ranking);
+  const s = SETTLEMENT || {};
+  const lastAgg = (isDay ? (s.last_aggregated_date_w2 || s.last_aggregated_date) : s.last_aggregated_date) || "";
   const today = kstTodayISO();
   const out = [];
   for (let t = new Date(cyc.start); t <= cyc.end; t.setDate(t.getDate() + 1)) {
     const iso = isoDate(t);
+    const log = byDate[iso] || null;
+    const sc = schedForDriver(d, iso);
+    const schedRoute = sc.indexOf("route:") === 0 ? sc.slice(6) : "";
     let kind;
-    if (byDate[iso]) kind = "work";
-    else if (iso > today) kind = "future";
-    else if (firstData && iso < firstData) kind = "nodata";   /* 11/29 첫 집계 이전 → 휴무로 보지 않음 */
-    else if (lastAgg && iso <= lastAgg) kind = "off";
-    else kind = "nodata";
-    out.push({ iso, wd: t.getDay(), mm: t.getMonth() + 1, dd: t.getDate(), kind, log: byDate[iso] || null, today: iso === today });
+    if (log) kind = "work";                                                        /* 집계된 근무일 */
+    else if (sc === "off") kind = "off";                                           /* 시트 미입차 → 휴무 */
+    else if (schedRoute) kind = "plan";                                             /* 시트 배정 → 예정 */
+    else if (sc === "blank") kind = "blank";                                       /* 시트 빈칸 */
+    else if (s.period_start && iso < s.period_start) kind = "blank";                /* 11/26~11/28 시트·집계 이전 */
+    else if (lastAgg && iso <= lastAgg) kind = "off";                               /* 시트에 없는 기사: 과거 미출근만 휴무 */
+    else kind = "blank";                                                          /* 미래 */
+    out.push({ iso, wd: t.getDay(), mm: t.getMonth() + 1, dd: t.getDate(), kind, log, route: schedRoute, today: iso === today });
   }
   return out;
 }
 function settleOffDays(d){ return settleDayModel(d).filter(x => x.kind === "off").length; }
+function refreshSettleCal(){
+  const v = document.getElementById("settleView");
+  if (v && !v.hidden && settleState.name) renderSettleResult();
+}
 function settleCalendarHtml(d){
   const cyc = settleCycle();
   if (!cyc) return "";
@@ -3122,6 +3176,9 @@ function settleCalendarHtml(d){
     } else if (x.kind === "off") {
       cls += " off";
       body = `<span class="off-lb">휴무</span>`;
+    } else if (x.kind === "plan") {
+      cls += " plan";
+      body = `<span class="rt">${x.route || "–"}</span><span class="pl">예정</span>`;
     } else if (x.kind === "nodata") {
       body = `<span class="nul-lb">–</span>`;
     }
@@ -3137,6 +3194,7 @@ function settleCalendarHtml(d){
       <span class="lg">
         <span><i style="background:var(--green)"></i>근무</span>
         <span><i style="background:#ff6b60"></i>휴무</span>
+        <span><i style="background:#c7c7cc"></i>예정</span>
         <span><i style="background:var(--blue)"></i>오늘</span>
       </span>
     </div>
@@ -3147,6 +3205,7 @@ function settleCalendarHtml(d){
     <div class="cal-foot">
       <span>정산 주기 26일 ~ 다음 달 25일</span>
       <span>집계 기준 ${lastAgg ? dotDate(lastAgg) : "–"}</span>
+      <span>휴무·예정은 스케줄 시트 기준</span>
     </div>
   </section>`;
 }
@@ -3389,8 +3448,7 @@ function setSchedSrc(mode, extra) {
   if (stamp) stamp.textContent = extra || "";
 }
 
-async function loadSheet(force) {
-  if (schedState.loading) return;
+async function loadSheet(force) {  if (schedState.loading) return;
   const now = Date.now();
   if (!force && schedState.syncedAt && now - schedState.syncedAt < 60000) return;
   schedState.loading = true;
@@ -3419,6 +3477,7 @@ async function loadSheet(force) {
     schedState.live = false;
   }
   renderSchedule();
+  if (typeof refreshSettleCal === "function") refreshSettleCal();
 }
 
 /* ---------- 스케줄 렌더 ---------- */
@@ -3772,6 +3831,7 @@ document.querySelectorAll("#viewSeg button").forEach(b => {
     renderDates();
     applyView();
     if (state.view === "sched") { renderSchedule(); loadSheet(); }
+    if (state.view === "settle") { renderSettlement(); loadSheet(); }
     if (state.view === "teams") teamsEnter();
   });
 });
