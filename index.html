@@ -667,7 +667,7 @@
       <div class="sched-body">
         <div class="sched-top">
           <div class="seg week" id="weekSeg" role="tablist" aria-label="주차 선택"></div>
-          <button type="button" class="btn-dl" id="xlsBtn" title="선택한 주차의 야간 WAVE1 23명 + 주간 WAVE2 부산2 5명 전체를 퀵플렉스 어드민 스케줄 업로드용 .xlsx 한 파일로 내려받습니다">📥 엑셀 다운로드</button>
+          <button type="button" class="btn-dl" id="xlsBtn" title="선택한 주차의 부산1 야간(류우준·이재종) + 야간 WAVE1 23명 + 주간 WAVE2 부산2 5명 전체를 퀵플렉스 어드민 스케줄 업로드용 .xlsx 한 파일로 내려받습니다">📥 엑셀 다운로드</button>
         </div>
         <div class="settle-pick">
           <span class="lb">기사</span>
@@ -2010,42 +2010,75 @@ const DATA_W2 = {
 };
 /* =========================================================================
    3) 월급 정산 누적 — 업무 기준 정산 주기: 매월 26일 ~ 다음 달 25일
-   첫 주기는 11/29 마감분부터 시작(이미 26일이 지나 끊어 시작) → 다음 주기부터 26~25일
+   이번 주기: 2026-11-26 ~ 2026-12-25 (11/26~11/30은 카톡 Daily 완료 보고로 소급 반영) → 다음 주기부터 26~25일
    매일 07:15 자동 집계가 data.json의 settlement를 갱신합니다.
    drivers: [{ name, delivery_completed, freshbag_collected, days_worked }]
    ========================================================================= */
 let SETTLEMENT = {
-  "period_start": "2026-11-29",
+  "period_start": "2026-11-26",
   "period_end": "2026-12-25",
   "last_aggregated_date": "2026-11-30",
-  "updated": "11-30 07:31 KST · 11/30 야간(W1) 마감 반영",
+  "updated": "11-30 08:50 KST · 11/26~11/30 카톡 완료보고(야간·부산1·부산2 주간) 반영",
   "drivers": [
     {
       "name": "김동진",
-      "delivery_completed": 0,
-      "freshbag_collected": 0,
-      "return_completed": 0,
-      "days_worked": 0,
+      "delivery_completed": 499,
+      "freshbag_collected": 97,
+      "return_completed": 40,
+      "days_worked": 2,
       "wave": "W2",
       "exclude_from_ranking": true,
       "id": "djk5961",
-      "daily_logs": []
+      "daily_logs": [
+        {
+          "date": "2026-11-26",
+          "camp": "부산2",
+          "route": "816D",
+          "delivery": 261,
+          "freshbag": 53,
+          "return_completed": 20
+        },
+        {
+          "date": "2026-11-27",
+          "camp": "부산2",
+          "route": "816D",
+          "delivery": 238,
+          "freshbag": 44,
+          "return_completed": 20
+        }
+      ]
     },
     {
       "name": "김민수",
-      "delivery_completed": 473,
-      "freshbag_collected": 40,
-      "days_worked": 2,
+      "delivery_completed": 997,
+      "freshbag_collected": 95,
+      "days_worked": 4,
       "return_completed": 0,
       "wave": "W1",
       "id": "clema1",
       "daily_logs": [
         {
+          "date": "2026-11-26",
+          "camp": "부산3",
+          "route": "405C·D",
+          "delivery": 288,
+          "freshbag": 20,
+          "return_completed": 0
+        },
+        {
+          "date": "2026-11-27",
+          "camp": "부산3",
+          "route": "405C·D",
+          "delivery": 236,
+          "freshbag": 20,
+          "return_completed": 0
+        },
+        {
           "date": "2026-11-29",
           "camp": "부산4",
           "route": "234",
           "delivery": 252,
-          "freshbag": 0,
+          "freshbag": 15,
           "return_completed": 0
         },
         {
@@ -2060,38 +2093,62 @@ let SETTLEMENT = {
     },
     {
       "name": "김범주",
-      "delivery_completed": 239,
-      "freshbag_collected": 22,
-      "days_worked": 1,
+      "delivery_completed": 1181,
+      "freshbag_collected": 92,
+      "days_worked": 3,
       "return_completed": 0,
       "wave": "W1",
       "id": "bjlovesj8312",
       "daily_logs": [
         {
+          "date": "2026-11-27",
+          "camp": "부산2",
+          "route": "816B·C·D",
+          "delivery": 397,
+          "freshbag": 30,
+          "return_completed": 0
+        },
+        {
+          "date": "2026-11-28",
+          "camp": "부산2",
+          "route": "816B·C·D",
+          "delivery": 425,
+          "freshbag": 30,
+          "return_completed": 0
+        },
+        {
           "date": "2026-11-30",
           "camp": "부산2",
-          "route": "816C·D",
-          "delivery": 239,
-          "freshbag": 22,
+          "route": "816B·C·D",
+          "delivery": 359,
+          "freshbag": 32,
           "return_completed": 0
         }
       ]
     },
     {
       "name": "류우준",
-      "delivery_completed": 1078,
-      "freshbag_collected": 87,
-      "days_worked": 2,
+      "delivery_completed": 1675,
+      "freshbag_collected": 319,
+      "days_worked": 3,
       "return_completed": 0,
       "wave": "W1",
       "id": "wonjoryu",
       "daily_logs": [
         {
+          "date": "2026-11-26",
+          "camp": "부산1",
+          "route": "102A·C·D",
+          "delivery": 595,
+          "freshbag": 102,
+          "return_completed": 0
+        },
+        {
           "date": "2026-11-29",
           "camp": "부산1",
           "route": "102A·C·D",
-          "delivery": 553,
-          "freshbag": 0,
+          "delivery": 555,
+          "freshbag": 135,
           "return_completed": 0
         },
         {
@@ -2099,7 +2156,7 @@ let SETTLEMENT = {
           "camp": "부산1",
           "route": "102A·C·D",
           "delivery": 525,
-          "freshbag": 87,
+          "freshbag": 82,
           "return_completed": 0
         }
       ]
@@ -2133,29 +2190,62 @@ let SETTLEMENT = {
     },
     {
       "name": "박규남",
-      "delivery_completed": 0,
-      "freshbag_collected": 0,
-      "days_worked": 0,
+      "delivery_completed": 1360,
+      "freshbag_collected": 80,
+      "days_worked": 2,
       "return_completed": 0,
       "wave": "W1",
       "id": "pkn5155",
-      "daily_logs": []
+      "daily_logs": [
+        {
+          "date": "2026-11-26",
+          "camp": "부산2",
+          "route": "804",
+          "delivery": 423,
+          "freshbag": 20,
+          "return_completed": 0
+        },
+        {
+          "date": "2026-11-27",
+          "camp": "부산2",
+          "route": "724·804",
+          "delivery": 937,
+          "freshbag": 60,
+          "return_completed": 0
+        }
+      ]
     },
     {
       "name": "박범진",
-      "delivery_completed": 877,
-      "freshbag_collected": 49,
-      "days_worked": 2,
+      "delivery_completed": 1881,
+      "freshbag_collected": 40,
+      "days_worked": 4,
       "return_completed": 0,
       "wave": "W1",
       "id": "bumjin2000",
       "daily_logs": [
         {
+          "date": "2026-11-27",
+          "camp": "부산4",
+          "route": "235",
+          "delivery": 541,
+          "freshbag": 10,
+          "return_completed": 0
+        },
+        {
+          "date": "2026-11-28",
+          "camp": "부산4",
+          "route": "235",
+          "delivery": 463,
+          "freshbag": 10,
+          "return_completed": 0
+        },
+        {
           "date": "2026-11-29",
           "camp": "부산3",
           "route": "603",
           "delivery": 437,
-          "freshbag": 0,
+          "freshbag": 10,
           "return_completed": 0
         },
         {
@@ -2163,26 +2253,34 @@ let SETTLEMENT = {
           "camp": "부산3",
           "route": "603",
           "delivery": 440,
-          "freshbag": 49,
+          "freshbag": 10,
           "return_completed": 0
         }
       ]
     },
     {
       "name": "박성화",
-      "delivery_completed": 970,
-      "freshbag_collected": 23,
-      "days_worked": 2,
+      "delivery_completed": 1525,
+      "freshbag_collected": 140,
+      "days_worked": 3,
       "return_completed": 0,
       "wave": "W1",
       "id": "thfthfal",
       "daily_logs": [
         {
+          "date": "2026-11-26",
+          "camp": "부산4",
+          "route": "235",
+          "delivery": 555,
+          "freshbag": 60,
+          "return_completed": 0
+        },
+        {
           "date": "2026-11-29",
           "camp": "부산4",
           "route": "235",
           "delivery": 475,
-          "freshbag": 0,
+          "freshbag": 50,
           "return_completed": 0
         },
         {
@@ -2190,26 +2288,42 @@ let SETTLEMENT = {
           "camp": "부산4",
           "route": "235",
           "delivery": 495,
-          "freshbag": 23,
+          "freshbag": 30,
           "return_completed": 0
         }
       ]
     },
     {
       "name": "박한주",
-      "delivery_completed": 413,
-      "freshbag_collected": 0,
-      "days_worked": 1,
+      "delivery_completed": 1270,
+      "freshbag_collected": 110,
+      "days_worked": 3,
       "return_completed": 0,
       "wave": "W1",
       "id": "musirago73",
       "daily_logs": [
         {
+          "date": "2026-11-27",
+          "camp": "김해1",
+          "route": "420",
+          "delivery": 449,
+          "freshbag": 40,
+          "return_completed": 0
+        },
+        {
+          "date": "2026-11-28",
+          "camp": "김해1",
+          "route": "420",
+          "delivery": 408,
+          "freshbag": 40,
+          "return_completed": 0
+        },
+        {
           "date": "2026-11-29",
           "camp": "김해1",
           "route": "420",
           "delivery": 413,
-          "freshbag": 0,
+          "freshbag": 30,
           "return_completed": 0
         }
       ]
@@ -2226,19 +2340,43 @@ let SETTLEMENT = {
     },
     {
       "name": "서효빈",
-      "delivery_completed": 960,
-      "freshbag_collected": 30,
-      "days_worked": 2,
+      "delivery_completed": 2442,
+      "freshbag_collected": 435,
+      "days_worked": 5,
       "return_completed": 0,
       "wave": "W1",
       "id": "guqls26",
       "daily_logs": [
         {
+          "date": "2026-11-26",
+          "camp": "부산3",
+          "route": "002",
+          "delivery": 611,
+          "freshbag": 76,
+          "return_completed": 0
+        },
+        {
+          "date": "2026-11-27",
+          "camp": "부산1",
+          "route": "102(A·B·D)",
+          "delivery": 468,
+          "freshbag": 132,
+          "return_completed": 0
+        },
+        {
+          "date": "2026-11-28",
+          "camp": "부산1",
+          "route": "102(A·B·D)",
+          "delivery": 403,
+          "freshbag": 142,
+          "return_completed": 0
+        },
+        {
           "date": "2026-11-29",
           "camp": "부산3",
           "route": "002",
           "delivery": 520,
-          "freshbag": 0,
+          "freshbag": 55,
           "return_completed": 0
         },
         {
@@ -2253,104 +2391,184 @@ let SETTLEMENT = {
     },
     {
       "name": "성현경",
-      "delivery_completed": 359,
-      "freshbag_collected": 0,
-      "return_completed": 35,
-      "days_worked": 1,
+      "delivery_completed": 1637,
+      "freshbag_collected": 322,
+      "return_completed": 134,
+      "days_worked": 4,
       "wave": "W2",
       "exclude_from_ranking": true,
       "id": "sung8938",
       "daily_logs": [
         {
+          "date": "2026-11-26",
+          "camp": "부산2",
+          "route": "816A·B",
+          "delivery": 448,
+          "freshbag": 67,
+          "return_completed": 37
+        },
+        {
+          "date": "2026-11-27",
+          "camp": "부산2",
+          "route": "816A·B",
+          "delivery": 435,
+          "freshbag": 81,
+          "return_completed": 36
+        },
+        {
+          "date": "2026-11-28",
+          "camp": "부산2",
+          "route": "816B·C·D",
+          "delivery": 395,
+          "freshbag": 99,
+          "return_completed": 26
+        },
+        {
           "date": "2026-11-29",
           "camp": "부산2",
-          "route": "816C·D",
+          "route": "816B·C·D",
           "delivery": 359,
-          "freshbag": 0,
+          "freshbag": 75,
           "return_completed": 35
         }
       ]
     },
     {
       "name": "손민혁",
-      "delivery_completed": 426,
-      "freshbag_collected": 28,
-      "days_worked": 1,
+      "delivery_completed": 926,
+      "freshbag_collected": 20,
+      "days_worked": 2,
       "return_completed": 0,
       "wave": "W1",
       "id": "alsur1106",
       "daily_logs": [
         {
+          "date": "2026-11-26",
+          "camp": "김해1",
+          "route": "418",
+          "delivery": 500,
+          "freshbag": 10,
+          "return_completed": 0
+        },
+        {
           "date": "2026-11-30",
           "camp": "김해1",
           "route": "418",
           "delivery": 426,
-          "freshbag": 28,
+          "freshbag": 10,
           "return_completed": 0
         }
       ]
     },
     {
       "name": "오동건",
-      "delivery_completed": 526,
-      "freshbag_collected": 53,
-      "days_worked": 1,
+      "delivery_completed": 1607,
+      "freshbag_collected": 87,
+      "days_worked": 3,
       "return_completed": 0,
       "wave": "W1",
       "id": "marine1987",
       "daily_logs": [
         {
+          "date": "2026-11-27",
+          "camp": "부산3",
+          "route": "002",
+          "delivery": 562,
+          "freshbag": 29,
+          "return_completed": 0
+        },
+        {
+          "date": "2026-11-28",
+          "camp": "부산3",
+          "route": "002",
+          "delivery": 518,
+          "freshbag": 29,
+          "return_completed": 0
+        },
+        {
           "date": "2026-11-30",
           "camp": "부산3",
           "route": "002",
-          "delivery": 526,
-          "freshbag": 53,
+          "delivery": 527,
+          "freshbag": 29,
           "return_completed": 0
         }
       ]
     },
     {
       "name": "오동혁",
-      "delivery_completed": 762,
-      "freshbag_collected": 54,
-      "days_worked": 2,
+      "delivery_completed": 1547,
+      "freshbag_collected": 195,
+      "days_worked": 4,
       "return_completed": 0,
       "wave": "W1",
       "id": "odh5082",
       "daily_logs": [
         {
+          "date": "2026-11-26",
+          "camp": "부산3",
+          "route": "405A·B",
+          "delivery": 409,
+          "freshbag": 30,
+          "return_completed": 0
+        },
+        {
+          "date": "2026-11-27",
+          "camp": "부산3",
+          "route": "405A·B",
+          "delivery": 375,
+          "freshbag": 60,
+          "return_completed": 0
+        },
+        {
           "date": "2026-11-29",
           "camp": "부산3",
           "route": "405A·B",
           "delivery": 342,
-          "freshbag": 0,
+          "freshbag": 50,
           "return_completed": 0
         },
         {
           "date": "2026-11-30",
           "camp": "부산3",
           "route": "405A·B",
-          "delivery": 420,
-          "freshbag": 54,
+          "delivery": 421,
+          "freshbag": 55,
           "return_completed": 0
         }
       ]
     },
     {
       "name": "유연주",
-      "delivery_completed": 878,
-      "freshbag_collected": 39,
-      "days_worked": 2,
+      "delivery_completed": 1986,
+      "freshbag_collected": 124,
+      "days_worked": 4,
       "return_completed": 0,
       "wave": "W1",
       "id": "dusenr82",
       "daily_logs": [
         {
+          "date": "2026-11-26",
+          "camp": "부산2",
+          "route": "816B·C·D",
+          "delivery": 408,
+          "freshbag": 30,
+          "return_completed": 0
+        },
+        {
+          "date": "2026-11-27",
+          "camp": "부산2",
+          "route": "815",
+          "delivery": 573,
+          "freshbag": 33,
+          "return_completed": 0
+        },
+        {
           "date": "2026-11-29",
           "camp": "부산2",
-          "route": "816C·D",
-          "delivery": 253,
-          "freshbag": 0,
+          "route": "816B·C·D",
+          "delivery": 380,
+          "freshbag": 24,
           "return_completed": 0
         },
         {
@@ -2358,82 +2576,155 @@ let SETTLEMENT = {
           "camp": "부산2",
           "route": "815",
           "delivery": 625,
-          "freshbag": 39,
+          "freshbag": 37,
           "return_completed": 0
         }
       ]
     },
     {
       "name": "유주호",
-      "delivery_completed": 492,
-      "freshbag_collected": 0,
-      "days_worked": 1,
+      "delivery_completed": 1898,
+      "freshbag_collected": 40,
+      "days_worked": 4,
       "return_completed": 0,
       "wave": "W1",
       "id": "unsunny",
       "daily_logs": [
         {
+          "date": "2026-11-26",
+          "camp": "김해1",
+          "route": "420",
+          "delivery": 456,
+          "freshbag": 10,
+          "return_completed": 0
+        },
+        {
+          "date": "2026-11-27",
+          "camp": "김해1",
+          "route": "418",
+          "delivery": 496,
+          "freshbag": 10,
+          "return_completed": 0
+        },
+        {
+          "date": "2026-11-28",
+          "camp": "김해1",
+          "route": "418",
+          "delivery": 454,
+          "freshbag": 10,
+          "return_completed": 0
+        },
+        {
           "date": "2026-11-29",
           "camp": "김해1",
           "route": "418",
           "delivery": 492,
-          "freshbag": 0,
+          "freshbag": 10,
           "return_completed": 0
         }
       ]
     },
     {
       "name": "윤성희",
-      "delivery_completed": 714,
-      "freshbag_collected": 27,
-      "days_worked": 2,
+      "delivery_completed": 965,
+      "freshbag_collected": 74,
+      "days_worked": 4,
       "return_completed": 0,
       "wave": "W1",
       "id": "heeya2331",
       "daily_logs": [
         {
+          "date": "2026-11-26",
+          "camp": "부산2",
+          "route": "816A·B",
+          "delivery": 243,
+          "freshbag": 20,
+          "return_completed": 0
+        },
+        {
+          "date": "2026-11-27",
+          "camp": "부산2",
+          "route": "816A·B",
+          "delivery": 255,
+          "freshbag": 18,
+          "return_completed": 0
+        },
+        {
           "date": "2026-11-29",
           "camp": "부산2",
           "route": "816A·B",
-          "delivery": 355,
-          "freshbag": 0,
+          "delivery": 228,
+          "freshbag": 20,
           "return_completed": 0
         },
         {
           "date": "2026-11-30",
           "camp": "부산2",
           "route": "816A·B",
-          "delivery": 359,
-          "freshbag": 27,
+          "delivery": 239,
+          "freshbag": 16,
           "return_completed": 0
         }
       ]
     },
     {
       "name": "이상민",
-      "delivery_completed": 0,
-      "freshbag_collected": 0,
-      "days_worked": 0,
+      "delivery_completed": 381,
+      "freshbag_collected": 125,
+      "days_worked": 1,
       "return_completed": 0,
       "wave": "W1",
       "id": "tkdals1",
-      "daily_logs": []
+      "daily_logs": [
+        {
+          "date": "2026-11-28",
+          "camp": "부산3",
+          "route": "405A·B",
+          "delivery": 381,
+          "freshbag": 125,
+          "return_completed": 0
+        }
+      ]
     },
     {
       "name": "이성진",
-      "delivery_completed": 575,
-      "freshbag_collected": 24,
-      "days_worked": 2,
+      "delivery_completed": 1615,
+      "freshbag_collected": 200,
+      "days_worked": 5,
       "return_completed": 0,
       "wave": "W1",
       "id": "saku69t",
       "daily_logs": [
         {
+          "date": "2026-11-26",
+          "camp": "부산2",
+          "route": "916",
+          "delivery": 366,
+          "freshbag": 40,
+          "return_completed": 0
+        },
+        {
+          "date": "2026-11-27",
+          "camp": "부산2",
+          "route": "916",
+          "delivery": 353,
+          "freshbag": 40,
+          "return_completed": 0
+        },
+        {
+          "date": "2026-11-28",
+          "camp": "부산2",
+          "route": "916",
+          "delivery": 321,
+          "freshbag": 40,
+          "return_completed": 0
+        },
+        {
           "date": "2026-11-29",
           "camp": "부산2",
           "route": "916",
           "delivery": 271,
-          "freshbag": 0,
+          "freshbag": 40,
           "return_completed": 0
         },
         {
@@ -2441,46 +2732,94 @@ let SETTLEMENT = {
           "camp": "부산2",
           "route": "916",
           "delivery": 304,
-          "freshbag": 24,
+          "freshbag": 40,
           "return_completed": 0
         }
       ]
     },
     {
       "name": "이용인",
-      "delivery_completed": 376,
-      "freshbag_collected": 0,
-      "return_completed": 47,
-      "days_worked": 1,
+      "delivery_completed": 1774,
+      "freshbag_collected": 370,
+      "return_completed": 160,
+      "days_worked": 4,
       "wave": "W2",
       "exclude_from_ranking": true,
       "id": "floweer12",
       "daily_logs": [
         {
+          "date": "2026-11-26",
+          "camp": "부산2",
+          "route": "815C·D",
+          "delivery": 534,
+          "freshbag": 97,
+          "return_completed": 46
+        },
+        {
+          "date": "2026-11-27",
+          "camp": "부산2",
+          "route": "815C·D",
+          "delivery": 470,
+          "freshbag": 85,
+          "return_completed": 37
+        },
+        {
+          "date": "2026-11-28",
+          "camp": "부산2",
+          "route": "815C·D",
+          "delivery": 394,
+          "freshbag": 92,
+          "return_completed": 30
+        },
+        {
           "date": "2026-11-29",
           "camp": "부산2",
           "route": "815C·D",
           "delivery": 376,
-          "freshbag": 0,
+          "freshbag": 96,
           "return_completed": 47
         }
       ]
     },
     {
       "name": "이재종",
-      "delivery_completed": 154,
-      "freshbag_collected": 9,
-      "days_worked": 2,
+      "delivery_completed": 604,
+      "freshbag_collected": 54,
+      "days_worked": 5,
       "return_completed": 0,
       "wave": "W1",
       "id": "jaejong1",
       "daily_logs": [
         {
+          "date": "2026-11-26",
+          "camp": "부산1",
+          "route": "102B",
+          "delivery": 105,
+          "freshbag": 15,
+          "return_completed": 0
+        },
+        {
+          "date": "2026-11-27",
+          "camp": "부산1",
+          "route": "102C(이관)",
+          "delivery": 175,
+          "freshbag": 0,
+          "return_completed": 0
+        },
+        {
+          "date": "2026-11-28",
+          "camp": "부산1",
+          "route": "102C(이관)",
+          "delivery": 170,
+          "freshbag": 0,
+          "return_completed": 0
+        },
+        {
           "date": "2026-11-29",
           "camp": "부산1",
           "route": "102B",
           "delivery": 84,
-          "freshbag": 0,
+          "freshbag": 30,
           "return_completed": 0
         },
         {
@@ -2505,60 +2844,118 @@ let SETTLEMENT = {
     },
     {
       "name": "이준석",
-      "delivery_completed": 334,
-      "freshbag_collected": 0,
-      "return_completed": 51,
-      "days_worked": 1,
+      "delivery_completed": 692,
+      "freshbag_collected": 148,
+      "return_completed": 75,
+      "days_worked": 2,
       "wave": "W2",
       "exclude_from_ranking": true,
       "id": "wnsel3033",
       "daily_logs": [
         {
+          "date": "2026-11-28",
+          "camp": "부산2",
+          "route": "816A·B",
+          "delivery": 358,
+          "freshbag": 74,
+          "return_completed": 24
+        },
+        {
           "date": "2026-11-29",
           "camp": "부산2",
           "route": "816A·B",
           "delivery": 334,
-          "freshbag": 0,
+          "freshbag": 74,
           "return_completed": 51
         }
       ]
     },
     {
       "name": "이현탁",
-      "delivery_completed": 0,
-      "freshbag_collected": 0,
-      "days_worked": 0,
+      "delivery_completed": 1250,
+      "freshbag_collected": 60,
+      "days_worked": 3,
       "return_completed": 0,
       "wave": "W1",
       "id": "hthsmil",
-      "daily_logs": []
+      "daily_logs": [
+        {
+          "date": "2026-11-26",
+          "camp": "부산3",
+          "route": "603",
+          "delivery": 377,
+          "freshbag": 20,
+          "return_completed": 0
+        },
+        {
+          "date": "2026-11-27",
+          "camp": "부산3",
+          "route": "603",
+          "delivery": 431,
+          "freshbag": 20,
+          "return_completed": 0
+        },
+        {
+          "date": "2026-11-28",
+          "camp": "부산3",
+          "route": "603",
+          "delivery": 442,
+          "freshbag": 20,
+          "return_completed": 0
+        }
+      ]
     },
     {
       "name": "정보혜",
-      "delivery_completed": 0,
-      "freshbag_collected": 0,
-      "return_completed": 0,
-      "days_worked": 0,
+      "delivery_completed": 520,
+      "freshbag_collected": 95,
+      "return_completed": 38,
+      "days_worked": 2,
       "wave": "W2",
       "exclude_from_ranking": true,
       "id": "seren2024",
-      "daily_logs": []
+      "daily_logs": [
+        {
+          "date": "2026-11-26",
+          "camp": "부산2",
+          "route": "816C",
+          "delivery": 289,
+          "freshbag": 50,
+          "return_completed": 23
+        },
+        {
+          "date": "2026-11-27",
+          "camp": "부산2",
+          "route": "816C",
+          "delivery": 231,
+          "freshbag": 45,
+          "return_completed": 15
+        }
+      ]
     },
     {
       "name": "채주예",
-      "delivery_completed": 853,
-      "freshbag_collected": 38,
-      "days_worked": 2,
+      "delivery_completed": 1307,
+      "freshbag_collected": 170,
+      "days_worked": 3,
       "return_completed": 0,
       "wave": "W1",
       "id": "rnfma5652",
       "daily_logs": [
         {
+          "date": "2026-11-28",
+          "camp": "부산2",
+          "route": "804",
+          "delivery": 454,
+          "freshbag": 50,
+          "return_completed": 0
+        },
+        {
           "date": "2026-11-29",
           "camp": "부산2",
-          "route": "724C·901C",
+          "route": "804",
           "delivery": 433,
-          "freshbag": 0,
+          "freshbag": 70,
           "return_completed": 0
         },
         {
@@ -2566,26 +2963,50 @@ let SETTLEMENT = {
           "camp": "부산2",
           "route": "804",
           "delivery": 420,
-          "freshbag": 38,
+          "freshbag": 50,
           "return_completed": 0
         }
       ]
     },
     {
       "name": "천각동",
-      "delivery_completed": 286,
-      "freshbag_collected": 17,
-      "days_worked": 1,
+      "delivery_completed": 1145,
+      "freshbag_collected": 120,
+      "days_worked": 4,
       "return_completed": 0,
       "wave": "W1",
       "id": "zxcaa5",
       "daily_logs": [
         {
+          "date": "2026-11-26",
+          "camp": "부산4",
+          "route": "234",
+          "delivery": 306,
+          "freshbag": 30,
+          "return_completed": 0
+        },
+        {
+          "date": "2026-11-27",
+          "camp": "부산4",
+          "route": "234",
+          "delivery": 294,
+          "freshbag": 30,
+          "return_completed": 0
+        },
+        {
+          "date": "2026-11-28",
+          "camp": "부산4",
+          "route": "234",
+          "delivery": 258,
+          "freshbag": 30,
+          "return_completed": 0
+        },
+        {
           "date": "2026-11-30",
           "camp": "부산4",
           "route": "234",
-          "delivery": 286,
-          "freshbag": 17,
+          "delivery": 287,
+          "freshbag": 30,
           "return_completed": 0
         }
       ]
@@ -2619,25 +3040,41 @@ let SETTLEMENT = {
     },
     {
       "name": "하상부",
-      "delivery_completed": 571,
-      "freshbag_collected": 0,
-      "days_worked": 1,
+      "delivery_completed": 1646,
+      "freshbag_collected": 119,
+      "days_worked": 3,
       "return_completed": 0,
       "wave": "W1",
       "id": "sadick2",
       "daily_logs": [
         {
+          "date": "2026-11-26",
+          "camp": "부산2",
+          "route": "815",
+          "delivery": 577,
+          "freshbag": 51,
+          "return_completed": 0
+        },
+        {
+          "date": "2026-11-28",
+          "camp": "부산2",
+          "route": "815",
+          "delivery": 498,
+          "freshbag": 38,
+          "return_completed": 0
+        },
+        {
           "date": "2026-11-29",
           "camp": "부산2",
           "route": "815",
           "delivery": 571,
-          "freshbag": 0,
+          "freshbag": 30,
           "return_completed": 0
         }
       ]
     }
   ],
-  "note": "주간(WAVE2) 기사는 랭킹·배지에서 제외(exclude_from_ranking). 반품 회수는 주간 마감분만 집계."
+  "note": "주간(WAVE2) 기사는 랭킹·배지에서 제외(exclude_from_ranking). 11/26~11/30 누적은 카톡 Daily 완료 보고 기준(완료·프레시백 회수, 주간은 반품 포함)."
 };
 
 /* =========================================================================
@@ -3111,6 +3548,13 @@ function schedForDriver(d, iso){
     const lb = w2CellLabel(cell);
     return lb ? "route:" + lb : "off";
   }
+  /* 🚌 부산1(102) — 류우준·이재종은 부산1 시트·규칙, 서효빈은 백업일만 102 */
+  const b1 = b1CellFor(d.name, iso);
+  if (b1) {
+    if (b1 === "휴무" || b1 === "미입차") return "off";
+    const lb = b1Label(b1);
+    if (lb) return "route:" + lb;
+  }
   const wk = WEEKLY;
   if (!wk || !Array.isArray(wk.days)) return "none";
   const i = wk.days.indexOf(iso);
@@ -3384,7 +3828,7 @@ const PREFIX_CAMP = {
   "311": "김해1", "418": "김해1", "420": "김해1"
 };
 let WEEKLY = (typeof WEEKLY_SCHEDULE !== "undefined") ? WEEKLY_SCHEDULE : null;
-const schedState = { week: 0, name: "", live: false, loading: false, syncedAt: 0, liveW2: false, loadingW2: false, syncedW2At: 0 };
+const schedState = { week: 0, name: "", live: false, loading: false, syncedAt: 0, liveW2: false, loadingW2: false, syncedW2At: 0, liveB1: false, loadingB1: false, syncedB1At: 0 };
 
 /* ---------- ☀️ 부산2 WAVE2(주간) 근무스케줄 — Google Sheets 실시간 + 성현경 백업 배정 규칙 ---------- */
 const SHEET_W2_ID = "1gyjQNAaZn0x2zDZA8yf16plJfZMR5TbHm9d7RfXcrdw";
@@ -3816,6 +4260,144 @@ const DAYTIME_SCHEDULE = {
 /* 시트 스냅샷 (data.json daytime_schedule 과 동일 · 실시간 fetch 실패 시 사용) */
 let DAYTIME = (typeof DAYTIME_SCHEDULE !== "undefined") ? DAYTIME_SCHEDULE : null;
 
+/* =========================================================================
+   🚌 부산1 야간(102) 근무스케줄 — Google Sheets 실시간 + 배정 규칙
+   · 류우준(wonjoryu)  : 입차 → 102A·C·D / 미입차 → 휴무 (일~목 출근, 금·토 휴무)
+   · 이재종(jaejong1)  : 일~목 입차 → 102B · 미입차 → 휴무
+                         금·토는 격주 6일/5일 근무 — 6일 주 금요일만 102C, 나머지 금·토는 휴무
+                         (시트에 명시적 "미입차"가 찍힌 날은 그 날짜 우선)
+   · 서효빈(guqls26, 백업): 류우준이 미입차인 날(금·토)에만 부산1 출근
+                         이재종이 102C면 → 102A·B·D · 이재종도 휴무면 → 102A·B·C·D
+========================================================================= */
+const SHEET_B1_ID = "1fT4uyEY7Xv99cSxwvyqj7GYylbKMh95BZK5PtDUCk8o";
+const SHEET_B1_URL = {
+  gviz: "https://docs.google.com/spreadsheets/d/" + SHEET_B1_ID + "/gviz/tq?tqx=out:json",
+  csv:  "https://docs.google.com/spreadsheets/d/" + SHEET_B1_ID + "/export?format=csv"
+};
+const B1_CAMP = "부산1";
+const B1_WAVE = "WAVE1(야간)";
+const B1_TITLE = "지엠로지스틱스 부산1캠프(W1)_4주 근무스케줄";
+const B1_FIXED = [
+  { name: "류우준", id: "wonjoryu", route: "102A,102C,102D" },
+  { name: "이재종", id: "jaejong1", route: "102B" }
+];
+const B1_BACKUP = { name: "서효빈", id: "guqls26" };
+const B1_SIX_DAY_WEEKS = [1, 3];   /* 이재종 격주: 1·3주차 6일(금요일 출근) · 2·4주차 5일 */
+const B1_ID = Object.fromEntries(B1_FIXED.concat([B1_BACKUP]).map(d => [d.name, d.id]));
+
+/* 시트 상태(입차/미입차) → 그 날 배정. wd: 0=일 … 6=토 */
+function b1AssignDay(iso, stat, i, weekNo, wd) {
+  const st = n => String(((stat || {})[n] || [])[i] || "").trim();
+  const ryOff = st("류우준") !== "입차";
+  const six = B1_SIX_DAY_WEEKS.indexOf(weekNo) >= 0;
+  const out = {};
+  out["류우준"] = ryOff ? "휴무" : "102A,102C,102D";
+  let ij;
+  if (st("이재종") === "미입차") ij = "휴무";      /* 시트에 명시된 미입차가 먼저 */
+  else if (wd <= 4) ij = "102B";                    /* 일~목 */
+  else if (six && wd === 5) ij = "102C";            /* 6일 주 금요일 */
+  else ij = "휴무";                                 /* 5일 주 금·토 · 6일 주 토요일 */
+  out["이재종"] = ij;
+  out["서효빈"] = ryOff ? (ij === "102C" ? "102A,102B,102D" : "102A,102B,102C,102D") : "";
+  return out;
+}
+/* 시트 상태 → {days, weeks, status, drivers(류우준·이재종), backup(서효빈)} */
+function b1Build(raw) {
+  if (!raw || !Array.isArray(raw.days) || !raw.days.length) return null;
+  const days = raw.days, status = raw.status || {};
+  let weeks = (Array.isArray(raw.weeks) && raw.weeks.length) ? raw.weeks : null;
+  if (!weeks) {
+    weeks = [];
+    for (let i = 0; i + 7 <= days.length; i += 7) weeks.push({ no: weeks.length + 1, start: days[i], end: days[i + 6] });
+  }
+  const wkRow = iso => weeks.find(w => w.start <= iso && iso <= w.end);
+  const assigns = days.map((iso, i) => {
+    const w = wkRow(iso);
+    const wd = new Date(iso + "T00:00:00").getDay();
+    return b1AssignDay(iso, status, i, w ? w.no : 0, wd);
+  });
+  const drivers = B1_FIXED.map(f => {
+    const cells = assigns.map(a => a[f.name] || "");
+    const counts = weeks.map(w => days.reduce((n, iso, i) =>
+      (iso >= w.start && iso <= w.end && cells[i] && cells[i] !== "휴무" ? n + 1 : n), 0));
+    return { name: f.name, id: f.id, counts, cells };
+  });
+  const backup = {};
+  backup[B1_BACKUP.name] = assigns.map(a => a[B1_BACKUP.name] || "");
+  return { sheet_id: raw.sheet_id || SHEET_B1_ID, title: raw.title || B1_TITLE,
+    updated: raw.updated || kstNow(), days, weeks, status, drivers, backup, built: true };
+}
+/* 시트(행 배열) → 부산1 스케줄 */
+function parseBusan1(rows) {
+  if (!rows || !rows.length) return null;
+  let di = -1, off = 1, days = [];
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i] || [];
+    const o = r.findIndex(c => sheetToIso(c));
+    const ds = r.map(sheetToIso).filter(Boolean);
+    if (o >= 0 && ds.length >= 7) { di = i; off = o; days = ds; break; }
+  }
+  if (di < 0 || days.length < 7) return null;
+  const status = {};
+  rows.slice(di + 1).forEach(r => {
+    const label = String(r[(off > 0 ? off - 1 : 0)] || "").trim();
+    const m = /^([가-힣]{2,5})\s*\(\s*([\d\s/]+)\)\s*$/.exec(label);
+    if (!m) return;
+    const cells = [];
+    for (let i = 0; i < days.length; i++) cells.push(String(r[off + i] == null ? "" : r[off + i]).trim());
+    status[m[1]] = cells;
+  });
+  if (!status["류우준"] || !status["이재종"]) return null;
+  return b1Build({ sheet_id: SHEET_B1_ID, title: B1_TITLE, updated: kstNow(), days, status });
+}
+/* 실시간 fetch 실패 시 쓰는 스냅샷 (data.json busan1_schedule 과 동일한 원본 상태) */
+const BUSAN1_SCHEDULE_RAW = {"sheet_id":"1fT4uyEY7Xv99cSxwvyqj7GYylbKMh95BZK5PtDUCk8o","title":"지엠로지스틱스 부산1캠프(W1)_4주 근무스케줄","days":["2026-11-29","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26"],"status":{"류우준":["입차","입차","입차","입차","입차","미입차","미입차","입차","입차","입차","입차","입차","미입차","미입차","입차","입차","입차","입차","입차","미입차","미입차","입차","입차","입차","입차","입차","미입차","미입차"],"이재종":["입차","입차","입차","입차","입차","입차","미입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차"],"서효빈":["미입차","미입차","미입차","미입차","미입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차","입차"]}};
+let BUSAN1 = b1Build(BUSAN1_SCHEDULE_RAW);
+
+/* 이름·날짜 → 부산1 배정 셀 ("102A,102C,102D" / "휴무" / "" = 부산1 배정 없음) */
+function b1CellFor(name, iso) {
+  if (!BUSAN1) return "";
+  const i = (BUSAN1.days || []).indexOf(iso);
+  if (i < 0) return "";
+  const row = (BUSAN1.drivers || []).find(d => d.name === name);
+  if (row) return String((row.cells || [])[i] || "").trim();
+  const bk = BUSAN1.backup && BUSAN1.backup[name];
+  return Array.isArray(bk) ? String(bk[i] || "").trim() : "";
+}
+const b1Label = cell => compactSubroutes(w2ExpandRoutes(cell));
+/* 부산1 시트 실시간 fetch (실패하면 내장·data.json 스냅샷 유지) */
+async function loadSheetB1(force) {
+  if (schedState.loadingB1) return;
+  const now = Date.now();
+  if (!force && schedState.syncedB1At && now - schedState.syncedB1At < 60000) return;
+  schedState.loadingB1 = true;
+  let next = null;
+  try {
+    const res = await fetch(SHEET_B1_URL.gviz + "&_=" + now, { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    next = parseBusan1(gvizRows(await res.text()));
+    if (!next) throw new Error("parse");
+  } catch (e) {
+    next = null;
+    try {
+      const res2 = await fetch(SHEET_B1_URL.csv + "&_=" + now, { cache: "no-store" });
+      if (!res2.ok) throw new Error("HTTP " + res2.status);
+      next = parseBusan1(parseCsvText(await res2.text()));
+      if (!next) throw new Error("parse");
+    } catch (e2) { next = null; }
+  }
+  schedState.loadingB1 = false;
+  if (next) {
+    BUSAN1 = next;
+    schedState.liveB1 = true;
+    schedState.syncedB1At = Date.now();
+  } else {
+    schedState.liveB1 = false;
+  }
+  renderSchedule();
+  if (typeof refreshSettleCal === "function") refreshSettleCal();
+}
+
 /* "816CD" → ["816C","816D"] · "816CD,815CD" → ["816C","816D","815C","815D"] */
 function w2ExpandRoutes(cell) {
   const out = [];
@@ -4083,15 +4665,31 @@ function schedDays() {
 }
 function schedList() {
   const out = [];
+  ((BUSAN1 && BUSAN1.drivers) || []).forEach(d => { if (!out.some(x => x.name === d.name)) out.push({ name: d.name, wave: "WAVE1", camp: B1_CAMP }); });
   ((WEEKLY && WEEKLY.drivers) || []).forEach(d => { if (!out.some(x => x.name === d.name)) out.push({ name: d.name, wave: "WAVE1" }); });
   ((DAYTIME && DAYTIME.drivers) || []).forEach(d => { if (!out.some(x => x.name === d.name)) out.push({ name: d.name, wave: "WAVE2" }); });
   return out.sort((a, b) => (a.wave === b.wave)
-    ? String(a.name).localeCompare(String(b.name), "ko")
+    ? ((a.camp === B1_CAMP ? 0 : 1) - (b.camp === B1_CAMP ? 0 : 1))
+      || String(a.name).localeCompare(String(b.name), "ko")
     : (a.wave === "WAVE1" ? -1 : 1));
 }
+/* 서효빈처럼 부산1 백업이 있는 기사는 23명 시트 셀에 백업 배정을 덮어쓴다 */
+function nightCellsWithBackup(name, cells) {
+  if (!BUSAN1) return cells;
+  const days = BUSAN1.days || [];
+  const out = (cells || []).slice();
+  for (let i = 0; i < days.length; i++) {
+    const b1 = b1CellFor(name, days[i]);
+    if (b1) out[i] = b1;
+  }
+  return out;
+}
 function schedDriver(name) {
+  const b1 = ((BUSAN1 && BUSAN1.drivers) || []).find(d => d.name === name);
+  if (b1) return { name: b1.name, counts: b1.counts, cells: b1.cells, wave: "WAVE1", camp: B1_CAMP };
   const night = ((WEEKLY && WEEKLY.drivers) || []).find(d => d.name === name);
-  if (night) return { name: night.name, counts: night.counts, cells: night.cells, wave: "WAVE1" };
+  if (night) return { name: night.name, counts: night.counts,
+    cells: nightCellsWithBackup(night.name, night.cells), wave: "WAVE1" };
   const day = ((DAYTIME && DAYTIME.drivers) || []).find(d => d.name === name);
   if (day) return { name: day.name, counts: day.counts, cells: day.cells, wave: "WAVE2" };
   return null;
@@ -4114,8 +4712,8 @@ function renderSchedule() {
   if (!seg) return;
   const wk = schedWeeks();
   const drivers = schedList();
-  const isLive = !!(schedState.live || schedState.liveW2);
-  const stamp = (schedState.live && WEEKLY && WEEKLY.updated) || (schedState.liveW2 && DAYTIME && DAYTIME.updated) || "";
+  const isLive = !!(schedState.live || schedState.liveW2 || schedState.liveB1);
+  const stamp = (schedState.liveB1 && BUSAN1 && BUSAN1.updated) || (schedState.live && WEEKLY && WEEKLY.updated) || (schedState.liveW2 && DAYTIME && DAYTIME.updated) || "";
   if (!wk.length || !drivers.length) {
     seg.innerHTML = "";
     document.getElementById("schedPerson").innerHTML = "";
@@ -4136,13 +4734,14 @@ function renderSchedule() {
   const sel = document.getElementById("schedSelect");
   if (sel) {
     if (!drivers.some(d => d.name === schedState.name)) schedState.name = drivers[0].name;
-    const opt = wave => drivers.filter(d => d.wave === wave)
-      .map(d => `<option value="${d.name}">${d.name}</option>`).join("");
-    const n1 = drivers.filter(d => d.wave === "WAVE1").length;
-    const n2 = drivers.filter(d => d.wave === "WAVE2").length;
+    const optOf = list => list.map(d => `<option value="${d.name}">${d.name}</option>`).join("");
+    const b1List = drivers.filter(d => d.camp === B1_CAMP);
+    const n1List = drivers.filter(d => d.wave === "WAVE1" && d.camp !== B1_CAMP);
+    const n2List = drivers.filter(d => d.wave === "WAVE2");
     sel.innerHTML =
-      (n1 ? `<optgroup label="🌙 야간 WAVE1 · ${n1}명">${opt("WAVE1")}</optgroup>` : "") +
-      (n2 ? `<optgroup label="☀️ 주간 WAVE2 · 부산2 ${n2}명">${opt("WAVE2")}</optgroup>` : "");
+      (b1List.length ? `<optgroup label="🚌 부산1 야간 · 류우준·이재종 (${b1List.length}명)">${optOf(b1List)}</optgroup>` : "") +
+      (n1List.length ? `<optgroup label="🌙 야간 WAVE1 · ${n1List.length}명">${optOf(n1List)}</optgroup>` : "") +
+      (n2List.length ? `<optgroup label="☀️ 주간 WAVE2 · 부산2 ${n2List.length}명">${optOf(n2List)}</optgroup>` : "");
     sel.value = schedState.name;
   }
   renderSchedWeek();
@@ -4171,7 +4770,7 @@ function renderSchedWeek() {
   const today = isoToday();
   person.innerHTML = `
     <span class="nm">${drv.name}</span>
-    <span class="wk">${drv.wave === "WAVE2" ? "☀️ 주간 · 부산2" : "🌙 야간"} · ${wk.no}주차 · ${shortMD(wk.start)} ~ ${shortMD(wk.end)}</span>
+    <span class="wk">${drv.wave === "WAVE2" ? "☀️ 주간 · 부산2" : drv.camp === B1_CAMP ? "🚌 야간 · 부산1(102)" : "🌙 야간"} · ${wk.no}주차 · ${shortMD(wk.start)} ~ ${shortMD(wk.end)}</span>
     <span class="wd">이 주 <b>${weekDays}</b>일 출근</span>
     ${all4 ? `<span class="tot">4주 합계 <b>${all4}일</b></span>` : ""}`;
   const rows = days.slice(start, start + 7).map((iso, i) => {
@@ -4343,6 +4942,48 @@ function qfBuildRows(weekIdx) {
   const wi = Math.max(0, Math.min(weekIdx, weeks.length - 1));
   const w = weeks[wi];
   const rows = [];
+  const skip = new Set();            /* "이름|날짜" — 부산1 백업일에는 23명 시트 행을 쓰지 않는다 (1인 1일 1행) */
+  /* ── 🚌 부산1 야간(102) — 류우준·이재종 (+ 서효빈 백업) ── */
+  if (BUSAN1 && Array.isArray(BUSAN1.days)) {
+    const i0 = BUSAN1.days.indexOf(w.start);
+    const start = i0 >= 0 ? i0 : wi * 7;
+    (BUSAN1.drivers || []).forEach(drv => {
+      const id = drv.id || B1_ID[drv.name];
+      if (!id) return;
+      for (let i = 0; i < 7; i++) {
+        const iso = BUSAN1.days[start + i];
+        if (!iso) continue;
+        const cell = String((drv.cells || [])[start + i] == null ? "" : drv.cells[start + i]).trim();
+        if (!cell) continue;
+        if (cell === "휴무" || cell === "미입차") {
+          rows.push({ date: iso, camp: B1_CAMP, name: drv.name, id, status: "휴무", turn: "", routes: "", wave: B1_WAVE });
+          continue;
+        }
+        const routes = w2ExpandRoutes(cell);
+        if (!routes.length) continue;
+        rows.push({ date: iso, camp: B1_CAMP, name: drv.name, id, status: "출근", turn: QF.turn, routes: routes.join(","), wave: B1_WAVE });
+      }
+    });
+    const bk = BUSAN1.backup || {};
+    Object.keys(bk).forEach(name => {
+      const id = B1_ID[name] || QF.ids[name];
+      if (!id || !Array.isArray(bk[name])) return;
+      for (let i = 0; i < 7; i++) {
+        const iso = BUSAN1.days[start + i];
+        if (!iso) continue;
+        const cell = String(bk[name][start + i] == null ? "" : bk[name][start + i]).trim();
+        if (!cell) continue;
+        skip.add(name + "|" + iso);
+        if (cell === "휴무" || cell === "미입차") {
+          rows.push({ date: iso, camp: B1_CAMP, name, id, status: "휴무", turn: "", routes: "", wave: B1_WAVE });
+          continue;
+        }
+        const routes = w2ExpandRoutes(cell);
+        if (!routes.length) continue;
+        rows.push({ date: iso, camp: B1_CAMP, name, id, status: "출근", turn: QF.turn, routes: routes.join(","), wave: B1_WAVE });
+      }
+    });
+  }
   /* ── 야간 WAVE1 (부산3 4주 시트 23명) ── */
   if (WEEKLY && Array.isArray(WEEKLY.drivers) && Array.isArray(WEEKLY.days)) {
     const i0 = WEEKLY.days.indexOf(w.start);
@@ -4353,6 +4994,7 @@ function qfBuildRows(weekIdx) {
       if (!id) return;
       const weekCells = (drv.cells || []).slice(start, start + 7);
       days7.forEach((iso, i) => {
+        if (skip.has(drv.name + "|" + iso)) return;
         const cell = String(weekCells[i] == null ? "" : weekCells[i]).trim();
         if (!cell) return;
         if (cell === "미입차") {
@@ -4423,7 +5065,7 @@ function loadXLSX() {
 }
 
 function qfFileName(b) {
-  return `퀵플렉스업로드_전체_WAVE1+WAVE2_${b.week.no}주차_${b.week.start}_${b.week.end}.xlsx`;
+  return `퀵플렉스업로드_전체_부산1+WAVE1+WAVE2_${b.week.no}주차_${b.week.start}_${b.week.end}.xlsx`;
 }
 
 let xlsLabelTimer = 0;
@@ -4459,10 +5101,12 @@ async function qfDownload() {
     const name = qfFileName(b);
     const how = await saveWorkbook(XLSX, wb, name);
     if (btn) btn.disabled = false;
-    const n1 = b.rows.filter(r => r.wave !== W2_WAVE).length;
-    const n2 = b.rows.length - n1;
+    const n1 = b.rows.filter(r => r.wave !== W2_WAVE && r.wave !== B1_WAVE).length;
+    const nb = b.rows.filter(r => r.wave === B1_WAVE).length;
+    const n2 = b.rows.length - n1 - nb;
     const lbl = `내려받음 · ${b.rows.length}행`;
-    if (how === "saved") xlsLabel(btn, n2 ? `${lbl}(야간 ${n1}·주간 ${n2})` : lbl, 3400);
+    const mix = [nb ? `부산1 ${nb}` : "", n1 ? `야간 ${n1}` : "", n2 ? `주간 ${n2}` : ""].filter(Boolean).join("·");
+    if (how === "saved") xlsLabel(btn, mix ? `${lbl}(${mix})` : lbl, 3400);
     else if (how === "shared") xlsLabel(btn, "공유 시트로 보냄", 3000);
     else xlsLabel(btn, "외부 브라우저에서 내려받기", 3600);
   } catch (e) {
@@ -4501,7 +5145,7 @@ async function mergeRemote(){
     if (!remote || typeof remote !== "object") return;
     let changed = false;
     Object.keys(remote).forEach(d => {
-      if (d === "settlement" || d === "daytime" || d === "weekly_schedule" || d === "daytime_schedule") return;
+      if (d === "settlement" || d === "daytime" || d === "weekly_schedule" || d === "daytime_schedule" || d === "busan1_schedule") return;
       if (!DATA[d] || JSON.stringify(DATA[d]) !== JSON.stringify(remote[d])) { DATA[d] = remote[d]; changed = true; }
     });
     const w2 = remote.daytime;
@@ -4531,6 +5175,14 @@ async function mergeRemote(){
         if (typeof refreshSettleCal === "function") refreshSettleCal();
       }
     }
+    if (remote.busan1_schedule && typeof remote.busan1_schedule === "object" && !schedState.liveB1) {
+      const next = b1Build(remote.busan1_schedule);
+      if (next && JSON.stringify(next.drivers) !== JSON.stringify(BUSAN1 && BUSAN1.drivers)) {
+        BUSAN1 = next;
+        renderSchedule();
+        if (typeof refreshSettleCal === "function") refreshSettleCal();
+      }
+    }
     if (remote.settlement && typeof remote.settlement === "object"
         && JSON.stringify(remote.settlement) !== JSON.stringify(SETTLEMENT)) {
       SETTLEMENT = remote.settlement;
@@ -4554,8 +5206,8 @@ document.querySelectorAll("#viewSeg button").forEach(b => {
     syncUrl();
     renderDates();
     applyView();
-    if (state.view === "sched") { renderSchedule(); loadSheet(); loadSheetW2(); }
-    if (state.view === "settle") { renderSettlement(); loadSheet(); loadSheetW2(); }
+    if (state.view === "sched") { renderSchedule(); loadSheet(); loadSheetW2(); loadSheetB1(); }
+    if (state.view === "settle") { renderSettlement(); loadSheet(); loadSheetW2(); loadSheetB1(); }
     if (state.view === "teams") teamsEnter();
   });
 });
@@ -4566,6 +5218,7 @@ if (location.protocol === "http:" || location.protocol === "https:") {
   mergeRemote();
   loadSheet(true);          /* 시트 실시간 fetch (실패 시 스냅샷 유지) */
   loadSheetW2(true);        /* 주간(부산2) 시트 실시간 fetch */
+  loadSheetB1(true);        /* 부산1 야간(102) 시트 실시간 fetch */
 }
 
 /* =========================================================================
