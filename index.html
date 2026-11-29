@@ -560,6 +560,37 @@
     position:absolute;top:14px;right:16px;width:40px;height:40px;border-radius:50%;border:0;
     background:rgba(255,255,255,.16);color:#fff;font-size:17px;cursor:pointer;
   }
+  /* ☀️ 주간(부산2) 시트 배정 참고표 */
+  .w2ref{
+    margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:20px;
+    padding:16px 14px 10px;box-shadow:var(--card-shadow);
+  }
+  .w2ref[hidden]{display:none}
+  .w2ref-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 4px 10px}
+  .w2ref-head h3{margin:0;font-size:15px;font-weight:650;color:var(--txt)}
+  .w2ref-head h3 small{margin-left:6px;font-size:11.5px;font-weight:500;color:var(--muted-2)}
+  .w2ref-head .wk{font-size:12px;color:var(--muted-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .w2ref-nav{display:flex;align-items:center;gap:6px}
+  .w2ref-nav button{
+    width:26px;height:26px;border:1px solid var(--line);background:#fff;color:var(--txt-2);
+    border-radius:50%;font:inherit;font-size:14px;line-height:1;cursor:pointer;padding:0;
+  }
+  .w2ref-nav button:active{transform:scale(.94)}
+  .w2ref-nav button[disabled]{opacity:.3;cursor:default}
+  .w2ref-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .w2ref-t{border-collapse:collapse;width:100%;min-width:540px;font-size:12px}
+  .w2ref-t th,.w2ref-t td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .w2ref-t thead th{font-size:11px;font-weight:600;color:var(--muted-2);border-bottom:1px solid var(--line)}
+  .w2ref-t thead th.sun{color:var(--red)}
+  .w2ref-t thead th.sat{color:var(--blue)}
+  .w2ref-t thead th.today{color:var(--blue);background:rgba(0,113,227,.06);border-radius:10px 10px 0 0}
+  .w2ref-t tbody th{text-align:left;font-size:12.5px;font-weight:600;color:var(--txt)}
+  .w2ref-t tbody tr:last-child th,.w2ref-t tbody tr:last-child td{border-bottom:0}
+  .w2ref-t td{color:var(--txt-2)}
+  .w2ref-t td.off{color:var(--red);font-weight:600}
+  .w2ref-t td.plan{color:var(--muted-2)}
+  .w2ref-t td.today{background:rgba(0,113,227,.06)}
+  .w2ref-t tbody th.bk{color:var(--blue)}
 </style>
 </head>
 <body>
@@ -594,6 +625,8 @@
       <section class="kpis" id="kpis" aria-label="요약 지표"></section>
 
       <section class="camps" id="camps" aria-label="캠프별 현황 · 누르면 기사 내역"></section>
+
+      <section class="w2ref" id="w2Ref" aria-label="주간 부산2 시트 배정" hidden></section>
     </div>
 
     <div class="view-pane" id="rankView" hidden>
@@ -634,7 +667,7 @@
       <div class="sched-body">
         <div class="sched-top">
           <div class="seg week" id="weekSeg" role="tablist" aria-label="주차 선택"></div>
-          <button type="button" class="btn-dl" id="xlsBtn" title="선택한 주차 전체 23명을 퀵플렉스 어드민 스케줄 업로드용 .xlsx 로 내려받습니다">📥 엑셀 다운로드</button>
+          <button type="button" class="btn-dl" id="xlsBtn" title="선택한 주차의 야간 WAVE1 23명 + 주간 WAVE2 부산2 5명 전체를 퀵플렉스 어드민 스케줄 업로드용 .xlsx 한 파일로 내려받습니다">📥 엑셀 다운로드</button>
         </div>
         <div class="settle-pick">
           <span class="lb">기사</span>
@@ -2976,7 +3009,7 @@ function renderHeader(){
   document.title = "GMD 부산 어드민";
 }
 
-function renderAll(){ renderHeader(); renderDates(); renderKpis(); renderCampCards(); applyView(); }
+function renderAll(){ renderHeader(); renderDates(); renderKpis(); renderCampCards(); renderW2Ref(); applyView(); }
 
 /* ---------- 월급 정산 누적 렌더링 ---------- */
 const settleState = { name: "" };
@@ -3071,14 +3104,12 @@ function schedForDriver(d, iso){
   /* "off" = 시트 미입차 · "route:..." = 배정 · "blank" = 시트 빈칸 · "none" = 시트 범위 밖 */
   const isDay = (d.wave === "W2" || !!d.exclude_from_ranking);
   if (isDay) {
-    const byDay = (typeof SCHEDULE_W2 !== "undefined" && SCHEDULE_W2) ? SCHEDULE_W2[iso] : null;
-    if (!byDay) return "none";
-    let found = "off";                       /* W2 시트는 출근자만 적힘 → 없는 기사는 그 날 휴무 */
-    Object.keys(byDay).forEach(camp => {
-      const person = byDay[camp] && byDay[camp][d.name];
-      if (person && person.length) { const lb = compactSubroutes(person); if (lb) found = "route:" + lb; }
-    });
-    return found;
+    const dy = daytimeDay(iso);                 /* 주간 시트(부산2) 실시간 배정 + 성현경 백업 규칙 */
+    if (!dy || !dy.assign || !(d.name in dy.assign)) return "none";
+    const cell = String(dy.assign[d.name] || "").trim();
+    if (!cell || cell === "휴무" || cell === "미입차") return "off";
+    const lb = w2CellLabel(cell);
+    return lb ? "route:" + lb : "off";
   }
   const wk = WEEKLY;
   if (!wk || !Array.isArray(wk.days)) return "none";
@@ -3353,7 +3384,523 @@ const PREFIX_CAMP = {
   "311": "김해1", "418": "김해1", "420": "김해1"
 };
 let WEEKLY = (typeof WEEKLY_SCHEDULE !== "undefined") ? WEEKLY_SCHEDULE : null;
-const schedState = { week: 0, name: "", live: false, loading: false, syncedAt: 0 };
+const schedState = { week: 0, name: "", live: false, loading: false, syncedAt: 0, liveW2: false, loadingW2: false, syncedW2At: 0 };
+
+/* ---------- ☀️ 부산2 WAVE2(주간) 근무스케줄 — Google Sheets 실시간 + 성현경 백업 배정 규칙 ---------- */
+const SHEET_W2_ID = "1gyjQNAaZn0x2zDZA8yf16plJfZMR5TbHm9d7RfXcrdw";
+const SHEET_W2_URL = {
+  gviz: "https://docs.google.com/spreadsheets/d/" + SHEET_W2_ID + "/gviz/tq?tqx=out:json",
+  csv:  "https://docs.google.com/spreadsheets/d/" + SHEET_W2_ID + "/export?format=csv"
+};
+const W2_CAMP = "부산2";
+const W2_WAVE = "WAVE2(주간)";
+const W2_TURN = "D1,D2,F3";
+/* 고정 기사 4명 — 입차면 자기 라우트, 미입차면 휴무 */
+const W2_FIXED = [
+  { name: "이용인", id: "floweer12", route: "815CD" },
+  { name: "정보혜", id: "seren2024", route: "816C" },
+  { name: "이준석", id: "wnsel3033", route: "816AB" },
+  { name: "김동진", id: "djk5961",  route: "816D" }
+];
+/* 백업 기사 — 고정 4명이 비운 라우트를 대신 맡는다 */
+const W2_BACKUP = { name: "성현경", id: "sung8938" };
+const W2_NAMES = W2_FIXED.map(f => f.name).concat([W2_BACKUP.name]);
+const W2_IDS = Object.fromEntries(W2_FIXED.concat([W2_BACKUP]).map(d => [d.name, d.id]));
+/* 시트 스냅샷 (2026-11-29 ~ 12-26) — 같은 내용이 data.json daytime_schedule 에도 들어간다 */
+const DAYTIME_SCHEDULE = {
+ "sheet_id": "1gyjQNAaZn0x2zDZA8yf16plJfZMR5TbHm9d7RfXcrdw",
+ "title": "지엠로지스틱스 부산2캠프(W2)_4주 근무스케줄",
+ "updated": "11-30 08:25 KST",
+ "days": [
+  "2026-11-29",
+  "2026-11-30",
+  "2026-12-01",
+  "2026-12-02",
+  "2026-12-03",
+  "2026-12-04",
+  "2026-12-05",
+  "2026-12-06",
+  "2026-12-07",
+  "2026-12-08",
+  "2026-12-09",
+  "2026-12-10",
+  "2026-12-11",
+  "2026-12-12",
+  "2026-12-13",
+  "2026-12-14",
+  "2026-12-15",
+  "2026-12-16",
+  "2026-12-17",
+  "2026-12-18",
+  "2026-12-19",
+  "2026-12-20",
+  "2026-12-21",
+  "2026-12-22",
+  "2026-12-23",
+  "2026-12-24",
+  "2026-12-25",
+  "2026-12-26"
+ ],
+ "weeks": [
+  {
+   "no": 1,
+   "start": "2026-11-29",
+   "end": "2026-12-05"
+  },
+  {
+   "no": 2,
+   "start": "2026-12-06",
+   "end": "2026-12-12"
+  },
+  {
+   "no": 3,
+   "start": "2026-12-13",
+   "end": "2026-12-19"
+  },
+  {
+   "no": 4,
+   "start": "2026-12-20",
+   "end": "2026-12-26"
+  }
+ ],
+ "status": {
+  "이용인": [
+   "입차",
+   "미입차",
+   "입차",
+   "입차",
+   "입차",
+   "미입차",
+   "입차",
+   "입차",
+   "미입차",
+   "입차",
+   "입차",
+   "입차",
+   "미입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차"
+  ],
+  "정보혜": [
+   "미입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "미입차",
+   "미입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "미입차",
+   "미입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "미입차",
+   "미입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "미입차"
+  ],
+  "이준석": [
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "미입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "미입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "미입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "미입차",
+   "입차"
+  ],
+  "김동진": [
+   "미입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "미입차",
+   "미입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "미입차",
+   "미입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "미입차",
+   "미입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "미입차"
+  ],
+  "성현경": [
+   "입차",
+   "입차",
+   "미입차",
+   "미입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차",
+   "입차"
+  ]
+ },
+ "drivers": [
+  {
+   "name": "이용인",
+   "cells": [
+    "815CD",
+    "휴무",
+    "815CD",
+    "815CD",
+    "815CD",
+    "휴무",
+    "815CD",
+    "815CD",
+    "휴무",
+    "815CD",
+    "815CD",
+    "815CD",
+    "휴무",
+    "815CD",
+    "815CD",
+    "815CD",
+    "815CD",
+    "815CD",
+    "815CD",
+    "815CD",
+    "815CD",
+    "815CD",
+    "815CD",
+    "815CD",
+    "815CD",
+    "815CD",
+    "815CD",
+    "815CD"
+   ],
+   "counts": [
+    5,
+    5,
+    7,
+    7
+   ]
+  },
+  {
+   "name": "정보혜",
+   "cells": [
+    "휴무",
+    "816C",
+    "816C",
+    "816C",
+    "816C",
+    "816C",
+    "휴무",
+    "휴무",
+    "816C",
+    "816C",
+    "816C",
+    "816C",
+    "816C",
+    "휴무",
+    "휴무",
+    "816C",
+    "816C",
+    "816C",
+    "816C",
+    "816C",
+    "휴무",
+    "휴무",
+    "816C",
+    "816C",
+    "816C",
+    "816C",
+    "816C",
+    "휴무"
+   ],
+   "counts": [
+    5,
+    5,
+    5,
+    5
+   ]
+  },
+  {
+   "name": "이준석",
+   "cells": [
+    "816AB",
+    "816AB",
+    "816AB",
+    "816AB",
+    "휴무",
+    "816AB",
+    "816AB",
+    "816AB",
+    "816AB",
+    "휴무",
+    "816AB",
+    "816AB",
+    "816AB",
+    "816AB",
+    "816AB",
+    "816AB",
+    "816AB",
+    "816AB",
+    "816AB",
+    "휴무",
+    "816AB",
+    "816AB",
+    "816AB",
+    "816AB",
+    "816AB",
+    "816AB",
+    "휴무",
+    "816AB"
+   ],
+   "counts": [
+    6,
+    6,
+    6,
+    6
+   ]
+  },
+  {
+   "name": "김동진",
+   "cells": [
+    "휴무",
+    "816D",
+    "816D",
+    "816D",
+    "816D",
+    "816D",
+    "휴무",
+    "휴무",
+    "816D",
+    "816D",
+    "816D",
+    "816D",
+    "816D",
+    "휴무",
+    "휴무",
+    "816D",
+    "816D",
+    "816D",
+    "816D",
+    "816D",
+    "휴무",
+    "휴무",
+    "816D",
+    "816D",
+    "816D",
+    "816D",
+    "816D",
+    "휴무"
+   ],
+   "counts": [
+    5,
+    5,
+    5,
+    5
+   ]
+  },
+  {
+   "name": "성현경",
+   "cells": [
+    "816CD",
+    "815CD",
+    "휴무",
+    "휴무",
+    "816AB",
+    "815CD",
+    "816CD",
+    "816CD",
+    "815CD",
+    "816AB",
+    "휴무",
+    "휴무",
+    "815CD",
+    "816CD",
+    "816CD",
+    "휴무",
+    "휴무",
+    "휴무",
+    "휴무",
+    "816AB",
+    "816CD",
+    "816CD",
+    "휴무",
+    "휴무",
+    "휴무",
+    "휴무",
+    "816AB",
+    "816CD"
+   ],
+   "counts": [
+    5,
+    7,
+    7,
+    7
+   ]
+  }
+ ]
+};
+/* 시트 스냅샷 (data.json daytime_schedule 과 동일 · 실시간 fetch 실패 시 사용) */
+let DAYTIME = (typeof DAYTIME_SCHEDULE !== "undefined") ? DAYTIME_SCHEDULE : null;
+
+/* "816CD" → ["816C","816D"] · "816CD,815CD" → ["816C","816D","815C","815D"] */
+function w2ExpandRoutes(cell) {
+  const out = [];
+  String(cell || "").split(",").forEach(part => {
+    const m = /^(\d{3})([A-Z]*)$/.exec(part.trim().toUpperCase());
+    if (!m) return;
+    const subs = m[2] || "ABCD";
+    subs.split("").forEach(s => out.push(m[1] + s));
+  });
+  return out;
+}
+/* 성현경 배정 — 규칙: 본인 미입차 → 휴무 · 4명 전원 입차 → 휴무
+   정보혜+김동진 둘 다 미입차 → 816CD · 한 명만 → 816C/816D · 이용인 → 815CD · 이준석 → 816AB */
+function w2BackupCell(isOff) {
+  if (isOff(W2_BACKUP.name)) return "휴무";
+  const g = [];
+  if (isOff("정보혜") && isOff("김동진")) g.push("816CD");
+  else if (isOff("정보혜")) g.push("816C");
+  else if (isOff("김동진")) g.push("816D");
+  if (isOff("이용인")) g.push("815CD");
+  if (isOff("이준석")) g.push("816AB");
+  return g.length ? g.join(",") : "휴무";
+}
+function w2AssignDay(stat) {
+  const isOff = n => String((stat && stat[n]) || "").trim() === "미입차";
+  const out = {};
+  W2_FIXED.forEach(f => { out[f.name] = isOff(f.name) ? "휴무" : f.route; });
+  out[W2_BACKUP.name] = w2BackupCell(isOff);
+  return out;
+}
+/* 시트(행 배열) → {days, weeks, status, drivers, days_detail} */
+function parseDaytime(rows) {
+  if (!rows || !rows.length) return null;
+  let di = -1, off = 1, days = [];
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i] || [];
+    const ds = r.map(sheetToIso).filter(Boolean);
+    if (ds.length >= 7) { di = i; off = r.findIndex(c => sheetToIso(c)); days = ds; break; }
+  }
+  if (di < 0 || days.length < 7) return null;
+  const status = {}, counts = {};
+  rows.slice(di + 1).forEach(r => {
+    const label = String(r[(off > 0 ? off - 1 : 0)] || "").trim();
+    const m = /^([가-힣]{2,5})\s*\(\s*([\d\s/]+)\)\s*$/.exec(label);
+    if (!m) return;                                   /* 이름(일수) 행만 — 재직·인원·계산 줄 제외 */
+    const cells = [];
+    for (let i = 0; i < days.length; i++) cells.push(String(r[off + i] == null ? "" : r[off + i]).trim());
+    status[m[1]] = cells;
+    counts[m[1]] = (m[2].match(/\d+/g) || []).map(Number);
+  });
+  if (!W2_NAMES.every(n => status[n])) return null;
+  const drivers = W2_NAMES.map(n => ({ name: n, id: W2_IDS[n], counts: counts[n] || [], cells: [] }));
+  const detail = [];
+  days.forEach((iso, i) => {
+    const st = {};
+    W2_NAMES.forEach(n => { st[n] = String((status[n] || [])[i] || ""); });
+    const as = w2AssignDay(st);
+    detail.push({ iso, status: st, assign: as });
+    drivers.forEach(d => d.cells.push(as[d.name]));
+  });
+  const weeks = [];
+  for (let i = 0; i + 7 <= days.length; i += 7) weeks.push({ no: weeks.length + 1, start: days[i], end: days[i + 6] });
+  return { sheet_id: SHEET_W2_ID, title: "지엠로지스틱스 부산2캠프(W2)_4주 근무스케줄",
+    updated: kstNow(), days, weeks, status, drivers, days_detail: detail };
+}
+/* 그 날 5명 배정 — { iso, status, assign } */
+function daytimeDay(iso) {
+  if (!DAYTIME) return null;
+  const arr = DAYTIME.days_detail;
+  if (Array.isArray(arr)) { const hit = arr.find(x => x && x.iso === iso); if (hit && hit.assign) return hit; }
+  const days = DAYTIME.days || [];
+  const i = days.indexOf(iso);
+  if (DAYTIME.status && i >= 0) {
+    const st = {};
+    W2_NAMES.forEach(n => { st[n] = String(((DAYTIME.status[n] || [])[i]) || ""); });
+    return { iso, status: st, assign: w2AssignDay(st) };
+  }
+  return null;
+}
+/* 주간 셀("815CD" / "816CD,815CD" / "휴무") → 화면 라벨("815C·815D") */
+function w2CellLabel(cell) {
+  const v = String(cell || "").trim();
+  if (!v || v === "휴무" || v === "미입차") return "";
+  return compactSubroutes(w2ExpandRoutes(v));
+}
 
 const hx2rgba = (hex, a) => {
   let h = String(hex || "#86868b").replace("#", "");
@@ -3491,15 +4038,69 @@ async function loadSheet(force) {  if (schedState.loading) return;
   if (typeof refreshSettleCal === "function") refreshSettleCal();
 }
 
-/* ---------- 스케줄 렌더 ---------- */
-function schedDrivers() {
-  const list = (WEEKLY && Array.isArray(WEEKLY.drivers)) ? WEEKLY.drivers.slice() : [];
-  return list.sort((a, b) => String(a.name).localeCompare(String(b.name), "ko"));
+/* ☀️ 주간 시트 실시간 fetch (실패하면 내장·data.json 스냅샷 유지) */
+async function loadSheetW2(force) {
+  if (schedState.loadingW2) return;
+  const now = Date.now();
+  if (!force && schedState.syncedW2At && now - schedState.syncedW2At < 60000) return;
+  schedState.loadingW2 = true;
+  let next = null;
+  try {
+    const res = await fetch(SHEET_W2_URL.gviz + "&_=" + now, { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    next = parseDaytime(gvizRows(await res.text()));
+    if (!next) throw new Error("parse");
+  } catch (e) {
+    next = null;
+    try {
+      const res2 = await fetch(SHEET_W2_URL.csv + "&_=" + now, { cache: "no-store" });
+      if (!res2.ok) throw new Error("HTTP " + res2.status);
+      next = parseDaytime(parseCsvText(await res2.text()));
+      if (!next) throw new Error("parse");
+    } catch (e2) { next = null; }
+  }
+  schedState.loadingW2 = false;
+  if (next) {
+    DAYTIME = next;
+    schedState.liveW2 = true;
+    schedState.syncedW2At = Date.now();
+  } else {
+    schedState.liveW2 = false;
+  }
+  renderSchedule();
+  renderW2Ref();
+  if (typeof refreshSettleCal === "function") refreshSettleCal();
+}
+
+/* ---------- 스케줄 렌더 (야간 WAVE1 23명 + 주간 WAVE2 부산2 5명) ---------- */function schedWeeks() {
+  if (WEEKLY && Array.isArray(WEEKLY.weeks) && WEEKLY.weeks.length) return WEEKLY.weeks;
+  if (DAYTIME && Array.isArray(DAYTIME.weeks)) return DAYTIME.weeks;
+  return [];
+}
+function schedDays() {
+  if (WEEKLY && Array.isArray(WEEKLY.days) && WEEKLY.days.length) return WEEKLY.days;
+  return (DAYTIME && Array.isArray(DAYTIME.days)) ? DAYTIME.days : [];
+}
+function schedList() {
+  const out = [];
+  ((WEEKLY && WEEKLY.drivers) || []).forEach(d => { if (!out.some(x => x.name === d.name)) out.push({ name: d.name, wave: "WAVE1" }); });
+  ((DAYTIME && DAYTIME.drivers) || []).forEach(d => { if (!out.some(x => x.name === d.name)) out.push({ name: d.name, wave: "WAVE2" }); });
+  return out.sort((a, b) => (a.wave === b.wave)
+    ? String(a.name).localeCompare(String(b.name), "ko")
+    : (a.wave === "WAVE1" ? -1 : 1));
+}
+function schedDriver(name) {
+  const night = ((WEEKLY && WEEKLY.drivers) || []).find(d => d.name === name);
+  if (night) return { name: night.name, counts: night.counts, cells: night.cells, wave: "WAVE1" };
+  const day = ((DAYTIME && DAYTIME.drivers) || []).find(d => d.name === name);
+  if (day) return { name: day.name, counts: day.counts, cells: day.cells, wave: "WAVE2" };
+  return null;
 }
 function routeBadge(cell) {
   const v = String(cell || "").trim();
   if (!v) return `<span class="rt-badge tbd">미정</span>`;
-  if (v === "미입차") return `<span class="rt-badge off">휴무</span>`;
+  if (v === "미입차" || v === "휴무") return `<span class="rt-badge off">휴무</span>`;
+  if (v.indexOf(",") >= 0) return v.split(",").filter(Boolean).map(x => routeBadge(x)).join("");
   const m = /^(\d{3})([A-Z]*)$/.exec(v);
   const camp = m ? PREFIX_CAMP[m[1]] : null;
   const color = camp ? CAMP_COLOR[camp] : "#86868b";
@@ -3511,14 +4112,16 @@ function routeBadge(cell) {
 function renderSchedule() {
   const seg = document.getElementById("weekSeg");
   if (!seg) return;
-  const wk = (WEEKLY && WEEKLY.weeks) || [];
-  const drivers = schedDrivers();
+  const wk = schedWeeks();
+  const drivers = schedList();
+  const isLive = !!(schedState.live || schedState.liveW2);
+  const stamp = (schedState.live && WEEKLY && WEEKLY.updated) || (schedState.liveW2 && DAYTIME && DAYTIME.updated) || "";
   if (!wk.length || !drivers.length) {
     seg.innerHTML = "";
     document.getElementById("schedPerson").innerHTML = "";
     document.getElementById("schedWeek").innerHTML =
       `<div class="sched-note">스케줄을 아직 불러오지 못했습니다. 시트가 공개(링크 공유) 상태인지 확인해 주세요.</div>`;
-    setSchedSrc(schedState.live ? "live" : "snap", WEEKLY && WEEKLY.updated ? `갱신 · ${WEEKLY.updated}` : "");
+    setSchedSrc(isLive ? "live" : "snap", stamp ? `갱신 · ${stamp}` : "");
     return;
   }
   if (schedState.week >= wk.length) schedState.week = 0;
@@ -3532,39 +4135,46 @@ function renderSchedule() {
 
   const sel = document.getElementById("schedSelect");
   if (sel) {
-    if (!drivers.some(d => d.name === schedState.name))
-      schedState.name = (WEEKLY.drivers[0] && WEEKLY.drivers[0].name) || drivers[0].name;
-    sel.innerHTML = drivers.map(d => `<option value="${d.name}">${d.name}</option>`).join("");
+    if (!drivers.some(d => d.name === schedState.name)) schedState.name = drivers[0].name;
+    const opt = wave => drivers.filter(d => d.wave === wave)
+      .map(d => `<option value="${d.name}">${d.name}</option>`).join("");
+    const n1 = drivers.filter(d => d.wave === "WAVE1").length;
+    const n2 = drivers.filter(d => d.wave === "WAVE2").length;
+    sel.innerHTML =
+      (n1 ? `<optgroup label="🌙 야간 WAVE1 · ${n1}명">${opt("WAVE1")}</optgroup>` : "") +
+      (n2 ? `<optgroup label="☀️ 주간 WAVE2 · 부산2 ${n2}명">${opt("WAVE2")}</optgroup>` : "");
     sel.value = schedState.name;
   }
   renderSchedWeek();
-  if (schedState.live) setSchedSrc("live", `갱신 · ${WEEKLY.updated || kstNow()}`);
-  else setSchedSrc("snap", WEEKLY && WEEKLY.updated ? `갱신 · ${WEEKLY.updated}` : "");
+  setSchedSrc(isLive ? "live" : "snap", stamp ? `갱신 · ${stamp}` : (isLive ? `갱신 · ${kstNow()}` : ""));
 }
 document.getElementById("schedSelect").addEventListener("change", e => {
   schedState.name = e.target.value;
   renderSchedWeek();
 });
 function renderSchedWeek() {
-  const wk = WEEKLY.weeks[schedState.week];
-  const drv = WEEKLY.drivers.find(d => d.name === schedState.name);
+  const weeks = schedWeeks();
+  const wk = weeks[schedState.week];
+  const drv = schedDriver(schedState.name);
   const person = document.getElementById("schedPerson");
   const box = document.getElementById("schedWeek");
-  if (!drv) { person.innerHTML = ""; box.innerHTML = ""; return; }
-  const i0 = WEEKLY.days.indexOf(wk.start);
+  if (!wk || !drv) { person.innerHTML = ""; box.innerHTML = ""; return; }
+  const days = schedDays();
+  const i0 = days.indexOf(wk.start);
   const start = i0 >= 0 ? i0 : schedState.week * 7;
-  const weekCells = drv.cells.slice(start, start + 7);
-  const worked = weekCells.filter(c => c && c !== "미입차").length;
+  const weekCells = (drv.cells || []).slice(start, start + 7).map(c => String(c == null ? "" : c));
+  const worked = weekCells.filter(c => c && c !== "미입차" && c !== "휴무").length;
   const claim = Number(drv.counts && drv.counts[schedState.week]);
-  const weekDays = claim > 0 ? claim : worked;
-  const all4 = (drv.counts && drv.counts.length) ? drv.counts.reduce((a, b) => a + (Number(b) || 0), 0) : null;
+  const weekDays = (drv.wave === "WAVE1" && claim > 0) ? claim : worked;
+  const all4 = (drv.wave === "WAVE1" && drv.counts && drv.counts.length)
+    ? drv.counts.reduce((a, b) => a + (Number(b) || 0), 0) : null;
   const today = isoToday();
   person.innerHTML = `
     <span class="nm">${drv.name}</span>
-    <span class="wk">${wk.no}주차 · ${shortMD(wk.start)} ~ ${shortMD(wk.end)}</span>
+    <span class="wk">${drv.wave === "WAVE2" ? "☀️ 주간 · 부산2" : "🌙 야간"} · ${wk.no}주차 · ${shortMD(wk.start)} ~ ${shortMD(wk.end)}</span>
     <span class="wd">이 주 <b>${weekDays}</b>일 출근</span>
     ${all4 ? `<span class="tot">4주 합계 <b>${all4}일</b></span>` : ""}`;
-  const rows = WEEKLY.days.slice(start, start + 7).map((iso, i) => {
+  const rows = days.slice(start, start + 7).map((iso, i) => {
     const d = new Date(iso + "T00:00:00");
     const wd = WD[d.getDay()];
     const cls = wd === "일" ? "sun" : wd === "토" ? "sat" : "";
@@ -3576,6 +4186,73 @@ function renderSchedWeek() {
     </div>`;
   }).join("");
   box.innerHTML = `<div class="day-list">${rows}</div>`;
+}
+
+/* ---------- ☀️ 주간 탭 — 부산2 시트 배정 참고표 (어드민 실적이 없어도 다음 주 배정 확인) ---------- */
+let w2RefWeek = null;
+function w2RefGo(step) {
+  if (!DAYTIME) return;
+  const n = (DAYTIME.weeks || []).length;
+  if (!n) return;
+  const cur = (w2RefWeek == null) ? w2RefBaseWeek() : w2RefWeek;
+  w2RefWeek = Math.max(0, Math.min(n - 1, cur + step));
+  renderW2Ref();
+}
+function w2RefBaseWeek() {
+  const days = (DAYTIME && DAYTIME.days) || [];
+  let idx = days.indexOf(state.date);
+  if (idx < 0) idx = days.indexOf(kstTodayISO());
+  return idx >= 0 ? Math.floor(idx / 7) : 0;
+}
+function renderW2Ref() {
+  const el = document.getElementById("w2Ref");
+  if (!el) return;
+  if (state.wave !== "W2" || !DAYTIME) { el.hidden = true; el.innerHTML = ""; return; }
+  const days = DAYTIME.days || [];
+  const wi = (w2RefWeek == null) ? w2RefBaseWeek() : w2RefWeek;
+  const weeks = DAYTIME.weeks || [];
+  const w = weeks[wi] || weeks[0];
+  if (!w) { el.hidden = true; el.innerHTML = ""; return; }
+  const i0 = days.indexOf(w.start);
+  const start = i0 >= 0 ? i0 : wi * 7;
+  const cols = days.slice(start, start + 7);
+  const todayIso = kstTodayISO();
+  const head = cols.map(iso => {
+    const dt = new Date(iso + "T00:00:00");
+    const wd = WD[dt.getDay()];
+    const cls = [wd === "일" ? "sun" : wd === "토" ? "sat" : "", iso === todayIso ? "today" : ""]
+      .filter(Boolean).join(" ");
+    return `<th class="${cls}">${wd} ${shortMD(iso)}</th>`;
+  }).join("");
+  const body = (DAYTIME.drivers || []).map(drv => {
+    const cells = cols.map(iso => {
+      const dy = daytimeDay(iso);
+      const cell = (dy && dy.assign) ? String(dy.assign[drv.name] || "") : "";
+      const isOff = !cell || cell === "휴무" || cell === "미입차";
+      const lb = isOff ? "휴무" : (w2CellLabel(cell) || "휴무");
+      const cls = (isOff ? "off" : "plan") + (iso === todayIso ? " today" : "");
+      return `<td class="${cls}">${lb}</td>`;
+    }).join("");
+    return `<tr><th${drv.name === W2_BACKUP.name ? ' class="bk"' : ""}>${drv.name}</th>${cells}</tr>`;
+  }).join("");
+  el.hidden = false;
+  el.innerHTML = `
+    <div class="w2ref-head">
+      <h3>☀️ 주간 배정<small>부산2 · 성현경 백업 반영</small></h3>
+      <div class="w2ref-nav">
+        <button type="button" data-w2go="-1" aria-label="이전 주"${wi <= 0 ? " disabled" : ""}>‹</button>
+        <span class="wk">${w.no}주차 ${shortMD(w.start)} ~ ${shortMD(w.end)}</span>
+        <button type="button" data-w2go="1" aria-label="다음 주"${wi >= weeks.length - 1 ? " disabled" : ""}>›</button>
+      </div>
+    </div>
+    <div class="w2ref-scroll">
+      <table class="w2ref-t">
+        <thead><tr><th>기사</th>${head}</tr></thead>
+        <tbody>${body}</tbody>
+      </table>
+    </div>`;
+  el.querySelectorAll("button[data-w2go]").forEach(b =>
+    b.addEventListener("click", () => w2RefGo(+b.dataset.w2go)));
 }
 
 /* ---------- 📥 퀵플렉스 어드민 업로드용 엑셀 (.xlsx, SheetJS) ---------- */
@@ -3661,34 +4338,60 @@ const qfSerial = iso => Math.round((Date.UTC(+iso.slice(0,4), +iso.slice(5,7) - 
   - Date.UTC(1899, 11, 30)) / 86400000);
 
 function qfBuildRows(weekIdx) {
-  const wk = (WEEKLY && WEEKLY.weeks) || [];
-  if (!wk.length || !WEEKLY.days) return null;
-  const wi = Math.max(0, Math.min(weekIdx, wk.length - 1));
-  const w = wk[wi];
-  const i0 = WEEKLY.days.indexOf(w.start);
-  const start = i0 >= 0 ? i0 : wi * 7;
-  const days7 = WEEKLY.days.slice(start, start + 7);
+  const weeks = schedWeeks();
+  if (!weeks.length) return null;
+  const wi = Math.max(0, Math.min(weekIdx, weeks.length - 1));
+  const w = weeks[wi];
   const rows = [];
-  (WEEKLY.drivers || []).forEach(drv => {
-    const id = QF.ids[String(drv.name || "").trim()];
-    if (!id) return;
-    const weekCells = (drv.cells || []).slice(start, start + 7);
-    days7.forEach((iso, i) => {
-      const cell = String(weekCells[i] == null ? "" : weekCells[i]).trim();
-      if (!cell) return;
-      if (cell === "미입차") {
-        const c = qfOffCamp(drv, start, i, weekCells);
-        if (!c) return;
-        rows.push({ date: iso, camp: c, name: drv.name, id, status: "휴무", turn: "", routes: "" });
-        return;
-      }
-      const r = qfCellRoute(cell);
-      if (!r || !r.camp || !r.routes.length) return;
-      rows.push({ date: iso, camp: r.camp, name: drv.name, id, status: "출근", turn: QF.turn, routes: r.routes.join(",") });
+  /* ── 야간 WAVE1 (부산3 4주 시트 23명) ── */
+  if (WEEKLY && Array.isArray(WEEKLY.drivers) && Array.isArray(WEEKLY.days)) {
+    const i0 = WEEKLY.days.indexOf(w.start);
+    const start = i0 >= 0 ? i0 : wi * 7;
+    const days7 = WEEKLY.days.slice(start, start + 7);
+    WEEKLY.drivers.forEach(drv => {
+      const id = QF.ids[String(drv.name || "").trim()];
+      if (!id) return;
+      const weekCells = (drv.cells || []).slice(start, start + 7);
+      days7.forEach((iso, i) => {
+        const cell = String(weekCells[i] == null ? "" : weekCells[i]).trim();
+        if (!cell) return;
+        if (cell === "미입차") {
+          const c = qfOffCamp(drv, start, i, weekCells);
+          if (!c) return;
+          rows.push({ date: iso, camp: c, name: drv.name, id, status: "휴무", turn: "", routes: "", wave: QF.wave });
+          return;
+        }
+        const r = qfCellRoute(cell);
+        if (!r || !r.camp || !r.routes.length) return;
+        rows.push({ date: iso, camp: r.camp, name: drv.name, id, status: "출근", turn: QF.turn, routes: r.routes.join(","), wave: QF.wave });
+      });
     });
-  });
+  }
+  /* ── 주간 WAVE2 (부산2 5명 · 성현경 백업 규칙 반영) ── */
+  if (DAYTIME && Array.isArray(DAYTIME.drivers) && Array.isArray(DAYTIME.days)) {
+    const i0 = DAYTIME.days.indexOf(w.start);
+    const start = i0 >= 0 ? i0 : wi * 7;
+    DAYTIME.drivers.forEach(drv => {
+      const id = drv.id || W2_IDS[String(drv.name || "").trim()];
+      if (!id) return;
+      for (let i = 0; i < 7; i++) {
+        const iso = DAYTIME.days[start + i];
+        if (!iso) continue;
+        const cell = String((drv.cells || [])[start + i] == null ? "" : drv.cells[start + i]).trim();
+        if (!cell) continue;
+        if (cell === "휴무" || cell === "미입차") {
+          rows.push({ date: iso, camp: W2_CAMP, name: drv.name, id, status: "휴무", turn: "", routes: "", wave: W2_WAVE });
+          continue;
+        }
+        const routes = w2ExpandRoutes(cell);
+        if (!routes.length) continue;
+        rows.push({ date: iso, camp: W2_CAMP, name: drv.name, id, status: "출근", turn: W2_TURN, routes: routes.join(","), wave: W2_WAVE });
+      }
+    });
+  }
   rows.sort((a, b) => a.date.localeCompare(b.date)
     || ((QF_CAMP_ORDER[a.camp] || 0) - (QF_CAMP_ORDER[b.camp] || 0))
+    || String(a.wave).localeCompare(String(b.wave))
     || String(a.name).localeCompare(String(b.name), "ko"));
   return { week: w, rows };
 }
@@ -3720,7 +4423,7 @@ function loadXLSX() {
 }
 
 function qfFileName(b) {
-  return `퀵플렉스업로드_전체_${QF.wave}_${b.week.no}주차_${b.week.start}_${b.week.end}.xlsx`;
+  return `퀵플렉스업로드_전체_WAVE1+WAVE2_${b.week.no}주차_${b.week.start}_${b.week.end}.xlsx`;
 }
 
 let xlsLabelTimer = 0;
@@ -3743,7 +4446,7 @@ async function qfDownload() {
     const XLSX = await loadXLSX();
     const header = ["업무일","벤더명","사업자등록번호","캠프명","웨이브","이름","아이디","업무상태","회전","업무라우트"];
     const aoa = [header].concat(b.rows.map(r => [
-      qfSerial(r.date), QF.vendor, QF.bizno, r.camp, QF.wave, r.name, r.id, r.status, r.turn, r.routes
+      qfSerial(r.date), QF.vendor, QF.bizno, r.camp, r.wave || QF.wave, r.name, r.id, r.status, r.turn, r.routes
     ]));
     const ws = XLSX.utils.aoa_to_sheet(aoa);
     for (let i = 1; i <= b.rows.length; i++) {
@@ -3756,7 +4459,10 @@ async function qfDownload() {
     const name = qfFileName(b);
     const how = await saveWorkbook(XLSX, wb, name);
     if (btn) btn.disabled = false;
-    if (how === "saved") xlsLabel(btn, `내려받음 · ${b.rows.length}행`);
+    const n1 = b.rows.filter(r => r.wave !== W2_WAVE).length;
+    const n2 = b.rows.length - n1;
+    const lbl = `내려받음 · ${b.rows.length}행`;
+    if (how === "saved") xlsLabel(btn, n2 ? `${lbl}(야간 ${n1}·주간 ${n2})` : lbl, 3400);
     else if (how === "shared") xlsLabel(btn, "공유 시트로 보냄", 3000);
     else xlsLabel(btn, "외부 브라우저에서 내려받기", 3600);
   } catch (e) {
@@ -3817,6 +4523,14 @@ async function mergeRemote(){
         renderSchedule();
       }
     }
+    if (remote.daytime_schedule && typeof remote.daytime_schedule === "object" && !schedState.liveW2) {
+      if (JSON.stringify(remote.daytime_schedule) !== JSON.stringify(DAYTIME)) {
+        DAYTIME = remote.daytime_schedule;
+        renderSchedule();
+        renderW2Ref();
+        if (typeof refreshSettleCal === "function") refreshSettleCal();
+      }
+    }
     if (remote.settlement && typeof remote.settlement === "object"
         && JSON.stringify(remote.settlement) !== JSON.stringify(SETTLEMENT)) {
       SETTLEMENT = remote.settlement;
@@ -3840,16 +4554,18 @@ document.querySelectorAll("#viewSeg button").forEach(b => {
     syncUrl();
     renderDates();
     applyView();
-    if (state.view === "sched") { renderSchedule(); loadSheet(); }
-    if (state.view === "settle") { renderSettlement(); loadSheet(); }
+    if (state.view === "sched") { renderSchedule(); loadSheet(); loadSheetW2(); }
+    if (state.view === "settle") { renderSettlement(); loadSheet(); loadSheetW2(); }
     if (state.view === "teams") teamsEnter();
   });
 });
 applyView();
 renderSchedule();
+renderW2Ref();
 if (location.protocol === "http:" || location.protocol === "https:") {
   mergeRemote();
   loadSheet(true);          /* 시트 실시간 fetch (실패 시 스냅샷 유지) */
+  loadSheetW2(true);        /* 주간(부산2) 시트 실시간 fetch */
 }
 
 /* =========================================================================
