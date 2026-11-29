@@ -389,6 +389,11 @@
   .btn-dl:hover{background:#000;box-shadow:0 3px 10px rgba(0,0,0,.2);transform:translateY(-1px)}
   .btn-dl:active{transform:translateY(0) scale(.985)}
   .btn-dl[disabled]{opacity:.55;cursor:default;transform:none;box-shadow:none}
+  .app-toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);max-width:min(92vw,480px);
+    padding:12px 16px;border-radius:14px;background:rgba(29,29,31,.95);color:#fff;font-size:12.5px;
+    line-height:1.45;text-align:center;letter-spacing:-.01em;box-shadow:0 12px 32px rgba(0,0,0,.28);
+    opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;z-index:2147483000}
+  .app-toast.on{opacity:1;transform:translate(-50%,0)}
 
   @media (max-width:1380px){
     .camps{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -3063,7 +3068,7 @@ function renderSettleResult(){
     </div>
     <div class="settle-actions">
       <button type="button" class="btn-dl" id="settleXlsBtn" title="${d.name} 님의 일자별 정산 내역(날짜·캠프·라우트·배송 완료·프레시백${isDay ? "·반품" : ""} + 합계)을 엑셀(.xlsx)로 내려받습니다">📥 전체 내용 내려받기</button>
-      <span class="hint">일자별 내역 + 합계 행이 담긴 .xlsx</span>
+      <span class="hint">${IS_KAKAO ? "카톡 브라우저에서는 크롬·삼성 인터넷으로 열려 내려받습니다" : "일자별 내역 + 합계 행이 담긴 .xlsx"}</span>
     </div>
     ${settleCalendarHtml(d)}`;
 }
@@ -3211,6 +3216,46 @@ function settleCalendarHtml(d){
 }
 
 /* ---------- 정산 엑셀 다운로드 ---------- */
+/* 카카오톡 인앱 브라우저(WebView)는 blob/data 다운로드를 막아 "지원하지 않는 파일 형식"이 난다.
+   → 카톡이면 공유 시트(Web Share) → 안 되면 외부 브라우저(크롬/삼성 인터넷)로 열기. */
+const IS_KAKAO = (typeof navigator !== "undefined") && /KAKAOTALK/i.test(navigator.userAgent || "");
+let __toastTimer = 0;
+function showToast(msg, ms){
+  let el = document.getElementById("appToast");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "appToast";
+    el.className = "app-toast";
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.classList.add("on");
+  clearTimeout(__toastTimer);
+  __toastTimer = setTimeout(() => el.classList.remove("on"), ms || 4600);
+}
+function openInExternalBrowser(){
+  showToast("카톡 브라우저에서는 파일이 바로 안 받아져요. 크롬·삼성 인터넷으로 열어 다시 내려받아 주세요.", 5200);
+  try { location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href); } catch (e) {}
+}
+/* xlsx 저장: 크롬/사파리/PC = 즉시 다운로드, 카톡 = 공유 시트 또는 외부 브라우저 */
+async function saveWorkbook(XLSX, wb, name){
+  if (!IS_KAKAO) {
+    XLSX.writeFile(wb, name, { bookType: "xlsx", compression: true });
+    return "saved";
+  }
+  try {
+    const buf = XLSX.write(wb, { bookType: "xlsx", type: "array", compression: true });
+    if (typeof File !== "undefined" && navigator.canShare) {
+      const file = new File([buf], name, { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      if (navigator.canShare({ files: [file] }) && navigator.share) {
+        await navigator.share({ files: [file], title: name });
+        return "shared";
+      }
+    }
+  } catch (e) { /* 공유 실패 → 외부 브라우저 */ }
+  openInExternalBrowser();
+  return "external";
+}
 let settleLabelTimer = 0;
 function settleLabel(btn, txt, hold){
   if (!btn) return;
@@ -3244,9 +3289,11 @@ async function settleDownload(btn){
     const name = `${d.name}_정산내역_${s.period_start || ""}_${s.period_end || ""}.xlsx`;
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "정산내역");
-    XLSX.writeFile(wb, name, { bookType: "xlsx", compression: true });
+    const how = await saveWorkbook(XLSX, wb, name);
     btn.disabled = false;
-    settleLabel(btn, `내려받음 · ${logs.length}일`, 2600);
+    if (how === "saved") settleLabel(btn, `내려받음 · ${logs.length}일`, 2600);
+    else if (how === "shared") settleLabel(btn, "공유 시트로 보냄", 3000);
+    else settleLabel(btn, "외부 브라우저에서 내려받기", 3600);
   } catch (e) {
     btn.disabled = false;
     settleLabel(btn, "엑셀 생성 실패 — 다시 눌러 주세요", 3200);
@@ -3743,9 +3790,11 @@ async function qfDownload() {
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Sheet0");
     const name = qfFileName(b);
-    XLSX.writeFile(wb, name, { bookType: "xlsx", compression: true });
+    const how = await saveWorkbook(XLSX, wb, name);
     if (btn) btn.disabled = false;
-    xlsLabel(btn, `내려받음 · ${b.rows.length}행`);
+    if (how === "saved") xlsLabel(btn, `내려받음 · ${b.rows.length}행`);
+    else if (how === "shared") xlsLabel(btn, "공유 시트로 보냄", 3000);
+    else xlsLabel(btn, "외부 브라우저에서 내려받기", 3600);
   } catch (e) {
     if (btn) btn.disabled = false;
     xlsLabel(btn, "엑셀 생성 실패 — 다시 눌러 주세요", 3200);
