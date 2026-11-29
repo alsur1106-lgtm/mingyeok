@@ -154,11 +154,6 @@
   .board{margin-top:22px;border-radius:22px;border:1px solid var(--line);
     background:var(--panel);
     box-shadow:var(--card-shadow);overflow:hidden}
-  .board-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
-    padding:18px 22px;border-bottom:1px solid var(--line);background:#fff}
-  .board-head h2{margin:0;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-2)}
-  .board-head .hint{font-size:12.5px;color:var(--muted-2)}
-  .board-head .hint b{color:var(--txt);font-weight:600}
 
   .group{padding:0 0 2px}
   .group + .group{border-top:1px solid var(--line)}
@@ -557,9 +552,6 @@
       <section class="camps" id="camps"></section>
 
       <section class="board" aria-label="라우트별 상세">
-        <div class="board-head">
-          <h2>라우트별 상세</h2>
-        </div>
         <div id="routes"></div>
       </section>
     </div>
@@ -2550,7 +2542,7 @@ function renderRoutes(){
         <span class="gname">${g.camp.name}</span>
         <span class="gbar"><i style="width:${has ? Math.min(100, rate(g.sum)).toFixed(1) : 0}%"></i></span>
         <span class="grate">${has ? pct(rate(g.sum)) : "–"}</span>
-        <span class="ghint">${has ? `스캔 ${fmt(g.sum.s)} · 완료 ${fmt(g.sum.c)}` : "주간 업무 시작 전 · 담당 배정만 표시"}</span>
+        ${has ? `<span class="ghint">스캔 ${fmt(g.sum.s)} · 완료 ${fmt(g.sum.c)}</span>` : ""}
       </div>
       <div class="rhead">
         <span>라우트 · 담당</span><span>배송 물량 (위탁·스캔·완료)</span>${w2 ? `<span>반품 회수 (위탁·회수·미회수)</span>` : `<span>프레시백 (위탁·회수·미회수)</span>`}
