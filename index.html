@@ -268,8 +268,6 @@
   .sbox .vl{margin-top:9px;font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1.08;
     font-variant-numeric:tabular-nums;color:var(--txt)}
   .sbox .vl .u{font-size:13px;font-weight:500;color:var(--muted-2);margin-left:4px;letter-spacing:0}
-  .settle-empty{padding:16px 18px;border-radius:14px;border:1px dashed #d2d2d7;background:#fbfbfd;
-    font-size:12.5px;color:var(--muted-2)}
 
   /* ---------- 이달의 랭킹 (단상) ---------- */
   .rank-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -347,8 +345,6 @@
   .rt-badge.tbd{background:#fff;border-style:dashed;border-color:#d9d9de;color:#a1a1a6;font-weight:500;box-shadow:none}
   .sched-note{padding:22px 18px;border-radius:14px;border:1px dashed #d2d2d7;background:#fbfbfd;
     font-size:12.5px;color:var(--muted-2);text-align:center}
-  .sched-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted-2)}
-  .sched-legend b{font-weight:600;color:var(--txt-2)}
 
   /* 📥 퀵플렉스 어드민 업로드용 엑셀 */
   .sched-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -617,7 +613,6 @@
         </div>
         <div class="sched-person" id="schedPerson"></div>
         <div id="schedWeek"></div>
-        <div class="sched-legend"><span><b>미입차</b> = 휴무</span><span><b>빈칸</b> = 아직 미정</span><span>배지 색 = 캠프</span><span>엑셀 휴무 줄 캠프 = 그 주 배정 캠프</span></div>
       </div>
     </section>
     </div>
@@ -2608,7 +2603,7 @@ function renderSettleResult(){
   if (!box) return;
   const d = settleDrivers().find(x => x.name === settleState.name);
   if (!d) {
-    box.innerHTML = `<div class="settle-empty">기사 이름을 선택하면 이번 정산 주기 누적 배송 완료·프레시백 회수·반품 회수가 표시됩니다.</div>`;
+    box.innerHTML = "";
     return;
   }
   const dc = Number(d.delivery_completed) || 0;
