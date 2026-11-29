@@ -92,6 +92,7 @@
   .seg.date button small{font-weight:500;color:inherit;opacity:.6;margin-left:5px}
   .seg.date button[aria-selected="true"] small{opacity:.72}
   .seg.wave button[aria-selected="true"]{background:#1d1d1f}
+  .seg.wave .e{font-size:13px;margin-right:2px}
   .view-pane[hidden], #campBar[hidden]{display:none!important}
   #rankView .section-head{margin-top:4px}
   #settleView .settle{margin-top:0}
@@ -2172,7 +2173,7 @@ function ringSvg(value, color){
   const dash = Math.max(0, Math.min(1, value / 100)) * C;
   return `<svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true">
     <circle cx="38" cy="38" r="${r}" fill="none" stroke="rgba(0,0,0,.07)" stroke-width="7"/>
-    <circle cx="38" cy="38" r="${r}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round"
+    <circle cx="38" cy="38" r="${r}" fill="none" stroke="${color}" stroke-width="7"${dash ? ' stroke-linecap="round"' : ''}
       stroke-dasharray="${dash.toFixed(2)} ${C.toFixed(2)}"/>
   </svg>`;
 }
