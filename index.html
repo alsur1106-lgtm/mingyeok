@@ -349,6 +349,33 @@
   .sched-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted-2)}
   .sched-legend b{font-weight:600;color:var(--txt-2)}
 
+  /* 📥 퀵플렉스 어드민 업로드용 엑셀 */
+  .sched-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .xls-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+  .sched-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .sched-tools .lb{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2);font-weight:600}
+  .sched-tools .selwrap{position:relative;display:inline-flex}
+  .sched-tools select{
+    appearance:none;-webkit-appearance:none;font:inherit;font-size:13px;font-weight:500;color:var(--txt);
+    padding:8px 32px 8px 13px;border-radius:999px;border:1px solid #d2d2d7;background:#fff;
+    box-shadow:0 1px 2px rgba(0,0,0,.04);cursor:pointer;transition:border-color .15s,box-shadow .15s;
+  }
+  .sched-tools select:hover{border-color:#b9b9c0}
+  .sched-tools select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,113,227,.15)}
+  .sched-tools .selwrap::after{content:"";position:absolute;right:13px;top:50%;width:7px;height:7px;
+    border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);
+    transform:translateY(-70%) rotate(45deg);pointer-events:none}
+  .btn-dl{
+    appearance:none;border:1px solid #1d1d1f;cursor:pointer;font:inherit;font-size:13px;font-weight:600;
+    letter-spacing:-.01em;color:#fff;background:#1d1d1f;padding:9px 16px;border-radius:999px;white-space:nowrap;
+    box-shadow:0 1px 3px rgba(0,0,0,.16);transition:transform .15s,box-shadow .2s,background .2s;
+  }
+  .btn-dl:hover{background:#000;box-shadow:0 3px 10px rgba(0,0,0,.2);transform:translateY(-1px)}
+  .btn-dl:active{transform:translateY(0) scale(.985)}
+  .btn-dl[disabled]{opacity:.55;cursor:default;transform:none;box-shadow:none}
+  .xls-note{font-size:11.5px;color:var(--muted-2);font-variant-numeric:tabular-nums;line-height:1.5;text-align:right}
+  .xls-note b{font-weight:600;color:var(--txt-2)}
+
   footer{max-width:1480px;margin:0 auto;padding:20px 28px 36px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted-2)}
   footer .src{color:var(--muted-2)}
 
@@ -401,6 +428,12 @@
     .sched-head{padding:14px 16px}
     .sched-head .stamp{margin-left:0;width:100%}
     .sched-body{padding:16px 16px 18px}
+    .sched-top{flex-direction:column;align-items:stretch}
+    .xls-side{align-items:stretch;gap:8px}
+    .sched-tools .selwrap{flex:1 1 auto}
+    .sched-tools select{flex:1 1 auto}
+    .sched-tools .btn-dl{flex:1 1 100%;text-align:center}
+    .xls-note{text-align:left}
     .day-list{max-width:none}
     .day-row{grid-template-columns:30px 52px minmax(0,1fr);gap:10px;padding:10px 12px;border-radius:12px}
     .sched-person .tot{margin-left:0;width:100%}
@@ -512,7 +545,26 @@
         <span class="stamp" id="schedStamp"></span>
       </div>
       <div class="sched-body">
-        <div class="seg week" id="weekSeg" role="tablist" aria-label="주차 선택"></div>
+        <div class="sched-top">
+          <div class="seg week" id="weekSeg" role="tablist" aria-label="주차 선택"></div>
+          <div class="xls-side">
+            <div class="sched-tools">
+              <span class="lb">엑셀</span>
+              <span class="selwrap">
+                <select id="xlsCamp" aria-label="엑셀 캠프 선택" title="퀵플렉스 어드민에 업로드할 캠프를 고릅니다 (기본 전체)">
+                  <option value="전체" selected>전체</option>
+                  <option value="부산1">부산1</option>
+                  <option value="부산2">부산2</option>
+                  <option value="부산3">부산3</option>
+                  <option value="부산4">부산4</option>
+                  <option value="김해1">김해1</option>
+                </select>
+              </span>
+              <button type="button" class="btn-dl" id="xlsBtn" title="선택한 주차·캠프를 퀵플렉스 어드민 스케줄 업로드용 .xlsx 로 내려받습니다">📥 엑셀 다운로드</button>
+            </div>
+            <div class="xls-note" id="xlsNote">퀵플렉스 업로드용 · WAVE1 · 확정된 출근/휴무만 (미정 칸 제외)</div>
+          </div>
+        </div>
         <div class="settle-pick">
           <span class="lb">기사</span>
           <div class="selwrap">
@@ -522,7 +574,7 @@
         </div>
         <div class="sched-person" id="schedPerson"></div>
         <div id="schedWeek"></div>
-        <div class="sched-legend"><span><b>미입차</b> = 휴무</span><span><b>빈칸</b> = 아직 미정</span><span>배지 색 = 캠프</span></div>
+        <div class="sched-legend"><span><b>미입차</b> = 휴무</span><span><b>빈칸</b> = 아직 미정</span><span>배지 색 = 캠프</span><span>엑셀 휴무 줄 캠프 = 그 주 배정 캠프</span></div>
       </div>
     </section>
     </div>
@@ -2770,6 +2822,7 @@ function renderSchedule() {
     document.getElementById("schedWeek").innerHTML =
       `<div class="sched-note">스케줄을 아직 불러오지 못했습니다. 시트가 공개(링크 공유) 상태인지 확인해 주세요.</div>`;
     setSchedSrc(schedState.live ? "live" : "snap", WEEKLY && WEEKLY.updated ? `갱신 · ${WEEKLY.updated}` : "");
+    updateXlsNote();
     return;
   }
   if (schedState.week >= wk.length) schedState.week = 0;
@@ -2827,7 +2880,218 @@ function renderSchedWeek() {
     </div>`;
   }).join("");
   box.innerHTML = `<div class="day-list">${rows}</div>`;
+  updateXlsNote();
 }
+
+/* ---------- 📥 퀵플렉스 어드민 업로드용 엑셀 (.xlsx, SheetJS) ---------- */
+const QF = {
+  vendor: "지엠로지스틱스 주식회사/GMLOG",
+  bizno: "3568802175",
+  wave: "WAVE1",
+  turn: "D1,D2,F3",
+  ids: {
+    "손민혁":"alsur1106", "박한주":"musirago73", "김범주":"bjlovesj8312", "박규남":"pkn5155",
+    "박현주":"guswn0475", "윤성희":"heeya2331", "하상부":"sadick2", "이성진":"saku69t",
+    "최정희":"pkn0475", "이상민":"tkdals1", "박경미":"rod0010", "오동건":"marine1987",
+    "이현탁":"hthsmil", "천각동":"zxcaa5", "박성화":"thfthfal", "유연주":"dusenr82",
+    "박범진":"bumjin2000", "서효빈":"guqls26", "유주호":"unsunny", "이정민":"ucsunny",
+    "김민수":"clema1", "채주예":"rnfma5652", "오동혁":"odh5082"
+  }
+};
+/* 계약 서브라우트 — /ui/contract/camps 기준 (WAVE1) */
+const QF_ROUTES = {
+  "102": { camp:"부산1", subs:["A","B","C","D"] },
+  "724": { camp:"부산2", subs:["C"] },
+  "804": { camp:"부산2", subs:["A","B","C","D"] },
+  "815": { camp:"부산2", subs:["A","B","C","D"] },
+  "816": { camp:"부산2", subs:["A","B","C","D"] },
+  "916": { camp:"부산2", subs:["A","B","C","D"] },
+  "002": { camp:"부산3", subs:["A","B","C","D"] },
+  "405": { camp:"부산3", subs:["A","B","C","D"] },
+  "603": { camp:"부산3", subs:["A","B","C","D"] },
+  "234": { camp:"부산4", subs:["A","B","C","D"] },
+  "235": { camp:"부산4", subs:["A","B","C","D"] },
+  "311": { camp:"김해1", subs:["A","B","C","D"] },
+  "410": { camp:"김해1", subs:["A","B","C","D"] },
+  "418": { camp:"김해1", subs:["A","B","C","D"] },
+  "420": { camp:"김해1", subs:["A","B","C","D"] }
+};
+const QF_CAMP_ORDER = { "부산1":0, "부산2":1, "부산3":2, "부산4":3, "김해1":4 };
+
+/* 시트 셀 → { camp, routes:["418A",...] } (
+   "418"→418A~418D, "816CD"→816C,816D, "724C"→724C, "311D"→311D) */
+function qfCellRoute(cell) {
+  const v = String(cell == null ? "" : cell).trim().toUpperCase();
+  const m = /^(\d{3})\s*([A-Z]*)$/.exec(v);
+  if (!m) return null;
+  const def = QF_ROUTES[m[1]] || null;
+  const letters = m[2];
+  let subs;
+  if (!letters) subs = def ? def.subs.slice() : ["A","B","C","D"];
+  else {
+    const want = letters.split("");
+    const base = def ? def.subs : ["A","B","C","D"];
+    subs = base.filter(s => want.indexOf(s) >= 0);
+    if (!subs.length) subs = want;
+  }
+  return {
+    camp: def ? def.camp : (PREFIX_CAMP[m[1]] || ""),
+    prefix: m[1],
+    routes: subs.map(s => m[1] + s)
+  };
+}
+function qfCellCamp(cell) {
+  const v = String(cell == null ? "" : cell).trim();
+  if (!v || v === "미입차") return "";
+  const r = qfCellRoute(v);
+  return r ? r.camp : "";
+}
+/* 휴무 칸의 캠프: 같은 주에서 가장 가까운 배정일(앞→뒤) → 그 주 다수 캠프 → 전체 다수 캠프 */
+function qfOffCamp(drv, start, i, weekCells) {
+  for (let o = 1; o <= 6; o++) {
+    const p = i - o;
+    if (p >= 0) { const c = qfCellCamp(weekCells[p]); if (c) return c; }
+    const n = i + o;
+    if (n < 7) { const c = qfCellCamp(weekCells[n]); if (c) return c; }
+  }
+  const major = list => {
+    const t = {};
+    list.forEach(c => { const k = qfCellCamp(c); if (k) t[k] = (t[k] || 0) + 1; });
+    const keys = Object.keys(t).sort((a, b) => t[b] - t[a]);
+    return keys.length ? keys[0] : "";
+  };
+  return major(weekCells) || major(drv.cells);
+}
+const qfSerial = iso => Math.round((Date.UTC(+iso.slice(0,4), +iso.slice(5,7) - 1, +iso.slice(8,10))
+  - Date.UTC(1899, 11, 30)) / 86400000);
+
+function qfBuildRows(weekIdx, camp) {
+  const wk = (WEEKLY && WEEKLY.weeks) || [];
+  if (!wk.length || !WEEKLY.days) return null;
+  const wi = Math.max(0, Math.min(weekIdx, wk.length - 1));
+  const w = wk[wi];
+  const i0 = WEEKLY.days.indexOf(w.start);
+  const start = i0 >= 0 ? i0 : wi * 7;
+  const days7 = WEEKLY.days.slice(start, start + 7);
+  const rows = [];
+  const st = { work: 0, off: 0, tbd: 0, other: 0, unknown: 0 };
+  (WEEKLY.drivers || []).forEach(drv => {
+    const id = QF.ids[String(drv.name || "").trim()];
+    if (!id) { st.unknown++; return; }
+    const weekCells = (drv.cells || []).slice(start, start + 7);
+    days7.forEach((iso, i) => {
+      const cell = String(weekCells[i] == null ? "" : weekCells[i]).trim();
+      if (!cell) { st.tbd++; return; }
+      if (cell === "미입차") {
+        const c = qfOffCamp(drv, start, i, weekCells);
+        if (!c) { st.unknown++; return; }
+        if (camp !== "전체" && c !== camp) { st.other++; return; }
+        rows.push({ date: iso, camp: c, name: drv.name, id, status: "휴무", turn: "", routes: "" });
+        st.off++;
+        return;
+      }
+      const r = qfCellRoute(cell);
+      if (!r || !r.camp || !r.routes.length) { st.unknown++; return; }
+      if (camp !== "전체" && r.camp !== camp) { st.other++; return; }
+      rows.push({ date: iso, camp: r.camp, name: drv.name, id, status: "출근", turn: QF.turn, routes: r.routes.join(",") });
+      st.work++;
+    });
+  });
+  rows.sort((a, b) => a.date.localeCompare(b.date)
+    || ((QF_CAMP_ORDER[a.camp] || 0) - (QF_CAMP_ORDER[b.camp] || 0))
+    || String(a.name).localeCompare(String(b.name), "ko"));
+  return { week: w, rows, stats: st };
+}
+
+function updateXlsNote() {
+  const note = document.getElementById("xlsNote");
+  if (!note) return;
+  const camp = (document.getElementById("xlsCamp") || {}).value || "전체";
+  const b = qfBuildRows(schedState.week, camp);
+  if (!b) { note.textContent = "스케줄을 불러오면 엑셀로 내려받을 수 있습니다."; return; }
+  const s = b.stats;
+  const bits = [];
+  bits.push(`<b>${b.rows.length}행</b>`);
+  bits.push(`출근 ${s.work}`);
+  bits.push(`휴무 ${s.off}`);
+  if (s.tbd) bits.push(`미정 ${s.tbd}칸 제외`);
+  if (camp !== "전체" && s.other) bits.push(`다른 캠프 ${s.other}칸 제외`);
+  if (s.unknown) bits.push(`<span class="bad">확인 필요 ${s.unknown}</span>`);
+  note.innerHTML = `${camp === "전체" ? "전체 캠프" : camp} · ${QF.wave} · ${b.week.no}주차 · ${bits.join(" · ")}`;
+}
+
+let xlsxLoading = null;
+function loadXLSX() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (xlsxLoading) return xlsxLoading;
+  const srcs = [
+    "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
+    "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js",
+    "https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"
+  ];
+  xlsxLoading = new Promise((resolve, reject) => {
+    let i = 0;
+    const next = () => {
+      if (window.XLSX) { resolve(window.XLSX); return; }
+      if (i >= srcs.length) { xlsxLoading = null; reject(new Error("xlsx-load")); return; }
+      const s = document.createElement("script");
+      s.src = srcs[i++];
+      s.async = true;
+      s.onload = () => (window.XLSX ? resolve(window.XLSX) : next());
+      s.onerror = () => next();
+      document.head.appendChild(s);
+    };
+    next();
+  });
+  return xlsxLoading;
+}
+
+function qfFileName(b, camp) {
+  const tag = camp === "전체" ? "전체" : camp;
+  return `퀵플렉스업로드_${tag}_${QF.wave}_${b.week.no}주차_${b.week.start}_${b.week.end}.xlsx`;
+}
+
+async function qfDownload() {
+  const btn = document.getElementById("xlsBtn");
+  const note = document.getElementById("xlsNote");
+  const camp = (document.getElementById("xlsCamp") || {}).value || "전체";
+  const b = qfBuildRows(schedState.week, camp);
+  if (!b || !b.rows.length) {
+    if (note) note.innerHTML = "내려받을 확정 스케줄이 없습니다 (미정 칸은 빠집니다).";
+    return;
+  }
+  const old = btn ? btn.textContent : "";
+  if (btn) { btn.disabled = true; btn.textContent = "엑셀 만드는 중…"; }
+  try {
+    const XLSX = await loadXLSX();
+    const header = ["업무일","벤더명","사업자등록번호","캠프명","웨이브","이름","아이디","업무상태","회전","업무라우트"];
+    const aoa = [header].concat(b.rows.map(r => [
+      qfSerial(r.date), QF.vendor, QF.bizno, r.camp, QF.wave, r.name, r.id, r.status, r.turn, r.routes
+    ]));
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    for (let i = 1; i <= b.rows.length; i++) {
+      const c = ws["A" + (i + 1)];
+      if (c) { c.t = "n"; c.z = "yyyy/mm/dd"; }
+    }
+    ws["!cols"] = [{wch:10},{wch:22},{wch:13},{wch:7},{wch:7},{wch:8},{wch:13},{wch:8},{wch:10},{wch:22}];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Sheet0");
+    const name = qfFileName(b, camp);
+    XLSX.writeFile(wb, name, { bookType: "xlsx", compression: true });
+    if (note) note.innerHTML = `내려받음 · <b>${b.rows.length}행</b> · ${name}`;
+  } catch (e) {
+    if (note) note.innerHTML = "<span class=\"bad\">엑셀 생성 실패</span> — 잠시 후 다시 눌러 주세요 (라이브러리 로드 실패)";
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = old || "📥 엑셀 다운로드"; }
+  }
+}
+
+(function wireXls(){
+  const camp = document.getElementById("xlsCamp");
+  if (camp) camp.addEventListener("change", updateXlsNote);
+  const btn = document.getElementById("xlsBtn");
+  if (btn) btn.addEventListener("click", qfDownload);
+})();
 
 /* ---------- URL 공유 (?wave=W2&date=2026-11-30&camp=부산2) ---------- */
 function syncUrl(){
