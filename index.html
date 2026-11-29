@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>GMLOG · 부산1·2·3·4·김해1 야간 실시간 배송 관제</title>
+<title>GMD 부산 어드민</title>
 <style>
   :root{
     --bg:#fff6fa;
@@ -166,7 +166,6 @@
     box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--c) 28%, #fff), 0 8px 16px -12px var(--c);
   }
   .camp-name h3{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.2px;color:var(--txt)}
-  .camp-name p{margin:2px 0 0;font-size:11.5px;color:var(--muted);word-break:keep-all}
   .ring{width:76px;height:76px;position:relative;flex:0 0 auto}
   .ring svg{transform:rotate(-90deg);display:block}
   .ring .ring-txt{position:absolute;inset:0;display:grid;place-items:center;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.4px;color:var(--txt)}
@@ -238,11 +237,6 @@
   .gbar .sg{height:100%;transition:width .5s ease}
   .gbar .sg:last-child{border-radius:0 99px 99px 0}
 
-  .legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:14px 20px 16px;border-top:1px solid var(--line);
-    font-size:11.5px;color:var(--muted);line-height:1.6}
-  .legend b{color:var(--txt-2);font-weight:700}
-  .legend .sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}
-
   /* ---------- 월급 정산 누적 ---------- */
   .settle{margin-top:22px;border-radius:22px;border:1px solid var(--line);background:#fff;
     box-shadow:0 26px 60px -46px rgba(190,24,93,.55);overflow:hidden}
@@ -291,6 +285,40 @@
   .settle-empty{padding:15px 18px;border-radius:14px;border:1px dashed #ffc4dc;background:#fffafc;
     font-size:12.5px;color:var(--muted-2)}
 
+  /* ---------- 이달의 랭킹 (단상) ---------- */
+  .rank-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .podium{position:relative;overflow:hidden;border-radius:22px;border:1px solid var(--line);
+    background:linear-gradient(172deg,#fff 0%,#fff8fc 56%,#ffeef6 100%);
+    box-shadow:0 26px 60px -46px rgba(190,24,93,.55);padding:16px 18px 0}
+  .podium::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;
+    background:linear-gradient(90deg,transparent,var(--ac,#ec4899),transparent)}
+  .podium::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(440px 200px at 50% 106%, rgba(236,72,153,.12), transparent 72%)}
+  .podium-head{position:relative;z-index:1;display:flex;align-items:baseline;gap:8px 10px;flex-wrap:wrap}
+  .podium-head h3{margin:0;display:flex;align-items:center;gap:7px;font-size:15px;font-weight:800;letter-spacing:-.3px;color:var(--txt)}
+  .podium-head h3 .ic{font-size:15px;line-height:1}
+  .podium-head .meta{margin-left:auto;font-size:11.5px;color:var(--muted-2);font-variant-numeric:tabular-nums}
+  .floor{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:center;gap:8px;
+    margin-top:14px;padding-bottom:14px}
+  .pod{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center}
+  .pod-who{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+    gap:1px;min-height:80px;padding:0 2px 7px;text-align:center}
+  .pod-who .medal{font-size:19px;line-height:1.15;filter:drop-shadow(0 5px 6px rgba(190,24,93,.16))}
+  .pod-who .nm{max-width:100%;font-size:12.5px;font-weight:800;letter-spacing:-.3px;color:var(--txt);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pod-who .nm.wait{color:var(--muted-2);font-weight:700;font-size:11.5px;letter-spacing:0}
+  .pod-who .cnt{font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--pink-deep);letter-spacing:-.2px}
+  .pod-who .cnt .u{font-size:10px;font-weight:700;color:var(--muted-2);margin-left:1px}
+  .pod-step{width:100%;height:var(--h,84px);border-radius:14px 14px 4px 4px;display:grid;place-items:center;
+    font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-1px;color:#fff;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.65), inset 0 -3px 0 rgba(0,0,0,.06), 0 18px 30px -22px rgba(190,24,93,.9)}
+  .pod.r1 .pod-step{--h:118px;background:linear-gradient(180deg,#ffb3d3 0%,#f472b6 34%,#db2777 72%,#be185d 100%)}
+  .pod.r1 .pod-step .rk{font-size:31px;text-shadow:0 2px 10px rgba(120,10,60,.3)}
+  .pod.r2 .pod-step{--h:86px;color:#5f4256;background:linear-gradient(180deg,#fdf1f7 0%,#e5cbdb 46%,#c9a7bc 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -3px 0 rgba(0,0,0,.05), 0 18px 30px -24px rgba(120,80,110,.8)}
+  .pod.r3 .pod-step{--h:64px;color:#6d4227;background:linear-gradient(180deg,#ffeadd 0%,#f0c3a7 46%,#d99a76 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -3px 0 rgba(0,0,0,.05), 0 18px 30px -24px rgba(150,90,50,.7)}
+
   footer{max-width:1480px;margin:0 auto;padding:18px 28px 34px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted-2)}
   footer .src{color:var(--muted)}
 
@@ -323,7 +351,8 @@
     .group-head{padding:12px 15px 8px}
     .group-head .gbar{flex:1;min-width:80px}
     .group-head .ghint{margin-left:0;width:100%}
-    .legend{padding:12px 15px 14px;font-size:11px;gap:4px 12px}
+    .rank-grid{grid-template-columns:1fr}
+    .podium{border-radius:18px;padding:14px 14px 0}
     .settle{border-radius:18px}
     .settle-head{padding:14px 15px}
     .settle-head .stamp{margin-left:0;width:100%}
@@ -339,6 +368,12 @@
     .ring{width:64px;height:64px}
     .ring .ring-txt{font-size:14px}
     .gtop{gap:8px}
+    .pod.r1 .pod-step{--h:100px}
+    .pod.r2 .pod-step{--h:76px}
+    .pod.r3 .pod-step{--h:58px}
+    .pod-who{min-height:74px}
+    .pod-step{font-size:22px}
+    .pod.r1 .pod-step .rk{font-size:27px}
     .settle-boxes{grid-template-columns:1fr;max-width:none}
     .sbox .vl{font-size:26px}
     .settle-head .cycle{white-space:normal;line-height:1.4}
@@ -352,7 +387,7 @@
       <div class="brand">
         <div class="logo">G</div>
         <div>
-          <h1><span class="brand-name">GMLOG</span> <span class="sep">·</span> 부산1·2·3·4·김해1 야간 실시간 배송 관제</h1>
+          <h1><span class="brand-name">GMD</span> 부산 어드민</h1>
           <p class="sub">부산1(102) · 부산2 · 부산3 · 부산4 · 김해1(418·420) · WAVE1(야간)</p>
         </div>
       </div>
@@ -382,21 +417,13 @@
         <span class="hint">완료율 낮은 순 · <b id="routeCount">0</b>개 라우트 · 담당 기사 표시</span>
       </div>
       <div id="routes"></div>
-      <div class="legend">
-        <span><b>담당</b> 해당 업무일 퀵플렉스 스케줄(캠프·WAVE1) 배정 기사</span>
-        <span><span class="sw" style="background:var(--slate)"></span><b>위탁</b> 배송 위탁(대기)</span>
-        <span><span class="sw" style="background:#f7a8cd"></span><b>스캔</b> 캠프 도착 스캔</span>
-        <span><span class="sw" style="background:var(--pink)"></span><b>완료</b> 배송 완료</span>
-        <span><span class="sw" style="background:var(--red)"></span><b>미배송</b> 배송 미완료</span>
-        <span><b>남은</b> = 위탁 + 스캔 + 미배송 (숫자 합계)</span>
-        <span><b>완료율</b> = 완료 ÷ (위탁 + 스캔 + 완료 + 미배송)</span>
-        <span><span class="sw" style="background:var(--fresh-grad)"></span><b>프백 회수</b> 프레시백 회수 완료</span>
-        <span><span class="sw" style="background:var(--slate)"></span><b>프백 위탁</b> 회수 위탁</span>
-        <span>· 918B · 005D · 901C 등 계약 외 서브라우트는 배정 기사가 없습니다.</span>
-        <span>· <b>부산1</b>은 102 라우트만 표시하고, 부산1 캠프 수치는 102 합산입니다.</span>
-        <span>· <b>김해1</b>은 418·420 라우트만 표시하고, 김해1 캠프 수치는 418·420 합산입니다.</span>
-      </div>
     </section>
+
+    <div class="section-head">
+      <h2>🏆 이달의 랭킹</h2>
+      <span class="hint" id="rankHint">이달 누적 · 매일 07:15 집계</span>
+    </div>
+    <section class="rank-grid" id="rankWrap" aria-label="이달의 랭킹"></section>
 
     <section class="settle" id="settle" aria-label="월급 정산 누적">
       <div class="settle-head">
@@ -419,7 +446,7 @@
 
   <footer>
     <span class="src">데이터 출처 · CLS Quickflex Admin 실시간 배송 현황 / 퀵플렉서 스케줄 (부산1·부산2·부산3·부산4·김해1 · WAVE1)</span>
-    <span>GMLOG · 정적 스냅샷 페이지</span>
+    <span>GMD · 정적 스냅샷 페이지</span>
   </footer>
 </div>
 
@@ -1428,6 +1455,7 @@ let SETTLEMENT = {
   "drivers": [
     { "name": "김민수", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
     { "name": "김범주", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
+    { "name": "류우준", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
     { "name": "박경미", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
     { "name": "박규남", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
     { "name": "박범진", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
@@ -1443,6 +1471,7 @@ let SETTLEMENT = {
     { "name": "윤성희", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
     { "name": "이상민", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
     { "name": "이성진", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
+    { "name": "이재종", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
     { "name": "이정민", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
     { "name": "이현탁", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
     { "name": "채주예", "delivery_completed": 0, "freshbag_collected": 0, "days_worked": 0 },
@@ -1570,15 +1599,11 @@ function renderCampCards(){
     state.camp === "전체" ? "부산1(102) · 부산2 · 부산3 · 부산4 · 김해1(418·420) 합산" : state.camp + " 단일 캠프";
   document.getElementById("camps").innerHTML = camps.map(c => {
     const b = sumBae(c.routes), f = sumFresh(c.routes), rt = rate(b);
-    const drivers = Object.keys((SCHEDULE[state.date] || {})[c.name] || {});
     return `<article class="camp" style="--c:${c.dot}">
       <div class="camp-top">
         <div class="camp-name">
           <div class="badge">${c.short}</div>
-          <div>
-            <h3>${c.name}</h3>
-            <p>${c.sub ? `${c.sub} 전용` : `라우트 ${c.routes.length}개`} · 출근 ${drivers.length}명</p>
-          </div>
+          <h3>${c.name}</h3>
         </div>
         <div class="ring">${ringSvg(rt, c.dot)}<div class="ring-txt">${pct(rt)}</div></div>
       </div>
@@ -1693,7 +1718,7 @@ function renderHeader(){
   badge.classList.toggle("closed", !day.live);
   document.getElementById("liveText").textContent = day.live ? "LIVE" : "마감";
   document.getElementById("stamp").textContent = "· " + day.updated;
-  document.title = `GMLOG · 부산1·2·3·4·김해1 야간 배송 관제 · ${day.label}`;
+  document.title = "GMD 부산 어드민";
 }
 
 function renderAll(){ renderHeader(); renderDates(); renderKpis(); renderCampCards(); renderRoutes(); }
@@ -1751,6 +1776,47 @@ document.getElementById("settleSelect").addEventListener("change", e => {
   renderSettleResult();
 });
 
+/* ---------- 이달의 랭킹 (배송왕 · 회수왕 1·2·3등 단상) ---------- */
+const RANK_SEQ = [2, 1, 3];              /* 단상 배치: 왼쪽 2등 · 가운데 1등 · 오른쪽 3등 */
+const RANK_MEDAL = { 1: "👑", 2: "🥈", 3: "🥉" };
+function rankTop(key){
+  const rows = settleDrivers().map(d => ({ name: String(d.name), v: Number(d[key]) || 0 }));
+  rows.sort((a, b) => (b.v - a.v) || a.name.localeCompare(b.name, "ko"));
+  return { rows: rows.slice(0, 3), live: rows.some(r => r.v > 0) };
+}
+function podiumCard(cfg){
+  const { rows, live } = rankTop(cfg.key);
+  const pods = RANK_SEQ.map(rank => {
+    const row = rows[rank - 1];
+    const has = live && row;
+    return `<div class="pod r${rank}">
+      <div class="pod-who">
+        <span class="medal">${RANK_MEDAL[rank]}</span>
+        <span class="nm${has ? "" : " wait"}" title="${has ? row.name : "첫 집계 전"}">${has ? row.name : "집계 대기"}</span>
+        <span class="cnt">${has ? fmt(row.v) : "0"}<span class="u">개</span></span>
+      </div>
+      <div class="pod-step"><span class="rk">${rank}</span></div>
+    </div>`;
+  }).join("");
+  return `<article class="podium" style="--ac:${cfg.accent}" aria-label="${cfg.title}">
+    <div class="podium-head">
+      <h3><span class="ic">${cfg.icon}</span>${cfg.title}</h3>
+      <span class="meta">${live ? cfg.hint : "집계 대기 · 매일 07:15"}</span>
+    </div>
+    <div class="floor">${pods}</div>
+  </article>`;
+}
+function renderRank(){
+  const el = document.getElementById("rankWrap");
+  if (!el) return;
+  const s = SETTLEMENT || {};
+  const span = (s.period_start && s.period_end) ? `${dotDate(s.period_start)} ~ ${dotDate(s.period_end)}` : "";
+  const hint = span ? `누적 ${span}` : "정산 주기 누적";
+  el.innerHTML =
+    podiumCard({ title:"이달의 배송왕", icon:"🚚", key:"delivery_completed", accent:"#ec4899", hint }) +
+    podiumCard({ title:"이달의 회수왕", icon:"♻️", key:"freshbag_collected", accent:"#db2777", hint });
+}
+
 /* ---------- URL 공유 (?date=2026-11-30&camp=부산2) ---------- */
 function syncUrl(){
   const q = new URLSearchParams();
@@ -1786,6 +1852,7 @@ async function mergeRemote(){
         && JSON.stringify(remote.settlement) !== JSON.stringify(SETTLEMENT)) {
       SETTLEMENT = remote.settlement;
       renderSettlement();
+      renderRank();
     }
   } catch (e) { /* file:// 로 열면 조용히 무시 */ }
 }
@@ -1794,6 +1861,7 @@ readUrl();
 renderCamps();
 renderAll();
 renderSettlement();
+renderRank();
 if (location.protocol === "http:" || location.protocol === "https:") mergeRemote();
 </script>
 </body>

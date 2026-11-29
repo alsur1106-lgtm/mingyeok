@@ -809,6 +809,12 @@
         "days_worked": 0
       },
       {
+        "name": "류우준",
+        "delivery_completed": 0,
+        "freshbag_collected": 0,
+        "days_worked": 0
+      },
+      {
         "name": "박경미",
         "delivery_completed": 0,
         "freshbag_collected": 0,
@@ -894,6 +900,12 @@
       },
       {
         "name": "이성진",
+        "delivery_completed": 0,
+        "freshbag_collected": 0,
+        "days_worked": 0
+      },
+      {
+        "name": "이재종",
         "delivery_completed": 0,
         "freshbag_collected": 0,
         "days_worked": 0
