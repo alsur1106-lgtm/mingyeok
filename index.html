@@ -3508,8 +3508,12 @@ const CAMPS = [
   { name:"김해1", dot:"#30b0c7", short:"김", sub:"418·420·311D" }
 ];
 const CAMP_MAP = Object.fromEntries(CAMPS.map(c => [c.name, c]));
-const DATES = Object.keys(DATA).sort().reverse();
-const DATES_W2 = Object.keys(DATA_W2).sort().reverse();
+/* 날짜(YYYY-MM-DD) 키만 탭 목록으로 쓰고 최근 3일치만 노출한다.
+   data.json 최상위에는 updated_at·settlement 같은 비날짜 키가 섞여 있어 그대로 쓰면 undefined 탭이 생긴다. */
+const isDateKey = d => /^\d{4}-\d{2}-\d{2}$/.test(d);
+const dateKeys = obj => Object.keys(obj).filter(isDateKey).sort().reverse();
+const DATES = dateKeys(DATA).slice(0, 3);
+const DATES_W2 = dateKeys(DATA_W2).slice(0, 3);
 const datesFor = w => (w === "W2" ? DATES_W2 : DATES);
 const dayFor = (w, d) => (w === "W2" ? DATA_W2 : DATA)[d];
 const W2_CAMPS = ["부산2"];              /* 주간(WAVE2) 계약 캠프 */
@@ -5872,7 +5876,8 @@ async function mergeRemote(){
     if (!remote || typeof remote !== "object") return;
     let changed = false;
     Object.keys(remote).forEach(d => {
-      if (d === "settlement" || d === "daytime" || d === "weekly_schedule" || d === "daytime_schedule" || d === "busan1_schedule" || d === "gimhae1_schedule") return;
+      if (d === "settlement" || d === "daytime" || d === "weekly_schedule" || d === "daytime_schedule" || d === "busan1_schedule" || d === "gimhae1_schedule" || d === "updated_at") return;
+      if (!isDateKey(d)) return;
       if (!DATA[d] || JSON.stringify(DATA[d]) !== JSON.stringify(remote[d])) { DATA[d] = remote[d]; changed = true; }
     });
     const w2 = remote.daytime;
@@ -5881,11 +5886,11 @@ async function mergeRemote(){
         if (!DATA_W2[d] || JSON.stringify(DATA_W2[d]) !== JSON.stringify(w2[d])) { DATA_W2[d] = w2[d]; changed = true; }
       });
       DATES_W2.length = 0;
-      Object.keys(DATA_W2).sort().reverse().forEach(d => DATES_W2.push(d));
+      dateKeys(DATA_W2).slice(0, 3).forEach(d => DATES_W2.push(d));
     }
     if (changed) {
       DATES.length = 0;
-      Object.keys(DATA).sort().reverse().forEach(d => DATES.push(d));
+      dateKeys(DATA).slice(0, 3).forEach(d => DATES.push(d));
       renderAll();
     }
     /* 초기 자동 로드 — 사용자가 날짜 탭을 직접 누르기 전에는 항상 최신 업무일로 자동 전환
