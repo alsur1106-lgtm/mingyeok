@@ -4285,7 +4285,7 @@ const PREFIX_CAMP = {
   "311": "김해1", "410": "김해1", "418": "김해1", "420": "김해1"
 };
 let WEEKLY = (typeof WEEKLY_SCHEDULE !== "undefined") ? WEEKLY_SCHEDULE : null;
-const schedState = { week: 0, name: "", camp: "busan1", live: false, loading: false, syncedAt: 0, liveW2: false, loadingW2: false, syncedW2At: 0, liveB1: false, loadingB1: false, syncedB1At: 0, liveGH1: false, loadingGH1: false, syncedGH1At: 0 };
+const schedState = { week: 0, weekPinned: false, name: "", camp: "busan1", live: false, loading: false, syncedAt: 0, liveW2: false, loadingW2: false, syncedW2At: 0, liveB1: false, loadingB1: false, syncedB1At: 0, liveGH1: false, loadingGH1: false, syncedGH1At: 0 };
 
 /* ---------- ☀️ 부산2 WAVE2(주간) 근무스케줄 — Google Sheets 실시간 + 성현경 백업 배정 규칙 ---------- */
 const SHEET_W2_ID = "1gyjQNAaZn0x2zDZA8yf16plJfZMR5TbHm9d7RfXcrdw";
@@ -5203,6 +5203,19 @@ function isoToday() {
   const p = n => String(n).padStart(2, "0");
   return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}`;
 }
+/* 야간(WAVE1)은 오전 7시가 지나면 다음 날 업무일을 '오늘'로 본다 */
+function isoKstAdd(days) {
+  const d = new Date(Date.now() + 9 * 3600 * 1000 + (Number(days) || 0) * 86400000);
+  const p = n => String(n).padStart(2, "0");
+  return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}`;
+}
+function isoTodayFor(wave) {
+  if (wave === "WAVE1") {
+    const d = new Date(Date.now() + 9 * 3600 * 1000);
+    if (d.getUTCHours() >= 7) return isoKstAdd(1);
+  }
+  return isoToday();
+}
 const SHEET_DATE_RE = /^(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})$/;
 function sheetToIso(v) {
   const m = SHEET_DATE_RE.exec(String(v == null ? "" : v).trim());
@@ -5437,15 +5450,18 @@ function renderSchedule() {
     return;
   }
   if (schedState.week >= wk.length) schedState.week = 0;
+  renderSchedPicker(drivers);   /* 기사 선택을 먼저 확정한 뒤 기준일 주차를 잡는다 */
+  if (!schedState.weekPinned) schedState.week = schedWeekFor(schedState.name, wk);
+  if (schedState.week >= wk.length) schedState.week = 0;
   seg.innerHTML = wk.map((w, i) =>
     `<button role="tab" data-week="${i}" aria-selected="${i === schedState.week}">${w.no}주차<small>${shortMD(w.start)}~${shortMD(w.end)}</small></button>`
   ).join("");
   seg.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
     schedState.week = +b.dataset.week;
+    schedState.weekPinned = true;
     renderSchedule();
   }));
 
-  renderSchedPicker(drivers);
   renderSchedWeek();
   setSchedSrc(isLive ? "live" : "snap", stamp ? `갱신 · ${stamp}` : (isLive ? `갱신 · ${kstNow()}` : ""));
 }
@@ -5475,6 +5491,17 @@ function renderSchedPicker(drivers) {
     renderSchedule();
   }));
 }
+/* 주차를 직접 고르기 전까지는 그 캠프·기사의 기준일('오늘')이 속한 주차를 자동으로 연다 */
+function schedWeekFor(name, weeks) {
+  const list = weeks || [];
+  if (!list.length) return 0;
+  const drv = schedDriver(name);
+  const today = isoTodayFor(drv ? drv.wave : "WAVE1");
+  const hit = list.findIndex(w => today >= w.start && today <= w.end);
+  if (hit >= 0) return hit;
+  const last = list[list.length - 1];
+  return today > last.end ? list.length - 1 : 0;
+}
 function renderSchedWeek() {
   const weeks = schedWeeks();
   const wk = weeks[schedState.week];
@@ -5491,7 +5518,7 @@ function renderSchedWeek() {
   const weekDays = (drv.wave === "WAVE1" && claim > 0) ? claim : worked;
   const all4 = (drv.wave === "WAVE1" && drv.counts && drv.counts.length)
     ? drv.counts.reduce((a, b) => a + (Number(b) || 0), 0) : null;
-  const today = isoToday();
+  const today = isoTodayFor(drv.wave);   /* 야간은 07:00 이후 다음 날 기준 */
   person.innerHTML = `
     <span class="nm">${drv.name}</span>
     <span class="wk">${drv.wave === "WAVE2" ? "☀️ 주간 · 부산2" : drv.camp === B1_CAMP ? "🚌 야간 · 부산1(102)" : drv.camp === GH1_CAMP ? "🚚 야간 · 김해1(311·410)" : "🌙 야간"} · ${wk.no}주차 · ${shortMD(wk.start)} ~ ${shortMD(wk.end)}</span>
