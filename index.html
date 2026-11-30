@@ -3683,7 +3683,8 @@ function campDetail(name){
       <div class="crow-top"><span class="pill">${label}</span>${nameHtml}</div>
       <div class="codes" title="${r.codes.join(", ")}">${r.codes.join(" · ")}</div>
       ${baeGauge(r.bae, camp.dot)}
-      ${w2 ? retGauge(r.ret) : freshGauge(r.fresh)}
+      ${w2 ? retGauge(r.ret) : ""}
+      ${freshGauge(r.fresh)}
     </div>`;
   }).join("");
 }
