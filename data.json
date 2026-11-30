@@ -1468,7 +1468,7 @@
     "period_start": "2026-11-26",
     "period_end": "2026-12-25",
     "last_aggregated_date": "2026-11-30",
-    "updated": "11-30 09:05 KST · 11/27 724C(527건·프레시백 40건) 박규남→최정희 정산 이동",
+    "updated": "12-01 00:03 KST · 11/30 주간(W2) 마감 반영",
     "drivers": [
       {
         "name": "김대원",
@@ -1515,10 +1515,10 @@
       },
       {
         "name": "김동진",
-        "delivery_completed": 499,
-        "freshbag_collected": 97,
-        "return_completed": 40,
-        "days_worked": 2,
+        "delivery_completed": 741,
+        "freshbag_collected": 149,
+        "return_completed": 65,
+        "days_worked": 3,
         "wave": "W2",
         "exclude_from_ranking": true,
         "id": "djk5961",
@@ -1538,6 +1538,14 @@
             "delivery": 238,
             "freshbag": 44,
             "return_completed": 20
+          },
+          {
+            "date": "2026-11-30",
+            "camp": "부산2",
+            "route": "816D",
+            "delivery": 242,
+            "freshbag": 52,
+            "return_completed": 25
           }
         ]
       },
@@ -1962,10 +1970,10 @@
       },
       {
         "name": "성현경",
-        "delivery_completed": 1637,
-        "freshbag_collected": 322,
-        "return_completed": 134,
-        "days_worked": 4,
+        "delivery_completed": 2055,
+        "freshbag_collected": 411,
+        "return_completed": 161,
+        "days_worked": 5,
         "wave": "W2",
         "exclude_from_ranking": true,
         "id": "sung8938",
@@ -2001,6 +2009,14 @@
             "delivery": 359,
             "freshbag": 75,
             "return_completed": 35
+          },
+          {
+            "date": "2026-11-30",
+            "camp": "부산2",
+            "route": "815C·D",
+            "delivery": 418,
+            "freshbag": 89,
+            "return_completed": 27
           }
         ]
       },
@@ -2442,10 +2458,10 @@
       },
       {
         "name": "이준석",
-        "delivery_completed": 692,
-        "freshbag_collected": 148,
-        "return_completed": 75,
-        "days_worked": 2,
+        "delivery_completed": 1104,
+        "freshbag_collected": 211,
+        "return_completed": 100,
+        "days_worked": 3,
         "wave": "W2",
         "exclude_from_ranking": true,
         "id": "wnsel3033",
@@ -2465,6 +2481,14 @@
             "delivery": 334,
             "freshbag": 74,
             "return_completed": 51
+          },
+          {
+            "date": "2026-11-30",
+            "camp": "부산2",
+            "route": "816A·B",
+            "delivery": 412,
+            "freshbag": 63,
+            "return_completed": 25
           }
         ]
       },
@@ -2505,10 +2529,10 @@
       },
       {
         "name": "정보혜",
-        "delivery_completed": 520,
-        "freshbag_collected": 95,
-        "return_completed": 38,
-        "days_worked": 2,
+        "delivery_completed": 759,
+        "freshbag_collected": 136,
+        "return_completed": 57,
+        "days_worked": 3,
         "wave": "W2",
         "exclude_from_ranking": true,
         "id": "seren2024",
@@ -2528,6 +2552,14 @@
             "delivery": 231,
             "freshbag": 45,
             "return_completed": 15
+          },
+          {
+            "date": "2026-11-30",
+            "camp": "부산2",
+            "route": "816C",
+            "delivery": 239,
+            "freshbag": 41,
+            "return_completed": 19
           }
         ]
       },
@@ -2723,7 +2755,7 @@
         ]
       }
     ],
-    "note": "김해1 야간 311·410 기사(안준상·김대원·김영근·정성민·김준표) 추가. 11/26~28은 카톡 Daily 완료 보고(완료·프레시백), 11/29는 완료=어드민 전산·프레시백=카톡, 11/30은 어드민 전산 수치. 주간(WAVE2) 기사는 랭킹·배지에서 제외(exclude_from_ranking).",
+    "note": "김해1 야간 311·410 기사(안준상·김대원·김영근·정성민·김준표) 추가. 11/26~28은 카톡 Daily 완료 보고(완료·프레시백), 11/29는 완료=어드민 전산·프레시백=카톡, 11/30은 어드민 전산 수치. 11/30 주간(W2)은 어드민 라우트별 현황(완료·반품) + 22:01 라이브 프레시백 회수로 집계. 주간(WAVE2) 기사는 랭킹·배지에서 제외(exclude_from_ranking).",
     "past_schedule": {
       "2026-11-26": {
         "김동진": {
@@ -3184,13 +3216,14 @@
           "route": "410B·C"
         }
       }
-    }
+    },
+    "last_aggregated_date_w2": "2026-11-30"
   },
   "daytime": {
     "2026-11-30": {
       "label": "11.30 (월)",
-      "tag": "진행중",
-      "live": true,
+      "tag": "마감",
+      "live": false,
       "pending": false,
       "updated": "11-30 22:01 KST",
       "camps": {
