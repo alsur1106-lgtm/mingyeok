@@ -559,9 +559,33 @@
   }
   .feed{display:flex;flex-direction:column;gap:10px;padding-bottom:8px}
   .tmsg{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--card-shadow)}
-  .tmsg-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .tmsg-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:7px}
   .tmsg-who{font-weight:600;font-size:13.5px;color:var(--txt)}
   .tmsg-when{font-size:11.5px;color:var(--muted-2)}
+  /* 메시지 종류 배지 — ⚙️ 워크플로(자동) / 💬 관리자(사람) / 나 */
+  .tmsg-badge{
+    font-size:10.5px;font-weight:700;line-height:1.5;letter-spacing:0;
+    padding:2px 7px;border-radius:999px;white-space:nowrap;flex:0 0 auto;
+  }
+  .tmsg-subj{font-size:11.5px;color:#6e7b8b;font-weight:500}
+  /* ⚙️ 워크플로 = 자동 알림: 슬레이트 톤 · 왼쪽 얇은 포인트 바 · 그림자 없이 납작하게 */
+  .tmsg.wf{
+    background:#f3f5f9;border:1px solid #e2e7ee;border-left:3px solid #6e7b8b;
+    border-radius:12px;box-shadow:none;padding:12px 14px;
+  }
+  .tmsg.wf .tmsg-badge{background:#e4e8f0;color:#55606e;border:1px solid #d3dae4}
+  .tmsg.wf .tmsg-who{color:#4a5563;font-size:12.5px}
+  .tmsg.wf .tmsg-when{color:#8d96a3}
+  .tmsg.wf .tmsg-txt{color:#3d4753;font-size:13px;line-height:1.74;letter-spacing:0;font-variant-numeric:tabular-nums}
+  /* 💬 사람(캠프관리자) = 흰 카드 + 또렷한 테두리·그림자로 자동 알림과 확실히 분리 */
+  .tmsg.human{
+    background:#fff;border:1px solid #d9dde4;
+    box-shadow:0 2px 10px rgba(20,30,50,.07),0 1px 2px rgba(20,30,50,.05);
+  }
+  .tmsg.human .tmsg-badge{background:rgba(10,125,90,.10);color:#0a7d5a;border:1px solid rgba(10,125,90,.20)}
+  /* 나(minhyeok son) = 파란 왼쪽 바 + '나' 배지 */
+  .tmsg.me{border-left:3px solid var(--blue);padding-left:14px}
+  .tmsg.me .tmsg-badge{background:rgba(0,113,227,.10);color:#0066cc;border:1px solid rgba(0,113,227,.22)}
   .tmsg-room{font-size:11px;color:var(--blue);background:rgba(0,113,227,.08);padding:2px 8px;border-radius:999px}
   .tmsg-txt{font-size:13.5px;line-height:1.55;color:var(--txt-2);white-space:pre-wrap;word-break:break-word}
   .tmsg-txt:empty{display:none}
@@ -572,12 +596,28 @@
     border:1px solid var(--line);cursor:zoom-in;background:#f5f5f7;transition:transform .16s,box-shadow .16s;
   }
   .tmsg-pics img:hover{transform:scale(1.02);box-shadow:0 6px 18px rgba(0,0,0,.10)}
-  /* 채널 글의 답글 — 팀즈처럼 원글 아래 왼쪽 선 + 연한 배경으로 묶음 */
+  /* 채널 글의 답글 — 원글 아래 선명한 파란 세로선 + 알약 헤더 + 연한 블루그레이 카드 */
   .tmsg-group{display:flex;flex-direction:column;gap:6px}
-  .thread{margin-left:10px;padding:4px 0 2px 12px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:6px}
-  .thread-cap{font-size:11.5px;font-weight:600;color:var(--muted-2)}
-  .tmsg.reply{background:#fafafc;border-radius:12px;padding:11px 13px;box-shadow:none}
-  .tmsg.reply .tmsg-txt{font-size:13px}
+  .thread{
+    margin-left:4px;margin-top:4px;padding:7px 0 2px 11px;
+    border-left:3px solid rgba(0,113,227,.38);
+    display:flex;flex-direction:column;gap:6px;
+  }
+  .thread-cap{
+    align-self:flex-start;display:inline-flex;align-items:center;gap:4px;
+    font-size:11.5px;font-weight:700;color:#0066cc;
+    background:rgba(0,113,227,.09);border:1px solid rgba(0,113,227,.16);
+    border-radius:999px;padding:3px 10px;margin-bottom:2px;
+  }
+  .tmsg.reply,.tmsg.reply.human,.tmsg.reply.wf,.tmsg.reply.me{
+    background:#f5f8fc;border:1px solid rgba(0,113,227,.14);border-left:1px solid rgba(0,113,227,.14);
+    border-radius:12px;padding:10px 13px;box-shadow:none;
+  }
+  .tmsg.reply .tmsg-top{margin-bottom:5px;gap:6px}
+  .tmsg.reply .tmsg-who{font-size:12.5px;color:#2c3947}
+  .tmsg.reply .tmsg-when{font-size:11px;color:#8d96a3}
+  .tmsg.reply .tmsg-txt{font-size:12.8px;color:#33414f;line-height:1.6}
+  .tmsg.reply .tmsg-badge{font-size:10px;padding:1px 6px}
   .pic-modal{
     position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.82);
     display:flex;align-items:center;justify-content:center;padding:20px;
@@ -5886,13 +5926,32 @@ function tmGroupKey(g){
   return [g.m].concat(g.replies).map(tmTimeKey).filter(Boolean).sort().pop() || "";
 }
 
+/* 작성자 → 메시지 종류: wf(⚙️ 워크플로 자동) · me(나) · human(캠프관리자) */
+function tmMsgKind(author){
+  const a = String(author || "").trim();
+  if (/워크플로|workflow/i.test(a)) return "wf";
+  if (/^(min\s*)?hyeok\s*son$/i.test(a) || /^min\s*hyeok/i.test(a) || /손민혁/.test(a)) return "me";
+  return "human";
+}
+
 function tmMsgHtml(m, i, showRoom, isReply){
   const when = m.ts ? m.ts : (m.time || "");
+  const author = String(m.author || "알 수 없음");
+  const kind = tmMsgKind(author);
+  const subj = kind === "wf" ? ((author.match(/주체\s*[:：]\s*([^)]+)\)/) || [])[1] || "") : "";
+  const badge = kind === "wf"
+    ? `<span class="tmsg-badge">⚙️ 워크플로</span>`
+    : kind === "me"
+      ? `<span class="tmsg-badge">나</span>`
+      : `<span class="tmsg-badge">💬 관리자</span>`;
+  const who = kind === "wf"
+    ? (subj ? `<span class="tmsg-subj">주체 ${tmEsc(subj)}</span>` : "")
+    : `<span class="tmsg-who">${tmEsc(author)}</span>`;
   const pics = (m.pics || []).map((p, k) =>
     `<img src="${p.d}" data-i="${i}-${k}" alt="첨부 사진" loading="lazy" width="${p.w}" height="${p.h}">`).join("");
-  return `<article class="tmsg${isReply ? " reply" : ""}">
+  return `<article class="tmsg ${kind}${isReply ? " reply" : ""}">
       <div class="tmsg-top">
-        <span class="tmsg-who">${tmEsc(m.author || "알 수 없음")}</span>
+        ${badge}${who}
         <span class="tmsg-when">${tmEsc(when)}</span>
         ${showRoom ? `<span class="tmsg-room">${tmEsc(showRoom)}</span>` : ""}
       </div>
