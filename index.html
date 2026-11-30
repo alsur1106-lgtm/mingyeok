@@ -5656,9 +5656,9 @@ async function qfDownload() {
     const name = qfFileName(b);
     const how = await saveWorkbook(XLSX, wb, name);
     if (btn) btn.disabled = false;
-    const nb = b.rows.filter(r => r.wave === B1_WAVE).length;
-    const ng = b.rows.filter(r => r.wave === GH1_WAVE).length;
-    const n1 = b.rows.filter(r => r.wave !== W2_WAVE && r.wave !== B1_WAVE && r.wave !== GH1_WAVE).length;
+    const nb = b.rows.filter(r => r.camp === B1_CAMP).length;
+    const ng = b.rows.filter(r => GH1_FIXED.some(f => f.name === r.name) || r.name === GH1_BACKUP.name).length;
+    const n1 = b.rows.filter(r => r.wave === QF.wave).length;
     const n2 = b.rows.length - n1 - nb - ng;
     const lbl = `내려받음 · ${b.rows.length}행`;
     const mix = [nb ? `부산1 ${nb}` : "", ng ? `김해1 ${ng}` : "", n1 ? `야간 ${n1}` : "", n2 ? `주간 ${n2}` : ""].filter(Boolean).join("·");
