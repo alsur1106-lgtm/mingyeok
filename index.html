@@ -587,37 +587,6 @@
     position:absolute;top:14px;right:16px;width:40px;height:40px;border-radius:50%;border:0;
     background:rgba(255,255,255,.16);color:#fff;font-size:17px;cursor:pointer;
   }
-  /* ☀️ 주간(부산2) 시트 배정 참고표 */
-  .w2ref{
-    margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:20px;
-    padding:16px 14px 10px;box-shadow:var(--card-shadow);
-  }
-  .w2ref[hidden]{display:none}
-  .w2ref-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 4px 10px}
-  .w2ref-head h3{margin:0;font-size:15px;font-weight:650;color:var(--txt)}
-  .w2ref-head h3 small{margin-left:6px;font-size:11.5px;font-weight:500;color:var(--muted-2)}
-  .w2ref-head .wk{font-size:12px;color:var(--muted-2);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .w2ref-nav{display:flex;align-items:center;gap:6px}
-  .w2ref-nav button{
-    width:26px;height:26px;border:1px solid var(--line);background:#fff;color:var(--txt-2);
-    border-radius:50%;font:inherit;font-size:14px;line-height:1;cursor:pointer;padding:0;
-  }
-  .w2ref-nav button:active{transform:scale(.94)}
-  .w2ref-nav button[disabled]{opacity:.3;cursor:default}
-  .w2ref-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-  .w2ref-t{border-collapse:collapse;width:100%;min-width:540px;font-size:12px}
-  .w2ref-t th,.w2ref-t td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
-  .w2ref-t thead th{font-size:11px;font-weight:600;color:var(--muted-2);border-bottom:1px solid var(--line)}
-  .w2ref-t thead th.sun{color:var(--red)}
-  .w2ref-t thead th.sat{color:var(--blue)}
-  .w2ref-t thead th.today{color:var(--blue);background:rgba(0,113,227,.06);border-radius:10px 10px 0 0}
-  .w2ref-t tbody th{text-align:left;font-size:12.5px;font-weight:600;color:var(--txt)}
-  .w2ref-t tbody tr:last-child th,.w2ref-t tbody tr:last-child td{border-bottom:0}
-  .w2ref-t td{color:var(--txt-2)}
-  .w2ref-t td.off{color:var(--red);font-weight:600}
-  .w2ref-t td.plan{color:var(--muted-2)}
-  .w2ref-t td.today{background:rgba(0,113,227,.06)}
-  .w2ref-t tbody th.bk{color:var(--blue)}
 </style>
 </head>
 <body>
@@ -653,7 +622,6 @@
 
       <section class="camps" id="camps" aria-label="캠프별 현황 · 누르면 기사 내역"></section>
 
-      <section class="w2ref" id="w2Ref" aria-label="주간 부산2 시트 배정" hidden></section>
     </div>
 
     <div class="view-pane" id="rankView" hidden>
@@ -3844,7 +3812,7 @@ function renderHeader(){
   document.title = "GMD 부산 어드민";
 }
 
-function renderAll(){ renderHeader(); renderDates(); renderKpis(); renderCampCards(); renderW2Ref(); applyView(); }
+function renderAll(){ renderHeader(); renderDates(); renderKpis(); renderCampCards(); applyView(); }
 
 /* ---------- 월급 정산 누적 렌더링 ---------- */
 const settleState = { name: "", group: "all" };
@@ -5245,7 +5213,6 @@ async function loadSheetW2(force) {
     schedState.liveW2 = false;
   }
   renderSchedule();
-  renderW2Ref();
   if (typeof refreshSettleCal === "function") refreshSettleCal();
 }
 
@@ -5398,73 +5365,6 @@ function renderSchedWeek() {
     </div>`;
   }).join("");
   box.innerHTML = `<div class="day-list">${rows}</div>`;
-}
-
-/* ---------- ☀️ 주간 탭 — 부산2 시트 배정 참고표 (어드민 실적이 없어도 다음 주 배정 확인) ---------- */
-let w2RefWeek = null;
-function w2RefGo(step) {
-  if (!DAYTIME) return;
-  const n = (DAYTIME.weeks || []).length;
-  if (!n) return;
-  const cur = (w2RefWeek == null) ? w2RefBaseWeek() : w2RefWeek;
-  w2RefWeek = Math.max(0, Math.min(n - 1, cur + step));
-  renderW2Ref();
-}
-function w2RefBaseWeek() {
-  const days = (DAYTIME && DAYTIME.days) || [];
-  let idx = days.indexOf(state.date);
-  if (idx < 0) idx = days.indexOf(kstTodayISO());
-  return idx >= 0 ? Math.floor(idx / 7) : 0;
-}
-function renderW2Ref() {
-  const el = document.getElementById("w2Ref");
-  if (!el) return;
-  if (state.wave !== "W2" || !DAYTIME) { el.hidden = true; el.innerHTML = ""; return; }
-  const days = DAYTIME.days || [];
-  const wi = (w2RefWeek == null) ? w2RefBaseWeek() : w2RefWeek;
-  const weeks = DAYTIME.weeks || [];
-  const w = weeks[wi] || weeks[0];
-  if (!w) { el.hidden = true; el.innerHTML = ""; return; }
-  const i0 = days.indexOf(w.start);
-  const start = i0 >= 0 ? i0 : wi * 7;
-  const cols = days.slice(start, start + 7);
-  const todayIso = kstTodayISO();
-  const head = cols.map(iso => {
-    const dt = new Date(iso + "T00:00:00");
-    const wd = WD[dt.getDay()];
-    const cls = [wd === "일" ? "sun" : wd === "토" ? "sat" : "", iso === todayIso ? "today" : ""]
-      .filter(Boolean).join(" ");
-    return `<th class="${cls}">${wd} ${shortMD(iso)}</th>`;
-  }).join("");
-  const body = (DAYTIME.drivers || []).map(drv => {
-    const cells = cols.map(iso => {
-      const dy = daytimeDay(iso);
-      const cell = (dy && dy.assign) ? String(dy.assign[drv.name] || "") : "";
-      const isOff = !cell || cell === "휴무" || cell === "미입차";
-      const lb = isOff ? "휴무" : (w2CellLabel(cell) || "휴무");
-      const cls = (isOff ? "off" : "plan") + (iso === todayIso ? " today" : "");
-      return `<td class="${cls}">${lb}</td>`;
-    }).join("");
-    return `<tr><th${drv.name === W2_BACKUP.name ? ' class="bk"' : ""}>${drv.name}</th>${cells}</tr>`;
-  }).join("");
-  el.hidden = false;
-  el.innerHTML = `
-    <div class="w2ref-head">
-      <h3>☀️ 주간 배정<small>부산2 · 성현경 백업 반영</small></h3>
-      <div class="w2ref-nav">
-        <button type="button" data-w2go="-1" aria-label="이전 주"${wi <= 0 ? " disabled" : ""}>‹</button>
-        <span class="wk">${w.no}주차 ${shortMD(w.start)} ~ ${shortMD(w.end)}</span>
-        <button type="button" data-w2go="1" aria-label="다음 주"${wi >= weeks.length - 1 ? " disabled" : ""}>›</button>
-      </div>
-    </div>
-    <div class="w2ref-scroll">
-      <table class="w2ref-t">
-        <thead><tr><th>기사</th>${head}</tr></thead>
-        <tbody>${body}</tbody>
-      </table>
-    </div>`;
-  el.querySelectorAll("button[data-w2go]").forEach(b =>
-    b.addEventListener("click", () => w2RefGo(+b.dataset.w2go)));
 }
 
 /* ---------- 📥 퀵플렉스 어드민 업로드용 엑셀 (.xlsx, SheetJS) ---------- */
@@ -5827,7 +5727,6 @@ async function mergeRemote(){
       if (JSON.stringify(remote.daytime_schedule) !== JSON.stringify(DAYTIME)) {
         DAYTIME = remote.daytime_schedule;
         renderSchedule();
-        renderW2Ref();
         if (typeof refreshSettleCal === "function") refreshSettleCal();
       }
     }
@@ -5879,7 +5778,6 @@ document.querySelectorAll("#viewSeg button").forEach(b => {
 applyView();
 gh1ApplySchedule();
 renderSchedule();
-renderW2Ref();
 if (location.protocol === "http:" || location.protocol === "https:") {
   mergeRemote();
   loadSheet(true);          /* 시트 실시간 fetch (실패 시 스냅샷 유지) */
