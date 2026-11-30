@@ -3546,7 +3546,7 @@ function driversFor(dateStr, camp, codes){
   return hit;
 }
 
-const state = { wave: "W1", date: DATES[0], openCamp: null, view: "live" };  /* wave: W1 야간 | W2 주간 · openCamp: 펼친 캠프(1개씩) · view: live | rank | settle */
+const state = { wave: "W1", date: DATES[0], openCamp: null, view: "live", datePicked: false };  /* wave: W1 야간 | W2 주간 · openCamp: 펼친 캠프(1개씩) · view: live | rank | settle · datePicked: 사용자가 날짜 탭을 직접 고른 경우 */
 const campList = () => state.wave === "W2" ? CAMPS.filter(c => W2_CAMPS.includes(c.name)) : CAMPS;
 
 function visibleCamps(){
@@ -3564,7 +3564,7 @@ function renderDates(){
     `<button role="tab" data-date="${d}" aria-selected="${state.view === "live" && d === state.date}">${src[d].label}<small>${src[d].tag}</small></button>`
   ).join("");
   el.querySelectorAll("button").forEach(b =>
-    b.addEventListener("click", () => { state.date = b.dataset.date; state.view = "live"; syncUrl(); renderAll(); }));
+    b.addEventListener("click", () => { state.date = b.dataset.date; state.datePicked = true; state.view = "live"; syncUrl(); renderAll(); }));
 }
 
 /* ---------- 주야간 전환 ---------- */
@@ -4843,7 +4843,9 @@ async function loadSheetB1(force) {
   } else {
     schedState.liveB1 = false;
   }
+  applySheetSchedules();
   renderSchedule();
+  if (state.view === "live") renderCampCards();
   if (typeof refreshSettleCal === "function") refreshSettleCal();
 }
 
@@ -4955,22 +4957,9 @@ function gh1BackupCounts() {
   });
   return out;
 }
-/* 김해1 시트 → 실시간 탭 기사 매칭(SCHEDULE) 보강 */
+/* 4주 근무스케줄 시트 → 실시간 탭 기사 매칭(SCHEDULE·SCHEDULE_W2) 자동 채움 */
 function gh1ApplySchedule() {
-  if (!GIMHAE1 || typeof SCHEDULE === "undefined") return;
-  const days = GIMHAE1.days || [];
-  days.forEach((iso, i) => {
-    if (!SCHEDULE[iso]) return;
-    const map = {};
-    (GIMHAE1.drivers || []).forEach(drv => {
-      const cell = String((drv.cells || [])[i] || "").trim();
-      if (cell && cell !== "휴무" && cell !== "미입차") map[drv.name] = w2ExpandRoutes(cell);
-    });
-    const bk = (GIMHAE1.backup && GIMHAE1.backup[GH1_BACKUP.name]) || [];
-    const bcell = String(bk[i] || "").trim();
-    if (bcell && bcell !== "휴무" && bcell !== "미입차") map[GH1_BACKUP.name] = w2ExpandRoutes(bcell);
-    SCHEDULE[iso][GH1_CAMP] = Object.assign({}, SCHEDULE[iso][GH1_CAMP] || {}, map);
-  });
+  applySheetSchedules();
 }
 /* 김해1 시트 실시간 fetch (실패하면 내장·data.json 스냅샷 유지) */
 async function loadSheetGH1(force) {
@@ -5003,6 +4992,7 @@ async function loadSheetGH1(force) {
   }
   gh1ApplySchedule();
   renderSchedule();
+  if (state.view === "live") renderCampCards();
   if (typeof refreshSettleCal === "function") refreshSettleCal();
 }
 
@@ -5016,6 +5006,93 @@ function w2ExpandRoutes(cell) {
     subs.split("").forEach(s => out.push(m[1] + s));
   });
   return out;
+}
+/* 시트 셀 → { camp, routes:["405A",...] }
+   "420"→420A~420D · "405AB"→405A,405B · "816CD"→816C,816D · "311D"→311D · "311B,311C"→311B,311C */
+function sheetAssign(cell) {
+  const parts = String(cell == null ? "" : cell).trim().split(",").map(s => s.trim()).filter(Boolean);
+  const routes = [];
+  let camp = "";
+  parts.forEach(part => {
+    if (part === "휴무" || part === "미입차") return;
+    const hit = qfCellRoute(part);
+    if (!hit || !hit.camp) return;
+    if (!camp) camp = hit.camp;
+    if (hit.camp !== camp) return;                 /* 한 셀에 다른 캠프가 섞이면 첫 캠프만 */
+    hit.routes.forEach(r => { if (routes.indexOf(r) < 0) routes.push(r); });
+  });
+  return camp && routes.length ? { camp, routes } : null;
+}
+/* =========================================================================
+   4주 근무스케줄 시트 → 실시간 기사 배정 매칭 자동 채움
+   WEEKLY(부산2·3·4 + 김해1 418·420·311D) · BUSAN1(부산1 102) ·
+   GIMHAE1(김해1 311·410) · DAYTIME(부산2 WAVE2)
+   2026-11-29 ~ 2026-12-26 날짜를 SCHEDULE / SCHEDULE_W2 에 채운다.
+   이미 있는 값(11/29·11/30 조회값, 수기로 넣은 스케줄)은 덮어쓰지 않는다.
+   시트 범위 밖 날짜는 건드리지 않는다.
+   ========================================================================= */
+function applySheetSchedules() {
+  if (typeof SCHEDULE === "undefined") return;
+  const fills = {};     /* iso → camp → name → routes (야간 W1) */
+  const fillsW2 = {};   /* iso → camp → name → routes (주간 W2) */
+  const putA = (dst, iso, name, a, onlyCamp) => {
+    if (!iso || !name || !a) return;
+    if (onlyCamp && a.camp !== onlyCamp) return;
+    const d = dst[iso] || (dst[iso] = {});
+    const c = d[a.camp] || (d[a.camp] = {});
+    const prev = c[name] || (c[name] = []);
+    a.routes.forEach(r => { if (prev.indexOf(r) < 0) prev.push(r); });
+  };
+  const put = (dst, iso, name, cell, onlyCamp) => putA(dst, iso, name, sheetAssign(cell), onlyCamp);
+
+  /* ① 야간(W1) 4주 시트 — 부산2·3·4 + 김해1(311D·418·420) */
+  if (WEEKLY && Array.isArray(WEEKLY.days)) {
+    WEEKLY.days.forEach((iso, i) => (WEEKLY.drivers || []).forEach(d => {
+      const a = sheetAssign((d.cells || [])[i]);
+      if (!a || a.camp === B1_CAMP) return;        /* 부산1(102)은 부산1 시트가 우선 */
+      putA(fills, iso, d.name, a, "");
+    }));
+  }
+  /* ② 부산1(102) 시트 */
+  if (BUSAN1 && Array.isArray(BUSAN1.days)) {
+    BUSAN1.days.forEach((iso, i) => {
+      (BUSAN1.drivers || []).forEach(d => put(fills, iso, d.name, (d.cells || [])[i], B1_CAMP));
+      const bk = (BUSAN1.backup || {})[B1_BACKUP.name] || [];
+      put(fills, iso, B1_BACKUP.name, bk[i], B1_CAMP);
+    });
+  }
+  /* ③ 김해1(311·410) 시트 */
+  if (GIMHAE1 && Array.isArray(GIMHAE1.days)) {
+    GIMHAE1.days.forEach((iso, i) => {
+      (GIMHAE1.drivers || []).forEach(d => put(fills, iso, d.name, (d.cells || [])[i], GH1_CAMP));
+      const bk = (GIMHAE1.backup || {})[GH1_BACKUP.name] || [];
+      put(fills, iso, GH1_BACKUP.name, bk[i], GH1_CAMP);
+    });
+  }
+  /* ④ 주간(W2) 부산2 시트 */
+  if (DAYTIME && Array.isArray(DAYTIME.days)) {
+    DAYTIME.days.forEach((iso, i) => {
+      (DAYTIME.drivers || []).forEach(d => put(fillsW2, iso, d.name, (d.cells || [])[i], W2_CAMP));
+    });
+  }
+
+  /* 채우기 — 기존 값은 유지 */
+  const flush = (map, target) => {
+    Object.keys(map).forEach(iso => {
+      Object.keys(map[iso]).forEach(camp => {
+        const src = map[iso][camp];
+        if (!target[iso]) target[iso] = {};
+        if (!target[iso][camp]) target[iso][camp] = {};
+        const dst = target[iso][camp];
+        Object.keys(src).forEach(name => {
+          if (dst[name] && dst[name].length) return;  /* 기존 조회값·수기 스케줄 유지 */
+          if (src[name].length) dst[name] = src[name].slice();
+        });
+      });
+    });
+  };
+  flush(fills, SCHEDULE);
+  flush(fillsW2, SCHEDULE_W2);
 }
 /* 성현경 배정 — 규칙: 본인 미입차 → 휴무 · 4명 전원 입차 → 휴무
    정보혜+김동진 둘 다 미입차 → 816CD · 한 명만 → 816C/816D · 이용인 → 815CD · 이준석 → 816AB */
@@ -5224,7 +5301,9 @@ async function loadSheet(force) {  if (schedState.loading) return;
   } else {
     schedState.live = false;
   }
+  applySheetSchedules();
   renderSchedule();
+  if (state.view === "live") renderCampCards();
   if (typeof refreshSettleCal === "function") refreshSettleCal();
 }
 
@@ -5257,7 +5336,9 @@ async function loadSheetW2(force) {
   } else {
     schedState.liveW2 = false;
   }
+  applySheetSchedules();
   renderSchedule();
+  if (state.view === "live") renderCampCards();
   if (typeof refreshSettleCal === "function") refreshSettleCal();
 }
 
@@ -5733,7 +5814,7 @@ function readUrl(){
   const q = new URLSearchParams(location.search);
   const d = q.get("date"), v = q.get("view"), w = q.get("wave");
   if (w === "W2") state.wave = "W2";
-  if (d && dayFor(state.wave, d)) state.date = d;
+  if (d && dayFor(state.wave, d)) { state.date = d; state.datePicked = true; }   /* 공유 링크로 날짜를 지정한 경우 */
   if (v === "rank" || v === "settle" || v === "sched" || v === "teams") state.view = v;
 }
 
@@ -5762,16 +5843,29 @@ async function mergeRemote(){
       Object.keys(DATA).sort().reverse().forEach(d => DATES.push(d));
       renderAll();
     }
+    /* 초기 자동 로드 — 사용자가 날짜 탭을 직접 누르기 전에는 항상 최신 업무일로 자동 전환
+       (URL 에는 날짜를 쓰지 않는다 — 다음에 열 때도 그날 최신 업무일로 열리도록) */
+    if (!state.datePicked) {
+      const list = datesFor(state.wave);
+      if (list.length && list[0] !== state.date && dayFor(state.wave, list[0])) {
+        state.date = list[0];
+        renderAll();
+      }
+    }
     if (remote.weekly_schedule && typeof remote.weekly_schedule === "object" && !schedState.live) {
       if (JSON.stringify(remote.weekly_schedule) !== JSON.stringify(WEEKLY)) {
         WEEKLY = remote.weekly_schedule;
+        applySheetSchedules();
         renderSchedule();
+        if (state.view === "live") renderCampCards();
       }
     }
     if (remote.daytime_schedule && typeof remote.daytime_schedule === "object" && !schedState.liveW2) {
       if (JSON.stringify(remote.daytime_schedule) !== JSON.stringify(DAYTIME)) {
         DAYTIME = remote.daytime_schedule;
+        applySheetSchedules();
         renderSchedule();
+        if (state.view === "live") renderCampCards();
         if (typeof refreshSettleCal === "function") refreshSettleCal();
       }
     }
@@ -5779,7 +5873,9 @@ async function mergeRemote(){
       const next = b1Build(remote.busan1_schedule);
       if (next && JSON.stringify(next.drivers) !== JSON.stringify(BUSAN1 && BUSAN1.drivers)) {
         BUSAN1 = next;
+        applySheetSchedules();
         renderSchedule();
+        if (state.view === "live") renderCampCards();
         if (typeof refreshSettleCal === "function") refreshSettleCal();
       }
     }
@@ -5789,6 +5885,7 @@ async function mergeRemote(){
         GIMHAE1 = next;
         gh1ApplySchedule();
         renderSchedule();
+        if (state.view === "live") renderCampCards();
         if (typeof refreshSettleCal === "function") refreshSettleCal();
       }
     }
@@ -5823,6 +5920,7 @@ document.querySelectorAll("#viewSeg button").forEach(b => {
 applyView();
 gh1ApplySchedule();
 renderSchedule();
+if (state.view === "live") renderCampCards();
 if (location.protocol === "http:" || location.protocol === "https:") {
   mergeRemote();
   loadSheet(true);          /* 시트 실시간 fetch (실패 시 스냅샷 유지) */
