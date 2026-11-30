@@ -945,7 +945,7 @@
     "period_start": "2026-11-26",
     "period_end": "2026-12-25",
     "last_aggregated_date": "2026-11-30",
-    "updated": "11-30 08:55 KST · 김해1 야간(311·410) 5명 정산 추가 · 11/30은 전산 수치",
+    "updated": "11-30 09:05 KST · 11/27 724C(527건·프레시백 40건) 박규남→최정희 정산 이동",
     "drivers": [
       {
         "name": "김대원",
@@ -1238,8 +1238,8 @@
       },
       {
         "name": "박규남",
-        "delivery_completed": 1360,
-        "freshbag_collected": 80,
+        "delivery_completed": 833,
+        "freshbag_collected": 40,
         "days_worked": 2,
         "return_completed": 0,
         "wave": "W1",
@@ -1256,9 +1256,9 @@
           {
             "date": "2026-11-27",
             "camp": "부산2",
-            "route": "724·804",
-            "delivery": 937,
-            "freshbag": 60,
+            "route": "804",
+            "delivery": 410,
+            "freshbag": 20,
             "return_completed": 0
           }
         ]
@@ -2131,13 +2131,21 @@
       },
       {
         "name": "최정희",
-        "delivery_completed": 1003,
-        "freshbag_collected": 30,
-        "days_worked": 2,
+        "delivery_completed": 1530,
+        "freshbag_collected": 70,
+        "days_worked": 3,
         "return_completed": 0,
         "wave": "W1",
         "id": "pkn0475",
         "daily_logs": [
+          {
+            "date": "2026-11-27",
+            "camp": "부산2",
+            "route": "724C",
+            "delivery": 527,
+            "freshbag": 40,
+            "return_completed": 0
+          },
           {
             "date": "2026-11-29",
             "camp": "부산2",
