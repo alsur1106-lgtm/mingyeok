@@ -31,7 +31,7 @@
   .kpi .l{font-size:11.5px;color:var(--muted);margin-bottom:4px}
   .kpi .v{font-size:18px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
   .kpi .s{font-size:11.5px;color:var(--muted-2);margin-top:2px}
-  .grid{display:grid;grid-template-columns:380px minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
+  .top{display:grid;grid-template-columns:320px 380px minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--card-shadow);overflow:hidden}
   .card h2{margin:0;padding:14px 18px;font-size:14.5px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
   .card h2 small{font-weight:500;color:var(--muted-2);font-size:12px}
@@ -43,7 +43,7 @@
   .sym span{font-variant-numeric:tabular-nums;color:var(--muted);font-size:11px}
   .sym[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
   .sym[aria-selected=true] span{color:rgba(255,255,255,.85)}
-  .side{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .side{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:0}
   .side button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px;font-weight:700;cursor:pointer}
   .side .long[aria-pressed=true]{background:var(--up);border-color:var(--up);color:#fff}
   .side .short[aria-pressed=true]{background:var(--down);border-color:var(--down);color:#fff}
@@ -82,6 +82,10 @@
   dialog::backdrop{background:rgba(0,0,0,.35)}
   dialog h3{margin:0 0 6px;font-size:18px}
   dialog p{margin:0 0 14px;color:var(--muted);font-size:13px}
+  .symbar{margin-top:14px}
+  .symbar .syms{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .symbar .sym{background:var(--panel)}
+  .symbar .sym[aria-selected=true]{background:var(--blue)}
   .book{font-variant-numeric:tabular-nums;font-size:12.5px}
   .bk{position:relative;display:flex;justify-content:space-between;padding:3px 18px;line-height:1.5}
   .bk i{position:absolute;top:0;bottom:0;right:0;opacity:.13}
@@ -90,8 +94,43 @@
   .bk.a .p{color:var(--down)}.bk.b .p{color:var(--up)}
   .bkmid{padding:7px 18px;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2);background:#fbfbfd;display:flex;justify-content:space-between;font-weight:700}
   .bkmid small{font-weight:500;color:var(--muted-2)}
-  @media(max-width:900px){.kpis{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr}}
-  @media(max-width:520px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:1100px){.top{grid-template-columns:320px minmax(0,1fr)}.top .crank{grid-column:1/-1}}
+  @media(max-width:900px){
+    .kpis{grid-template-columns:repeat(3,1fr)}
+    /* 휴대폰: 주문(왼쪽) + 호가창(오른쪽)을 나란히, 종목은 맨 위 한 줄 */
+    .top{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px}
+    .top .corder{order:1}.top .cbook{order:2}.top .crank{order:3;grid-column:1/-1}
+    .symbar .syms{display:flex;overflow-x:auto;gap:6px;padding-bottom:2px}
+    .symbar .sym{flex:0 0 auto;min-width:78px}
+    .corder h2,.cbook h2{padding:10px 12px;font-size:13px}
+    .corder h2 small,.cbook h2 small{display:none}
+    .corder .pad{padding:10px 12px}
+    .corder .note,.cbook .note{display:none}
+    .corder .side button{padding:8px;font-size:13px}
+    .corder label.f{margin-top:8px;font-size:11.5px}
+    .corder input[type=number]{padding:7px 9px;font-size:13px}
+    .corder .chips{gap:4px;margin-top:6px}.corder .chip{padding:4px 8px;font-size:11.5px}
+    .corder .pv{margin-top:10px;padding:8px 10px;font-size:11.5px;gap:3px}
+    .corder .go{padding:11px;font-size:14px;margin-top:10px}
+    .corder .row{gap:6px}
+    .bk{padding:3px 10px;font-size:11.5px}
+    .bkmid{padding:6px 10px;font-size:13px}.bkmid small{display:none}
+    header{position:static}
+    .hd{padding:10px 12px;gap:8px}.hd h1{font-size:16px}.hd .sp{display:none}
+    .back{padding:5px 10px;font-size:12px}.live{padding:5px 10px;font-size:11.5px}.who{font-size:12px}
+    main{padding:12px 12px 50px}
+    .corder label.f small{display:none}
+    #rankTbl th:nth-child(6),#rankTbl td:nth-child(6){display:none}
+    /* 내 포지션: 표 대신 카드 */
+    #posTbl thead{display:none}
+    #posTbl,#posTbl tbody{display:block}
+    #posTbl tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;padding:12px 14px;border-bottom:1px solid var(--line-2)}
+    #posTbl td{display:block;text-align:left;border:0;padding:0;font-size:13px;white-space:normal}
+    #posTbl td[data-l]::before{content:attr(data-l);display:block;font-size:10.5px;color:var(--muted);margin-bottom:1px}
+    #posTbl td.tpsl{grid-column:span 2}
+    #posTbl td.act{text-align:right;align-self:end}
+  }
+  @media(max-width:520px){.kpis{grid-template-columns:repeat(3,1fr)}.kpi{padding:9px 10px}.kpi .v{font-size:15px}.kpi .l,.kpi .s{font-size:10.5px}}
 </style>
 </head>
 <body>
@@ -106,53 +145,50 @@
 <main>
   <div class="kpis" id="kpis"></div>
 
-  <div class="grid">
-    <div class="stack">
-      <div class="card">
-        <h2>📈 주문 <small>선물 · 24시간 · 격리</small></h2>
-        <div class="pad">
-          <div class="syms" id="syms" role="tablist"></div>
-          <div class="side">
-            <button type="button" class="long" id="bLong" aria-pressed="true">롱 ▲</button>
-            <button type="button" class="short" id="bShort" aria-pressed="false">숏 ▼</button>
-          </div>
-          <label class="f">레버리지 <b id="levTxt">10</b>배</label>
-          <input type="range" id="lev" min="1" max="100" value="10">
-          <div class="chips" id="levChips"></div>
-          <label class="f">증거금 (만원)</label>
-          <input type="number" id="margin" min="1" step="1" placeholder="예: 1000">
-          <div class="chips" id="pctChips"></div>
-          <div class="row" style="margin-top:12px;gap:10px">
-            <div style="flex:1"><label class="f" style="margin-top:0">익절 % <small>(증거금 대비)</small></label><input type="number" id="tp" min="0" step="1" placeholder="선택"></div>
-            <div style="flex:1"><label class="f" style="margin-top:0">손절 % <small>(증거금 대비)</small></label><input type="number" id="sl" min="0" step="1" placeholder="선택"></div>
-          </div>
-          <div class="pv" id="pv"></div>
-          <button class="go" id="go" type="button">롱 진입</button>
-          <div class="msg" id="msg"></div>
-        </div>
-        <div class="note">가상 돈으로 하는 게임이에요. 투자 조언이 아니고 실제 거래는 일어나지 않아요. 가격은 거래소 선물 시세를 그대로 써요.</div>
-      </div>
-      <div class="card">
-        <h2>📚 호가창 <small id="bookInfo">연결 중…</small></h2>
-        <div class="book" id="book"><div class="empty">호가를 불러오는 중이에요.</div></div>
-        <div class="note" style="padding-top:10px">시장가 진입은 롱이면 매도 1호가, 숏이면 매수 1호가에서 체결돼요. 호가를 못 받으면 현재가로 체결돼요.</div>
-      </div>
+  <div class="symbar"><div class="syms" id="syms" role="tablist"></div></div>
+  <div class="top">
+    <div class="card cbook">
+      <h2>📚 호가창 <small id="bookInfo">연결 중…</small></h2>
+      <div class="book" id="book"><div class="empty">호가를 불러오는 중이에요.</div></div>
+      <div class="note" style="padding-top:10px">시장가 진입은 롱이면 매도 1호가, 숏이면 매수 1호가에서 체결돼요. 호가를 못 받으면 현재가로 체결돼요.</div>
     </div>
-
-    <div class="stack">
+    <div class="card corder">
+      <h2>📈 주문 <small>선물 · 24시간 · 격리</small></h2>
+      <div class="pad">
+        <div class="side">
+          <button type="button" class="long" id="bLong" aria-pressed="true">롱 ▲</button>
+          <button type="button" class="short" id="bShort" aria-pressed="false">숏 ▼</button>
+        </div>
+        <label class="f">레버리지 <b id="levTxt">10</b>배</label>
+        <input type="range" id="lev" min="1" max="100" value="10">
+        <div class="chips" id="levChips"></div>
+        <label class="f">증거금 (만원)</label>
+        <input type="number" id="margin" min="1" step="1" placeholder="예: 1000">
+        <div class="chips" id="pctChips"></div>
+        <div class="row" style="margin-top:12px;gap:10px">
+          <div style="flex:1"><label class="f" style="margin-top:0">익절 % <small>(증거금 대비)</small></label><input type="number" id="tp" min="0" step="1" placeholder="선택"></div>
+          <div style="flex:1"><label class="f" style="margin-top:0">손절 % <small>(증거금 대비)</small></label><input type="number" id="sl" min="0" step="1" placeholder="선택"></div>
+        </div>
+        <div class="pv" id="pv"></div>
+        <button class="go" id="go" type="button">롱 진입</button>
+        <div class="msg" id="msg"></div>
+      </div>
+      <div class="note">가상 돈으로 하는 게임이에요. 투자 조언이 아니고 실제 거래는 일어나지 않아요. 가격은 거래소 선물 시세를 그대로 써요.</div>
+    </div>
+    <div class="card crank">
+      <h2>🏆 순위표 <small id="rankInfo"></small></h2>
+      <div class="scroll"><table id="rankTbl"></table></div>
+    </div>
+  </div>
+  <div class="stack" style="margin-top:14px">
       <div class="card">
         <h2>📌 내 포지션 <small id="posCount"></small><span class="r"><button class="btn" id="refill" type="button">💸 시드 리필</button><button class="btn red" id="closeAll" type="button">전체 청산</button></span></h2>
         <div class="scroll"><table id="posTbl"></table></div>
       </div>
       <div class="card">
-        <h2>🏆 순위표 <small id="rankInfo"></small></h2>
-        <div class="scroll"><table id="rankTbl"></table></div>
-      </div>
-      <div class="card">
         <h2>🧾 최근 거래 <small>최근 30건</small></h2>
         <div class="scroll"><table id="hisTbl"></table></div>
       </div>
-    </div>
   </div>
 </main>
 
@@ -346,7 +382,8 @@ async function pollBook() {
 function renderBook() {
   const el = $("#book"); if (!el) return;
   if (!book || book.id !== sel) { el.innerHTML = '<div class="empty">호가를 불러오는 중이에요.</div>'; $("#bookInfo").textContent = BY[sel].name + " · 연결 중…"; return; }
-  const asks = book.asks.slice(0, 8).reverse(), bids = book.bids.slice(0, 8);
+  const N = window.innerWidth <= 900 ? 5 : 8;
+  const asks = book.asks.slice(0, N).reverse(), bids = book.bids.slice(0, N);
   const mx = Math.max(...asks.map(x => x[1]), ...bids.map(x => x[1]), 1e-9);
   const row = (c, x) => `<div class="bk ${c}"><i style="width:${Math.max(2, x[1] / mx * 100).toFixed(0)}%"></i><span class="p">${px(sel, x[0])}</span><span>${x[1].toLocaleString("en-US", { maximumFractionDigits: 2 })}</span></div>`;
   const a0 = book.asks[0] && book.asks[0][0], b0 = book.bids[0] && book.bids[0][0];
@@ -363,11 +400,11 @@ function preview() {
   const lq = price ? liqPrice(side, price, lev) : null;
   $("#levTxt").textContent = lev;
   $("#pv").innerHTML =
-    `<div><span>진입가(시장가 · ${side === "long" ? "매도1호가" : "매수1호가"})</span><span>${px(sel, price)}</span></div>` +
+    `<div><span>진입가</span><span>${px(sel, price)}</span></div>` +
     `<div><span>포지션 규모</span><span>${won(notional)}</span></div>` +
     `<div><span>수수료(진입)</span><span>${won(fee)}</span></div>` +
-    `<div><span>예상 청산가 💀</span><span>${lq ? px(sel, lq) : "-"} <small>(${lq && price ? ((lq / price - 1) * 100).toFixed(2) + "%" : ""})</small></span></div>` +
-    `<div><span>가격 1% 움직이면</span><span>증거금의 ${lev}%</span></div>`;
+    `<div><span>예상 청산가</span><span>${lq ? px(sel, lq) : "-"} <small>(${lq && price ? ((lq / price - 1) * 100).toFixed(2) + "%" : ""})</small></span></div>` +
+    `<div><span>1% 변동 시</span><span>증거금 ${lev}%</span></div>`;
   $("#go").textContent = (side === "long" ? "롱 진입 · " : "숏 진입 · ") + BY[sel].name;
   $("#go").className = "go" + (side === "short" ? " short" : "");
   $("#bLong").setAttribute("aria-pressed", side === "long");
@@ -421,7 +458,7 @@ async function fetchPrices() {
     prev = prices; prices = {};
     for (const s of SYMS) if (m[s.sym]) prices[s.id] = m[s.sym];
     $("#live").classList.add("on"); $("#liveTxt").textContent = "LIVE · " + from + " 선물 시세";
-    if (S && ready) liveUpdate();
+    if (S && ready) liveUpdate(); else updateSymPrices();
   }
 }
 
@@ -468,7 +505,7 @@ function renderPos() {
   $("#posTbl").innerHTML = `<thead><tr><th>종목</th><th>방향</th><th>배율</th><th>진입가</th><th>현재가</th><th>청산가</th><th>증거금</th><th>손익</th><th>수익률</th><th>익절/손절</th><th></th></tr></thead><tbody>` +
     S.positions.map(p => {
       const pr = prices[p.sym], u = pr ? upnl(p, pr) : 0, ro = u / p.margin;
-      return `<tr data-pid="${p.id}"><td>${BY[p.sym].name}</td><td><span class="tag ${p.side}">${p.side === "long" ? "롱" : "숏"}</span></td><td>${p.lev}x</td><td>${px(p.sym, p.entry)}</td><td data-f="mark">${px(p.sym, pr)}</td><td>${px(p.sym, liqPrice(p.side, p.entry, p.lev))}</td><td>${won(p.margin)}</td><td data-f="pnl" class="${cls(u)}">${won(u)}</td><td data-f="roe" class="${cls(ro)}">${pct(ro)}</td><td>${p.tpP ? px(p.sym, p.tpP) : "-"} / ${p.slP ? px(p.sym, p.slP) : "-"}</td><td><button class="btn red" data-close="${p.id}" type="button">청산</button></td></tr>`;
+      return `<tr data-pid="${p.id}"><td data-l="종목">${BY[p.sym].name}</td><td data-l="방향"><span class="tag ${p.side}">${p.side === "long" ? "롱" : "숏"}</span></td><td data-l="배율">${p.lev}x</td><td data-l="진입가">${px(p.sym, p.entry)}</td><td data-l="현재가" data-f="mark">${px(p.sym, pr)}</td><td data-l="청산가">${px(p.sym, liqPrice(p.side, p.entry, p.lev))}</td><td data-l="증거금">${won(p.margin)}</td><td data-l="손익" data-f="pnl" class="${cls(u)}">${won(u)}</td><td data-l="수익률" data-f="roe" class="${cls(ro)}">${pct(ro)}</td><td data-l="익절/손절" class="tpsl">${p.tpP ? px(p.sym, p.tpP) : "-"} / ${p.slP ? px(p.sym, p.slP) : "-"}</td><td class="act"><button class="btn red" data-close="${p.id}" type="button">청산</button></td></tr>`;
     }).join("") + "</tbody>";
 }
 function renderHis() {
@@ -526,7 +563,7 @@ function connectPrices() {
     w.onerror = () => {};
   } catch (e) { wsPx = null; }
 }
-setInterval(() => { if (dirty && S && ready && !document.hidden) { dirty = false; liveUpdate(); } }, 250);
+setInterval(() => { if (dirty && !document.hidden) { dirty = false; if (S && ready) liveUpdate(); else updateSymPrices(); } }, 250);
 
 function renderWho() {
   $("#who").innerHTML = S ? `👤 <b>${esc(S.nick)}</b> <button id="logout" type="button">로그아웃</button>` : "";
