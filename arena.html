@@ -21,6 +21,7 @@
   .symbtn{white-space:nowrap;border:0;background:none;color:var(--navy);font-size:20px;font-weight:700;letter-spacing:-.02em;cursor:pointer;padding:4px 2px}
   .symbtn i{font-style:normal;font-size:13px}
   .sp{flex:1}
+  .homebtn{white-space:nowrap;font-size:12.5px;color:var(--navy);text-decoration:none;border:1px solid #c9d6ee;background:#f1f5fd;border-radius:999px;padding:5px 10px;font-weight:600}
   .live{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
   .live .dot{width:7px;height:7px;border-radius:50%;background:#c3c9d3}
   .live.on .dot{background:var(--ok);box-shadow:0 0 0 3px rgba(26,143,77,.18)}
@@ -148,7 +149,7 @@
   .lg input{width:100%;border:1px solid #d6dae2;border-radius:3px;padding:12px;font-size:15px}
   .lg input:focus{outline:none;border-color:var(--navy)}
   .lg .go{width:100%;margin-top:12px;background:var(--navy)}
-  @media(max-width:560px){#liveTxt{display:none}.who b{max-width:70px;overflow:hidden;text-overflow:ellipsis}.symbtn{font-size:18px}}
+  @media(max-width:560px){#liveTxt{display:none}.who b{max-width:56px;overflow:hidden;text-overflow:ellipsis}.who .ic{display:none}.symbtn{font-size:17px}.tr{gap:6px;padding:12px 12px 6px}.who button{padding:3px 6px}}
   @media(max-width:420px){
     .qpx{font-size:30px}.qc{font-size:15px}.mini{width:104px}
     .tabs button{font-size:14px}
@@ -162,8 +163,8 @@
 <div class="app">
 <header>
   <div class="tr">
-    <a class="bk0" href="./" aria-label="어드민으로">‹</a>
-    <button class="symbtn" id="symBtn" type="button">비트코인(BTC) <i>▼</i></button>
+    <button class="symbtn" id="symBtn" type="button">SOXL <i>▼</i></button>
+    <a class="homebtn" href="./">‹ 배송관리</a>
     <span class="sp"></span>
     <span class="live" id="live"><span class="dot"></span><span id="liveTxt">연결 중…</span></span>
     <span class="who" id="who"></span>
@@ -683,7 +684,7 @@ function connectPrices() {
 setInterval(() => { if (dirty && !document.hidden) { dirty = false; if (S && ready) liveUpdate(); else { updateSymPrices(); updateMini(); updateChartHead(); } } }, 250);
 
 function renderWho() {
-  $("#who").innerHTML = S ? `👤 <b>${esc(S.nick)}</b> <button id="logout" type="button">로그아웃</button>` : "";
+  $("#who").innerHTML = S ? `<span class="ic">👤</span> <b>${esc(S.nick)}</b> <button id="logout" type="button">로그아웃</button>` : "";
 }
 
 function render() {
