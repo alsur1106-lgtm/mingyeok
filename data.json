@@ -1468,7 +1468,7 @@
   "period_start": "2026-11-26",
   "period_end": "2026-12-25",
   "last_aggregated_date": "2026-12-01",
-  "updated": "12-01 07:18 KST · 12/01 야간(W1) 마감 반영",
+  "updated": "12-02 00:05 KST · 12/01 주간(W2) 마감 반영",
   "drivers": [
    {
     "name": "김대원",
@@ -1515,10 +1515,10 @@
    },
    {
     "name": "김동진",
-    "delivery_completed": 741,
-    "freshbag_collected": 149,
-    "return_completed": 65,
-    "days_worked": 3,
+    "delivery_completed": 990,
+    "freshbag_collected": 196,
+    "return_completed": 95,
+    "days_worked": 4,
     "wave": "W2",
     "exclude_from_ranking": true,
     "id": "djk5961",
@@ -1546,6 +1546,14 @@
       "delivery": 242,
       "freshbag": 52,
       "return_completed": 25
+     },
+     {
+      "date": "2026-12-01",
+      "camp": "부산2",
+      "route": "816D",
+      "delivery": 249,
+      "freshbag": 47,
+      "return_completed": 30
      }
     ]
    },
@@ -2465,10 +2473,10 @@
    },
    {
     "name": "이용인",
-    "delivery_completed": 1774,
-    "freshbag_collected": 370,
-    "return_completed": 160,
-    "days_worked": 4,
+    "delivery_completed": 2211,
+    "freshbag_collected": 455,
+    "return_completed": 196,
+    "days_worked": 5,
     "wave": "W2",
     "exclude_from_ranking": true,
     "id": "floweer12",
@@ -2504,6 +2512,14 @@
       "delivery": 376,
       "freshbag": 96,
       "return_completed": 47
+     },
+     {
+      "date": "2026-12-01",
+      "camp": "부산2",
+      "route": "815C·D",
+      "delivery": 437,
+      "freshbag": 85,
+      "return_completed": 36
      }
     ]
    },
@@ -2571,10 +2587,10 @@
    },
    {
     "name": "이준석",
-    "delivery_completed": 1104,
-    "freshbag_collected": 211,
-    "return_completed": 100,
-    "days_worked": 3,
+    "delivery_completed": 1543,
+    "freshbag_collected": 274,
+    "return_completed": 132,
+    "days_worked": 4,
     "wave": "W2",
     "exclude_from_ranking": true,
     "id": "wnsel3033",
@@ -2602,6 +2618,14 @@
       "delivery": 412,
       "freshbag": 63,
       "return_completed": 25
+     },
+     {
+      "date": "2026-12-01",
+      "camp": "부산2",
+      "route": "816A·B",
+      "delivery": 439,
+      "freshbag": 63,
+      "return_completed": 32
      }
     ]
    },
@@ -2650,10 +2674,10 @@
    },
    {
     "name": "정보혜",
-    "delivery_completed": 759,
-    "freshbag_collected": 136,
-    "return_completed": 57,
-    "days_worked": 3,
+    "delivery_completed": 982,
+    "freshbag_collected": 187,
+    "return_completed": 68,
+    "days_worked": 4,
     "wave": "W2",
     "exclude_from_ranking": true,
     "id": "seren2024",
@@ -2681,6 +2705,14 @@
       "delivery": 239,
       "freshbag": 41,
       "return_completed": 19
+     },
+     {
+      "date": "2026-12-01",
+      "camp": "부산2",
+      "route": "816C",
+      "delivery": 223,
+      "freshbag": 51,
+      "return_completed": 11
      }
     ]
    },
@@ -2916,7 +2948,7 @@
     ]
    }
   ],
-  "note": "김해1 야간 311·410 기사(안준상·김대원·김영근·정성민·김준표) 추가. 11/26~28은 카톡 Daily 완료 보고(완료·프레시백), 11/29는 완료=어드민 전산·프레시백=카톡, 11/30은 어드민 전산 수치. 11/30 주간(W2)은 어드민 라우트별 현황(완료·반품) + 22:01 라이브 프레시백 회수로 집계. 주간(WAVE2) 기사는 랭킹·배지에서 제외(exclude_from_ranking). 12/01 야간(W1)은 어드민 라우트별 현황(07:17 조회, 07:04 스냅샷과 동일) 완료·프레시백 회수로 집계, 배정은 12/01 퀵플렉스 스케줄 업무라우트 기준(김해1은 311·410·418·420 전체). 혼재 줄 816A02·816B01(윤성희)+816C01·816D01(김범주) 414·프백32는 서브라우트 2:2로 분할(윤성희 207/16, 김범주 207/16).",
+  "note": "김해1 야간 311·410 기사(안준상·김대원·김영근·정성민·김준표) 추가. 11/26~28은 카톡 Daily 완료 보고(완료·프레시백), 11/29는 완료=어드민 전산·프레시백=카톡, 11/30은 어드민 전산 수치. 11/30 주간(W2)은 어드민 라우트별 현황(완료·반품) + 22:01 라이브 프레시백 회수로 집계. 주간(WAVE2) 기사는 랭킹·배지에서 제외(exclude_from_ranking). 12/01 야간(W1)은 어드민 라우트별 현황(07:17 조회, 07:04 스냅샷과 동일) 완료·프레시백 회수로 집계, 배정은 12/01 퀵플렉스 스케줄 업무라우트 기준(김해1은 311·410·418·420 전체). 혼재 줄 816A02·816B01(윤성희)+816C01·816D01(김범주) 414·프백32는 서브라우트 2:2로 분할(윤성희 207/16, 김범주 207/16). 12/01 주간(W2)은 12/02 00:01 어드민 라우트별 현황으로 완료·반품을 읽고, 프레시백 회수는 조회 시점에 열이 '-'로 비어 있어 당일 22:00 라이브 스냅샷(85/63/51/47)으로 집계했다. 배정은 12/01 스케줄(이용인 815C·D, 이준석 816A·B, 정보혜 816C, 김동진 816D)이며 혼재 줄은 없었다.",
   "past_schedule": {
    "2026-11-26": {
     "김동진": {
@@ -3378,7 +3410,7 @@
     }
    }
   },
-  "last_aggregated_date_w2": "2026-11-30"
+  "last_aggregated_date_w2": "2026-12-01"
  },
  "daytime": {
   "2026-12-01": {
