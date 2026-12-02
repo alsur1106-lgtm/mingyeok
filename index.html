@@ -4073,6 +4073,7 @@ function renderSettleResult(){
 
 
 
+
 /* ---------- 💵 예상 수익 (단가 직접 입력 · 이 기기 브라우저에만 저장) ---------- */
 const RATE_LS = "gmdRates.v3";
 function rateLoad(){ try { return JSON.parse(localStorage.getItem(RATE_LS) || "{}") || {}; } catch (e) { return {}; } }
@@ -4310,6 +4311,114 @@ function rateSheet(XLSX, d){
   ws["!cols"] = [{wch:24},{wch:12},{wch:12},{wch:8},{wch:12},{wch:12},{wch:12},{wch:13},{wch:16},{wch:13}];
   return ws;
 }
+
+/* ---------- 🎨 색·테두리가 있는 정산서 엑셀 (외부 라이브러리 없이 직접 .xlsx 를 만든다) ---------- */
+const XS = { body: 1, num: 2, head: 3, blue: 4, yellow: 5, fin: 6, plain: 1 };
+function xlsxEsc(v){ return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "&#10;"); }
+function xlsxCol(i){ return String.fromCharCode(65 + i); }
+function xlsxSheetXml(rows, widths, hts){
+  const out = [`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>`];
+  widths.forEach((w, i) => out.push(`<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`));
+  out.push("</cols><sheetData>");
+  rows.forEach((r, ri) => {
+    const h = hts && hts[ri]; out.push(`<row r="${ri + 1}"${h ? ` ht="${h}" customHeight="1"` : ""}>`);
+    r.forEach((c, ci) => {
+      const ref = xlsxCol(ci) + (ri + 1), s = c.s || 0;
+      if (c.f != null) out.push(`<c r="${ref}" s="${s}"><f>${xlsxEsc(c.f)}</f><v>${Number(c.v) || 0}</v></c>`);
+      else if (typeof c.v === "number") out.push(`<c r="${ref}" s="${s}"><v>${c.v}</v></c>`);
+      else if (c.v === "" || c.v == null) out.push(`<c r="${ref}" s="${s}"/>`);
+      else out.push(`<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xlsxEsc(c.v)}</t></is></c>`);
+    });
+    out.push("</row>");
+  });
+  out.push("</sheetData></worksheet>");
+  return out.join("");
+}
+const XLSX_STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="_-* #,##0_-;\\-* #,##0_-;_-* &quot;-&quot;_-;_-@_-"/></numFmts><fonts count="2"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/></font></fonts><fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE2EFDA"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDAE3F3"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9E1F2"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="3" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="164" fontId="1" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="164" fontId="1" fillId="5" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+const _crcT = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function xlsxCrc(b){ let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = _crcT[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+/* 압축 없이 묶는 최소 zip */
+function xlsxZip(files){
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  const u16 = n => [n & 255, (n >> 8) & 255], u32 = n => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
+  files.forEach(([name, text]) => {
+    const nb = enc.encode(name), db = enc.encode(text), crc = xlsxCrc(db);
+    const lh = new Uint8Array([0x50, 0x4b, 3, 4, 20, 0, 0x00, 0x08, 0, 0, 0, 0, 0x21, 0, ...u32(crc), ...u32(db.length), ...u32(db.length), ...u16(nb.length), 0, 0]);
+    parts.push(lh, nb, db);
+    cen.push(new Uint8Array([0x50, 0x4b, 1, 2, 20, 0, 20, 0, 0x00, 0x08, 0, 0, 0, 0, 0x21, 0, ...u32(crc), ...u32(db.length), ...u32(db.length), ...u16(nb.length), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ...u32(off)]), nb);
+    off += lh.length + nb.length + db.length;
+  });
+  const cenLen = cen.reduce((a, b) => a + b.length, 0);
+  const end = new Uint8Array([0x50, 0x4b, 5, 6, 0, 0, 0, 0, ...u16(files.length), ...u16(files.length), ...u32(cenLen), ...u32(off), 0, 0]);
+  const all = parts.concat(cen, [end]), tot = all.reduce((a, b) => a + b.length, 0), res = new Uint8Array(tot); let p = 0;
+  all.forEach(b => { res.set(b, p); p += b.length; });
+  return res;
+}
+/* 시트들 → .xlsx 바이트 */
+function xlsxBuild(sheets){
+  const files = [
+    ["[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`],
+    ["_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ["xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s, i) => `<sheet name="${xlsxEsc(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets><calcPr fullCalcOnLoad="1"/></workbook>`],
+    ["xl/_rels/workbook.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ["xl/styles.xml", XLSX_STYLES]
+  ];
+  sheets.forEach((s, i) => files.push([`xl/worksheets/sheet${i + 1}.xml`, xlsxSheetXml(s.rows, s.widths, s.hts)]));
+  return xlsxZip(files);
+}
+const _xc = (v, s, f) => (f ? { v, s, f } : { v, s });
+/* 위탁수수료 내역서 시트 (정산서와 같은 열·색) */
+function rateXlsxSheet(d){
+  const st = rateLoad()[d.name] || {}, pr = st.p || {}, fbp = RATE_FB, isDay = rateIsDay(d), type = isDay ? "주간" : "심야";
+  const N = 10, rows = [], hts = {};
+  const mk = (cells, kind) => { const r = []; for (let i = 0; i < N; i++) { const c = cells[i] || {}; r.push(_xc(c.v == null ? "" : c.v, c.s != null ? c.s : (kind === "num" ? XS.num : XS.body), c.f)); } return r; };
+  const head = ["구분", "Route", "배송일자", "캠프명", "배송유형\n(주간/심야)", "배송건수\n(파슬)", "반품\n(운송장)", "적용단가", "재사용포장재\n회수 인센티브", "소계"];
+  rows.push(head.map(h => _xc(h, XS.head))); hts[0] = 34;
+  const dt = l => String(l.date || "").slice(0, 10), logs = rateLogs(d); let nF = 0, nG = 0, nI = 0, nJ = 0;
+  const body = (a, f, b, c) => { const r = a.map((v, i) => _xc(v, i >= 5 ? XS.num : XS.body, f && f[i])); rows.push(r); };
+  logs.forEach(l => rateSplit(d, l, st).forEach(p => {
+    if (!p.del && !p.ret) return;
+    const price = ratePrice(d, pr, rateKeyOf(l.camp, p.g)) + rateAddFor(d, st, rateKeyOf(l.camp, p.g), l), n = rows.length + 1, amt = (p.del + p.ret) * price;
+    body(["배송", p.g, dt(l), l.camp || "", type, p.del, p.ret, price, 0, amt], { 9: "(F" + n + "+G" + n + ")*H" + n + "+I" + n });
+    nF += p.del; nG += p.ret; nJ += amt;
+  }));
+  const byDay = new Map();
+  logs.forEach(l => { const k = dt(l), v = byDay.get(k) || { camp: l.camp || "", q: 0 }; v.q += Number(l.freshbag) || 0; byDay.set(k, v); });
+  byDay.forEach((v, k) => { if (!v.q) return; const n = rows.length + 1, amt = v.q * fbp;
+    body(["재사용포장재 회수 인센티브", "", k, v.camp, type, 0, 0, 0, amt, amt], { 8: v.q + "*" + fbp, 9: "I" + n }); nI += amt; nJ += amt; });
+  const last = rows.length, sumRow = last + 2;
+  const fill = (kind, cells) => { const r = []; for (let i = 0; i < N; i++) { const c = cells[i]; r.push(_xc(c ? c.v : "", kind, c && c.f)); } rows.push(r); };
+  fill(XS.blue, { 0: { v: "인센티브" }, 9: { v: 0 } });
+  fill(XS.yellow, { 0: { v: "합계" }, 5: { v: nF, f: "SUM(F1:F" + (sumRow - 1) + ")" }, 6: { v: nG, f: "SUM(G1:G" + (sumRow - 1) + ")" }, 8: { v: nI, f: "SUM(I1:I" + (sumRow - 1) + ")" }, 9: { v: nJ, f: "SUM(J1:J" + (sumRow - 1) + ")" } });
+  const net = nJ, supply = net / 1.1, vat = supply * 0.1, fr = rows.length + 2;
+  const fr1 = []; for (let i = 0; i < N; i++) fr1.push(_xc(i === 0 ? "위탁수수료 합계" : (i === 7 ? "공급가액" : i === 8 ? "부가세(10%)" : i === 9 ? "실 입금액" : ""), i >= 7 ? XS.fin : XS.body)); rows.push(fr1);
+  const fr2 = []; for (let i = 0; i < N; i++) fr2.push(i === 7 ? _xc(supply, XS.fin, "J" + fr + "/1.1") : i === 8 ? _xc(vat, XS.fin, "H" + fr + "*10%") : i === 9 ? _xc(net, XS.fin, "SUM(J" + sumRow + ":J" + (fr - 2) + ")") : _xc("", XS.body)); rows.push(fr2);
+  return { name: "위탁수수료 내역서", rows, widths: [26, 12, 13, 9, 13, 12, 11, 12, 18, 14], hts };
+}
+/* 일자별 정산내역 시트 */
+function rateXlsxPlain(name, aoa, widths){
+  const rows = aoa.map((r, i) => r.map(v => _xc(v, i === 0 ? XS.head : (typeof v === "number" ? XS.num : XS.body))));
+  return { name, rows, widths, hts: { 0: 24 } };
+}
+function rateXlsxBytes(d, aoa, widths){ return xlsxBuild([rateXlsxSheet(d), rateXlsxPlain("정산내역", aoa, widths)]); }
+async function saveXlsxBytes(bytes, name){
+  const mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  if (!IS_KAKAO) {
+    const url = URL.createObjectURL(new Blob([bytes], { type: mime })), a = document.createElement("a");
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    return "saved";
+  }
+  try {
+    if (typeof File !== "undefined" && navigator.canShare) {
+      const file = new File([bytes], name, { type: mime });
+      if (navigator.canShare({ files: [file] }) && navigator.share) { await navigator.share({ files: [file], title: name }); return "shared"; }
+    }
+  } catch (e) { /* 공유 실패 → 외부 브라우저 */ }
+  openInExternalBrowser();
+  return "external";
+}
+
 /* ---------- 정산 주기 달력 (26일 ~ 다음 달 25일) ---------- */
 const SETTLE_WD = ["일", "월", "화", "수", "목", "금", "토"];
 const isoDate = t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
@@ -4528,7 +4637,6 @@ async function settleDownload(btn){
   btn.disabled = true;
   btn.textContent = "엑셀 만드는 중…";
   try {
-    const XLSX = await loadXLSX();
     const head = ["날짜", "이름", "아이디", "캠프", "라우트", "배송 완료", "프레시백 회수"].concat(isDay ? ["반품 회수"] : []);
     let td = 0, tf = 0, tr = 0;
     const rows = logs.map(r => {
@@ -4538,14 +4646,10 @@ async function settleDownload(btn){
         .concat(isDay ? [rt] : []);
     });
     const aoa = [head].concat(rows, [["합계", "", "", "", "", td, tf].concat(isDay ? [tr] : [])]);
-    const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws["!cols"] = [{wch:12},{wch:10},{wch:15},{wch:8},{wch:16},{wch:11},{wch:13}].concat(isDay ? [{wch:11}] : []);
+    const widths = [12, 10, 15, 8, 16, 11, 13].concat(isDay ? [11] : []);
     const s = SETTLEMENT || {};
     const name = `${d.name}_정산내역_${s.period_start || ""}_${s.period_end || ""}.xlsx`;
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, rateSheet(XLSX, d), "위탁수수료 내역서");
-    XLSX.utils.book_append_sheet(wb, ws, "정산내역");
-    const how = await saveWorkbook(XLSX, wb, name);
+    const how = await saveXlsxBytes(rateXlsxBytes(d, aoa, widths), name);
     btn.disabled = false;
     if (how === "saved") settleLabel(btn, `내려받음 · ${logs.length}일`, 2600);
     else if (how === "shared") settleLabel(btn, "공유 시트로 보냄", 3000);
