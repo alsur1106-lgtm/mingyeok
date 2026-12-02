@@ -376,6 +376,9 @@
   ul.rate-note{margin:12px 0 0;padding-left:18px;font-size:12px;line-height:1.6;color:var(--muted-2)}
   @media (max-width:560px){ .rate-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important} }
 
+  .rate-row .rate-ai{grid-column:1/-1!important;height:42px;width:100%}
+  .rate-row .rate-ai input{min-width:0}
+  .rate-fix small{font-size:12px;color:var(--blue)}
   /* ---------- 💰 정산 엑셀 내려받기 · 정산 주기 달력 ---------- */
   .settle-actions{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
   .settle-actions .hint{font-size:11.5px;color:var(--muted-2);letter-spacing:-.01em}
@@ -4067,6 +4070,7 @@ function renderSettleResult(){
     ${settleCalendarHtml(d)}`;
   rateRecalc();
 }
+
 
 
 
