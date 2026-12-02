@@ -346,6 +346,17 @@
   ul.rate-note{margin:12px 0 0;padding-left:18px;font-size:12px;line-height:1.6;color:var(--muted-2)}
   @media (max-width:560px){ .rate-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important} }
 
+  .rate-row{grid-template-columns:minmax(0,1fr) 170px 120px!important;padding:14px 0!important}
+  .rate-row .rl b{font-size:16px!important}
+  .rate-row .rl small{font-size:12.5px!important}
+  .rate-in{font-size:17px!important}
+  .rin{height:46px!important}
+  .rate-row .ra{font-size:16px!important}
+  .rate-fix{font-size:14px;color:var(--muted-2);white-space:nowrap}
+  .rate-fix b{font-size:16px;color:var(--txt);font-variant-numeric:tabular-nums}
+  ul.rate-note{margin:12px 0 0;padding-left:18px;font-size:12px;line-height:1.6;color:var(--muted-2)}
+  @media (max-width:560px){ .rate-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important} }
+
   /* ---------- 💰 정산 엑셀 내려받기 · 정산 주기 달력 ---------- */
   .settle-actions{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
   .settle-actions .hint{font-size:11.5px;color:var(--muted-2);letter-spacing:-.01em}
@@ -4039,6 +4050,7 @@ function renderSettleResult(){
 }
 
 
+
 /* ---------- 💵 예상 수익 (단가 직접 입력 · 이 기기 브라우저에만 저장) ---------- */
 const RATE_LS = "gmdRates.v3";
 function rateLoad(){ try { return JSON.parse(localStorage.getItem(RATE_LS) || "{}") || {}; } catch (e) { return {}; } }
@@ -4110,11 +4122,11 @@ function rateCompute(d, st){
 }
 function rateBoxHtml(d){
   const st = rateLoad()[d.name] || {}, pr = st.p || {}, day = rateIsDay(d), G = rateGroups(d), fbN = rateLogs(d).reduce((a, l) => a + (Number(l.freshbag) || 0), 0);
-  const rows = G.list.map(r => `<div class="rate-row" data-kind="p" data-k="${rateEsc(r.key)}" data-q="${r.del + r.ret}">
+  const rows = G.list.map(r => `<div class="rate-row" data-kind="p" data-k="${rateEsc(r.key)}" data-q="${r.del + r.ret}"${day ? ` data-price="${ratePrice(d, pr, r.key)}"` : ""}>
       <div class="rl"><b>${rateEsc((r.camp ? r.camp + " " : "") + r.g)}</b><small>${r.days.size}일 · 배송 ${fmt(r.del)}건${day && r.ret ? " · 반품 " + fmt(r.ret) + "건" : ""}</small></div>
-      <label class="rin"><input class="rate-in" type="text" inputmode="numeric" autocomplete="off" placeholder="단가" value="${ratePrice(d, pr, r.key) ? Number(ratePrice(d, pr, r.key)).toLocaleString("ko-KR") : ""}" aria-label="${rateEsc(r.g)} 단가"><span>원</span></label>
+      ${day ? `<div class="rate-fix">단가 <b>${Number(ratePrice(d, pr, r.key)).toLocaleString("ko-KR")}</b>원</div>` : `<label class="rin"><input class="rate-in" type="text" inputmode="numeric" autocomplete="off" placeholder="단가" value="${ratePrice(d, pr, r.key) ? Number(ratePrice(d, pr, r.key)).toLocaleString("ko-KR") : ""}" aria-label="${rateEsc(r.g)} 단가"><span>원</span></label>`}
       <div class="ra zero" data-amt>–</div></div>`).join("") || `<div class="rate-empty">이번 정산 기간에 배송 기록이 없어요</div>`;
-  const notes = (day ? `<li>반품은 같은 라우트 단가로 계산돼요.</li>` : "")
+  const notes = (day ? `<li>주간 단가는 정해져 있어서 입력 없이 바로 계산돼요. 반품도 같은 라우트 단가예요.</li>` : "")
     + (G.mixed ? `<li>한 라우트에 여러 구간이 섞인 날(예: 816 B·C·D)은 라우트 수대로 건수를 나눠 계산해서 조금 다를 수 있어요.</li>` : "");
   return `<div class="rate-box" id="rateBox" data-name="${rateEsc(d.name)}">
     <div class="rate-h"><h3>💵 예상 수익</h3><span class="sub">라우트마다 단가를 적으면 바로 계산돼요</span></div>
@@ -4123,14 +4135,14 @@ function rateBoxHtml(d){
       <div class="skpi" style="--ac:#0071e3"><div class="lb"><i></i>평균 매출 (근무일당)</div><div class="vl" id="rateAvg">–</div></div>
       <div class="skpi big" style="--ac:#5856d6"><div class="lb"><i></i>예상 입금액 (정산 끝까지)</div><div class="vl" id="rateProj">–</div><div class="rate-sub" id="rateProjSub"></div></div>
     </div>
-    <div class="rate-sec">단가 입력 <small>건당 금액(원)을 적어요</small></div>
+    <div class="rate-sec">${day ? "라우트별 금액" : "단가 입력"} <small>${day ? "정해진 단가로 자동 계산돼요" : "건당 금액(원)을 적어요"}</small></div>
     <div class="rate-list">${rows}</div>
     <div class="rate-sec">프레시백 회수 인센티브 <small>받는 경우에만 적어요</small></div>
     <div class="rate-list"><div class="rate-row" data-kind="fb" data-q="${fbN}">
       <div class="rl"><b>프레시백 회수</b><small>${fmt(fbN)}개</small></div>
       <label class="rin"><input class="rate-in" type="text" inputmode="numeric" autocomplete="off" placeholder="개당 금액" value="${st.fb ? Number(st.fb).toLocaleString("ko-KR") : ""}" aria-label="프레시백 회수 인센티브"><span>원/개</span></label>
       <div class="ra zero" data-amt>–</div></div></div>
-    ${G.list.length > 1 ? `<div class="rate-fill"><span class="lb">전부 같은 단가</span>
+    ${(!day && G.list.length > 1) ? `<div class="rate-fill"><span class="lb">전부 같은 단가</span>
       <label class="rin"><input class="rate-in" id="rateAll" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 980"><span>원</span></label>
       <button type="button" class="rate-btn pri" id="rateFill">빈 칸에 채우기</button></div>` : ""}
     <div style="margin-top:8px"><button type="button" class="rate-btn" id="rateClear">단가 모두 지우기</button></div>
@@ -4140,7 +4152,8 @@ function rateBoxHtml(d){
 function rateRead(box){
   const o = { p: {} }, d = settleDrivers().find(x => x.name === box.dataset.name);
   box.querySelectorAll(".rate-row").forEach(row => {
-    const v = rateNum(row.querySelector(".rate-in").value);
+    const inp = row.querySelector(".rate-in"); if (!inp) return;
+    const v = rateNum(inp.value);
     if (row.dataset.kind === "fb") { if (v) o.fb = v; return; }
     if (v && v !== rateDefault(d, row.dataset.k)) o.p[row.dataset.k] = v;
   });
@@ -4151,7 +4164,7 @@ function rateRecalc(){
   const d = settleDrivers().find(x => x.name === box.dataset.name); if (!d) return;
   const st = rateRead(box), c = rateCompute(d, st);
   box.querySelectorAll(".rate-row").forEach(row => {
-    const v = rateNum(row.querySelector(".rate-in").value), a = row.querySelector("[data-amt]");
+    const inp = row.querySelector(".rate-in"), v = inp ? rateNum(inp.value) : (+row.dataset.price || 0), a = row.querySelector("[data-amt]");
     a.textContent = v ? rateWon(v * (+row.dataset.q || 0)) : "–"; a.classList.toggle("zero", !v);
   });
   const dw = Number(d.days_worked) || 0, any = c.sum > 0;
