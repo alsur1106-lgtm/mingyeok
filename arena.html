@@ -110,6 +110,40 @@
   .sec .r{margin-left:auto;display:flex;gap:6px}
   .btn{border:1px solid var(--line);background:#fff;border-radius:4px;padding:6px 10px;font-size:12px;cursor:pointer}
   .btn.red{color:var(--up);border-color:#f1c4c6}
+  [hidden]{display:none!important}
+  /* 포지션 · 미체결 카드 */
+  .poslist{padding:4px 12px 10px;display:grid;gap:10px}
+  .pcard{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+  .pcard .ph{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .pcard .ph b{font-size:16px;letter-spacing:-.02em;margin-right:2px}
+  .pcard .pill{font-size:11px;color:var(--txt2);background:var(--bg2);border-radius:4px;padding:2px 6px;font-weight:600}
+  .pcard .pnl{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:12px}
+  .pcard .pnl .big{font-size:24px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
+  .pcard .pnl small{display:block;font-size:10.5px;color:var(--muted);font-weight:500;margin-bottom:3px;letter-spacing:0}
+  .pcard .roe{font-size:14px;font-weight:700;padding:5px 10px;border-radius:6px;background:var(--bg2);font-variant-numeric:tabular-nums}
+  .pcard .roe.up{background:var(--upbg)}.pcard .roe.dn{background:var(--dnbg)}
+  .pcard .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line2)}
+  .pcard .g3 small{display:block;font-size:10.5px;color:var(--muted);margin-bottom:2px}
+  .pcard .g3 b{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+  .pcard .tpsl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .pcard .tpbtn{appearance:none;font:inherit;text-align:left;border:1px solid var(--line);background:var(--bg2);border-radius:8px;padding:9px 11px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;color:var(--txt);font-variant-numeric:tabular-nums}
+  .pcard .tpbtn small{font-size:11px;font-weight:600}
+  .pcard .tpbtn.tp small{color:var(--up)}.pcard .tpbtn.sl small{color:var(--down)}
+  .pcard .tpbtn.none{background:#fff;border-style:dashed;color:var(--muted)}
+  .pcard .tpbtn:active{background:#e9edf4}
+  .pcard .pact{display:flex;gap:8px;margin-top:12px}
+  .pcard .pact .btn{flex:1;height:40px;font-size:13px;border-radius:8px;font-weight:600}
+  .pempty{padding:22px 14px;text-align:center;color:var(--muted);font-size:13px}
+
+  .otype{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .otype button{appearance:none;border:0;background:var(--bg2);border-radius:4px;padding:11px 10px;font:inherit;font-size:13px;color:var(--txt2);cursor:pointer}
+  .otype button[aria-pressed="true"]{background:#fff;box-shadow:inset 0 0 0 1.5px var(--navy);color:var(--navy);font-weight:700}
+  .fld .chip{flex:none;padding:5px 9px}
+  .tsbody{padding:6px 16px 16px}
+  .tsbody .hint{font-size:11.5px;color:var(--muted);margin-top:6px;min-height:15px}
+  .tsbtns{display:flex;gap:8px;margin-top:14px}
+  .tsbtns button{flex:1;height:42px;border-radius:4px;border:1px solid var(--line);background:#fff;font:inherit;font-size:14px;cursor:pointer}
+  .tsbtns .ok{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
   .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 14px 4px}
   .kpi{background:var(--bg2);border-radius:8px;padding:11px 12px}
   .kpi .l{font-size:11.5px;color:var(--muted);margin-bottom:3px}
@@ -123,14 +157,6 @@
   .tag{display:inline-block;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700;color:#fff}
   .tag.long{background:var(--up)}.tag.short{background:var(--down)}
   .me{background:#f1f5fd}
-  #posTbl thead{display:none}
-  #posTbl,#posTbl tbody{display:block}
-  #posTbl tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;padding:12px 14px;border-bottom:1px solid var(--line)}
-  #posTbl td{display:block;text-align:left;border:0;padding:0;font-size:13px;white-space:normal}
-  #posTbl td[data-l]::before{content:attr(data-l);display:block;font-size:10.5px;color:var(--muted);margin-bottom:1px}
-  #posTbl td.tpsl{grid-column:span 2}
-  #posTbl td.act{text-align:right;align-self:end}
-  #posTbl td.empty{grid-column:1/-1}
   .note2{padding:2px 14px 12px;font-size:12px;color:var(--muted)}
   .foot{padding:18px 14px 40px;font-size:11.5px;color:var(--muted);text-align:center}
   /* 종목 선택 / 로그인 */
@@ -203,16 +229,17 @@
         <button type="button" class="short" id="bShort" aria-pressed="false">매도(숏)</button>
       </div>
       <div class="op">
-        <div class="ot"><div>시장가</div><div><small>선물·교차</small></div></div>
+        <div class="otype"><button type="button" id="oMkt" aria-pressed="true">시장가</button><button type="button" id="oLmt" aria-pressed="false">지정가</button></div>
         <div class="avail"><span>주문가능</span><b id="avail">-</b></div>
+        <div class="fld" id="lmtFld" hidden><label for="lmt">지정가격</label><input type="number" id="lmt" step="any" placeholder="0"><button type="button" class="chip" id="lmtNow">현재가</button></div>
         <div class="fld"><span>레버리지</span><b><span id="levTxt">10</span>x</b></div>
         <input type="range" id="lev" min="1" max="100" value="10">
         <div class="chips" id="levChips"></div>
         <div class="fld"><label for="size">주문금액(만원)</label><input type="number" id="size" min="1" step="1" placeholder="0"></div>
         <div class="chips" id="pctChips"></div>
         <div class="two">
-          <div class="fld"><label for="tp">익절</label><input type="number" id="tp" min="0" step="1" placeholder="%"></div>
-          <div class="fld"><label for="sl">손절</label><input type="number" id="sl" min="0" step="1" placeholder="%"></div>
+          <div class="fld"><label for="tp">익절(수익률 %)</label><input type="number" id="tp" min="0" step="1" placeholder="%"></div>
+          <div class="fld"><label for="sl">손절(손실률 %)</label><input type="number" id="sl" min="0" step="1" placeholder="%"></div>
         </div>
         <div class="pv" id="pv"></div>
         <div class="btns"><button type="button" class="gray" id="reset">초기화</button><button class="go" id="go" type="button">롱 진입</button></div>
@@ -223,7 +250,9 @@
     </div>
   </div>
   <div class="sec" style="border-top:8px solid var(--bg2);margin-top:4px">📌 내 포지션 <small id="posCount"></small><span class="r"><button class="btn red" id="closeAll" type="button">전체 청산</button></span></div>
-  <div class="scroll"><table id="posTbl"></table></div>
+  <div id="posTbl" class="poslist"></div>
+  <div class="sec" style="border-top:8px solid var(--bg2);margin-top:4px">⏳ 미체결 주문 <small id="ordCount"></small></div>
+  <div id="ordTbl" class="poslist"></div>
 </section>
 
 <section class="pane" id="p-chart">
@@ -255,6 +284,16 @@
 <div class="foot">GMD 모의투자 · 가상 자금 게임 · 가격은 거래소 선물 시세</div>
 </div>
 
+<dialog id="tsDlg">
+  <div class="dh">익절 / 손절 설정<button type="button" id="tsClose" aria-label="닫기">×</button></div>
+  <div class="tsbody">
+    <div class="hint" id="tsInfo"></div>
+    <div class="fld"><label for="tsTp">익절가</label><input type="number" id="tsTp" step="any" placeholder="비우면 없음"></div>
+    <div class="fld"><label for="tsSl">손절가</label><input type="number" id="tsSl" step="any" placeholder="비우면 없음"></div>
+    <div class="hint" id="tsHint"></div>
+    <div class="tsbtns"><button type="button" id="tsClear">모두 해제</button><button type="button" class="ok" id="tsSave">저장</button></div>
+  </div>
+</dialog>
 <dialog id="symDlg">
   <div class="dh">종목 선택<button type="button" id="symClose" aria-label="닫기">×</button></div>
   <div id="syms" role="listbox"></div>
@@ -296,7 +335,7 @@ let S = null;                 // 내 계좌
 let book = null, ws = null, wsSym = "";
 let ready = false;            // 자리 비운 사이의 청산 확인(catchUp)이 끝나기 전에는 실시간 판정/확인시각 갱신을 하지 않음
 let KEY = "";                 // 이 기기의 열쇠
-let sel = "SOXL", side = "long";
+let sel = "SOXL", side = "long", otype = "mkt";
 let ranking = [];
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -323,6 +362,7 @@ function upnl(p, price) { return dir(p) * (price / p.entry - 1) * p.margin * p.l
 function maintOf(p) { return p.margin * p.lev * CFG.MM; }
 function equity() {
   let e = S.cash;
+  for (const o of (S.orders || [])) e += o.margin + o.fee;   // 지정가 주문에 묶인 돈도 내 자산
   for (const p of S.positions) { const pr = prices[p.sym]; e += p.margin + (pr ? upnl(p, pr) : 0); }
   return Math.max(0, e);
 }
@@ -342,11 +382,11 @@ const retRate = () => (equity() - S.capital) / S.capital;
 /* ================= 저장 ================= */
 function save() { try { localStorage.setItem(LS, JSON.stringify({ key: KEY, S })); } catch (e) {} }
 function loadLocal() {
-  try { const o = JSON.parse(localStorage.getItem(LS) || "null"); if (o && o.S && o.S.nick) { KEY = o.key; S = o.S; return true; } } catch (e) {}
+  try { const o = JSON.parse(localStorage.getItem(LS) || "null"); if (o && o.S && o.S.nick) { KEY = o.key; S = o.S; S.orders = S.orders || []; return true; } } catch (e) {}
   return false;
 }
 function freshState(nick) {
-  return { v: 1, nick, cash: CFG.START, capital: CFG.START, refills: [], positions: [], history: [], liq: 0, realized: 0, lastCheck: Date.now() };
+  return { v: 1, nick, cash: CFG.START, capital: CFG.START, refills: [], positions: [], orders: [], history: [], liq: 0, realized: 0, lastCheck: Date.now() };
 }
 
 /* ================= 거래 ================= */
@@ -380,6 +420,8 @@ function liquidateAll(pm, at) {
     S.history.unshift({ t: at || Date.now(), sym: p.sym, side: p.side, lev: p.lev, entry: p.entry, exit: pr, margin: p.margin, net, r: "liq" });
   }
   S.cash = Math.max(0, e - m); S.positions = []; S.liq++;
+  for (const o of (S.orders || [])) S.cash += o.margin + o.fee;   // 청산되면 미체결 주문은 취소되고 묶인 돈이 돌아옴
+  S.orders = [];
   S.history = S.history.slice(0, 60);
 }
 function accountLiquidated(pm) {
@@ -388,8 +430,21 @@ function accountLiquidated(pm) {
   for (const p of S.positions) { const pr = pm(p); if (!pr) return false; e += p.margin + upnl(p, pr); m += maintOf(p); }
   return e <= m;
 }
+/* 지정가 주문이 체결되면 포지션이 된다 (돈은 주문할 때 이미 묶여 있음) */
+function fillOrder(o, price, at) {
+  const d = o.side === "long" ? 1 : -1;
+  const p = { id: rid(), sym: o.sym, side: o.side, lev: o.lev, margin: o.margin, entry: price, openFee: o.fee, openedAt: at || Date.now(),
+    tpP: o.tp > 0 ? price * (1 + d * o.tp / 100 / o.lev) : 0, slP: o.sl > 0 ? price * (1 - d * o.sl / 100 / o.lev) : 0 };
+  S.orders = S.orders.filter(x => x.id !== o.id);
+  S.positions.push(p);
+  return p;
+}
 function processTick() {
   let changed = false;
+  for (const o of [...(S.orders || [])]) {
+    const pr = prices[o.sym]; if (!pr) continue;
+    if (o.side === "long" ? pr <= o.limit : pr >= o.limit) { fillOrder(o, o.limit); changed = true; }   // 지정가에 닿으면 그 가격으로 체결
+  }
   if (accountLiquidated(p => prices[p.sym])) { liquidateAll(prices); changed = true; }
   for (const p of [...S.positions]) {
     const pr = prices[p.sym]; if (!pr) continue;
@@ -409,13 +464,18 @@ async function klines(sym, start, interval) {
 /* 페이지를 닫아 둔 사이에 청산/익절/손절이 있었는지 1분봉(길면 15분/1시간봉)의 고가·저가로 확인
    계좌 청산은 같은 봉 안에서 가장 불리한 값으로 판정(종목이 여러 개면 서로 상쇄될 수 있어 종가로 판정) → 그다음 손절 → 익절 */
 async function catchUp() {
-  if (!S || !S.positions.length) { if (S) S.lastCheck = Date.now(); return; }
+  if (!S) return;
+  S.orders = S.orders || [];
+  if (!S.positions.length && !S.orders.length) { S.lastCheck = Date.now(); return; }
   const now = Date.now();
-  const st = {}; for (const p of S.positions) st[p.id] = Math.max(p.openedAt, S.lastCheck || 0);
+  const st = {};
+  for (const p of S.positions) st[p.id] = Math.max(p.openedAt, S.lastCheck || 0);
+  for (const o of S.orders) st[o.id] = Math.max(o.at, S.lastCheck || 0);
   const t0 = Math.min(...Object.values(st)), span = now - t0;
   if (span < 60e3) { S.lastCheck = now; return; }
   const iv = span <= 16 * 3600e3 ? "1m" : span <= 10 * 86400e3 ? "15m" : "1h";
-  const syms = [...new Set(S.positions.map(p => p.sym))], K = {};
+  const step = iv === "1m" ? 60e3 : iv === "15m" ? 900e3 : 3600e3;
+  const syms = [...new Set([...S.positions, ...S.orders].map(p => p.sym))], K = {};
   for (const s of syms) {
     try { const cs = await klines(BY[s].sym, t0, iv); K[s] = new Map(cs.map(c => [c[0], [+c[2], +c[3], +c[4]]])); }
     catch (e) { return; }
@@ -423,12 +483,18 @@ async function catchUp() {
   const ots = [...new Set(syms.flatMap(s => [...K[s].keys()]))].sort((a, b) => a - b);
   let changed = false;
   for (const ot of ots) {
+    /* 1) 지정가 주문이 이 봉에서 닿았는지 → 체결되면 다음 봉부터 포지션으로 계산 */
+    for (const o of [...S.orders]) {
+      if (ot < st[o.id]) continue;
+      const k = K[o.sym].get(ot); if (!k) continue;
+      if (o.side === "long" ? k[1] <= o.limit : k[0] >= o.limit) { const np = fillOrder(o, o.limit, ot); st[np.id] = ot + step; changed = true; }
+    }
     const act = S.positions.filter(p => ot >= st[p.id]);
     if (!act.length) continue;
     const single = new Set(act.map(p => p.sym)).size === 1, pm = {};
     let e = S.cash, m = 0;
     for (const p of S.positions) {
-      const k = K[p.sym].get(ot), on = ot >= st[p.id] && k;
+      const k = K[p.sym] && K[p.sym].get(ot), on = ot >= st[p.id] && k;
       const pr = !on ? p.entry : single ? (p.side === "long" ? k[1] : k[0]) : k[2];
       pm[p.sym] = pr; e += p.margin + upnl(p, pr); m += maintOf(p);
     }
@@ -503,18 +569,21 @@ function renderBook() {
 function sizeKRW() { return Math.round((+$("#size").value || 0) * 1e4); }
 function preview() {
   const lev = +$("#lev").value, size = sizeKRW(), m = size / lev;
-  const price = fillPrice(sel, side), fee = size * CFG.FEE;
+  const cur = fillPrice(sel, side), lm = +$("#lmt").value;
+  const price = otype === "lmt" ? (lm > 0 ? lm : null) : cur, fee = size * CFG.FEE;
   let lq = null;
   if (price && size > 0 && S) lq = liqPrice({ id: "__new", sym: sel, side, lev, margin: m, entry: price, openedAt: 0 });
   $("#levTxt").textContent = lev;
   $("#avail").textContent = S ? Math.floor(S.cash).toLocaleString("ko-KR") + " KRW" : "-";
   $("#pv").innerHTML =
-    `<div><span>진입가</span><span>${px(sel, price)}</span></div>` +
+    `<div><span>${otype === "lmt" ? "지정가격 (현재 " + px(sel, cur) + ")" : "진입가"}</span><span>${px(sel, price)}</span></div>` +
     `<div><span>필요 증거금(교차)</span><span>${won(m)}</span></div>` +
     `<div><span>수수료(진입)</span><span>${won(fee)}</span></div>` +
     `<div><span>예상 청산가</span><span>${lq ? px(sel, lq) + " (" + ((lq / price - 1) * 100).toFixed(2) + "%)" : "-"}</span></div>` +
     `<div><span>1% 변동 시 손익</span><span>${won(size * 0.01)}</span></div>`;
-  $("#go").textContent = side === "long" ? "롱 진입" : "숏 진입";
+  $("#go").textContent = (side === "long" ? "롱 " : "숏 ") + (otype === "lmt" ? "지정가 주문" : "진입");
+  $("#oMkt").setAttribute("aria-pressed", otype === "mkt"); $("#oLmt").setAttribute("aria-pressed", otype === "lmt");
+  $("#lmtFld").hidden = otype !== "lmt";
   $("#go").className = "go" + (side === "short" ? " short" : "");
   $("#bLong").setAttribute("aria-pressed", side === "long");
   $("#bShort").setAttribute("aria-pressed", side === "short");
@@ -524,12 +593,26 @@ function say(t, ok) { const m = $("#msg"); m.textContent = t; m.className = "msg
 function openOrder() {
   const lev = Math.max(1, Math.min(100, Math.round(+$("#lev").value)));
   const size = sizeKRW(), m = size / lev;
-  const price = fillPrice(sel, side);
-  if (!price) return say("시세를 아직 못 받았어요. 잠시 후 다시 눌러 주세요.");
+  const cur = fillPrice(sel, side);
+  if (!cur) return say("시세를 아직 못 받았어요. 잠시 후 다시 눌러 주세요.");
   if (size < 10000) return say("주문금액은 최소 1만원이에요.");
   const fee = size * CFG.FEE;
   if (m + fee > S.cash + 1) return say("현금이 부족해요. (필요 " + won(m + fee) + " / 보유 " + won(S.cash) + ")");
   const tp = +$("#tp").value, sl = +$("#sl").value, d = side === "long" ? 1 : -1;
+  const lm = +$("#lmt").value;
+  if (otype === "lmt") {
+    if (!(lm > 0)) return say("지정가격을 입력해 주세요.");
+    const marketable = side === "long" ? lm >= cur : lm <= cur;
+    if (!marketable) {
+      if ((S.orders || []).length >= 20) return say("미체결 주문은 20개까지 걸 수 있어요.");
+      S.cash -= m + fee;
+      S.orders.push({ id: rid(), sym: sel, side, lev, margin: m, fee, limit: lm, tp, sl, at: Date.now() });
+      save(); queuePush(); render();
+      return say((side === "long" ? "롱" : "숏") + " 지정가 주문을 걸었어요. " + px(sel, lm) + "에 닿으면 체결돼요.", true);
+    }
+    /* 이미 지정가보다 유리한 가격이면 거래소처럼 바로 시장가로 체결 */
+  }
+  const price = cur;
   const p = { id: rid(), sym: sel, side, lev, margin: m, entry: price, openFee: fee, openedAt: Date.now(),
     tpP: tp > 0 ? price * (1 + d * tp / 100 / lev) : 0, slP: sl > 0 ? price * (1 - d * sl / 100 / lev) : 0 };
   S.cash -= m + fee;
@@ -538,10 +621,59 @@ function openOrder() {
   const lq = liqPrice(p);
   say((side === "long" ? "롱" : "숏") + " 진입했어요. 청산가 " + (lq ? px(sel, lq) : "-"), true);
 }
+/* ---------- 미체결 주문 / 익절·손절 수정 ---------- */
+function renderOrders() {
+  const os = S.orders || [];
+  $("#ordCount").textContent = os.length ? os.length + "개" : "";
+  if (!os.length) { $("#ordTbl").innerHTML = `<div class="pempty">미체결 주문이 없어요.</div>`; return; }
+  $("#ordTbl").innerHTML = os.map(o => {
+    const pr = prices[o.sym], gap = pr ? (o.limit / pr - 1) * 100 : null;
+    return `<div class="pcard">
+      <div class="ph"><b>${BY[o.sym].name}</b><span class="tag ${o.side}">${o.side === "long" ? "롱" : "숏"}</span><span class="pill">지정가 · 교차 ${o.lev}x</span></div>
+      <div class="g3">
+        <div><small>지정가격</small><b>${px(o.sym, o.limit)}</b></div>
+        <div><small>현재가</small><b>${px(o.sym, pr)}</b></div>
+        <div><small>현재가 대비</small><b>${gap == null ? "-" : (gap >= 0 ? "+" : "") + gap.toFixed(2) + "%"}</b></div>
+        <div><small>주문 크기</small><b>${won(o.margin * o.lev)}</b></div>
+        <div><small>묶인 증거금</small><b>${won(o.margin + o.fee)}</b></div>
+        <div><small>익절/손절(%)</small><b>${o.tp > 0 ? o.tp : "-"} / ${o.sl > 0 ? o.sl : "-"}</b></div>
+      </div>
+      <div class="pact"><button class="btn" data-cancel="${o.id}" type="button">주문 취소</button></div>
+    </div>`;
+  }).join("");
+}
+function cancelOrder(id) {
+  const o = (S.orders || []).find(x => x.id === id); if (!o) return;
+  S.cash += o.margin + o.fee; S.orders = S.orders.filter(x => x.id !== id);
+  save(); queuePush(); render();
+}
+let tsPid = null;
+function openTpsl(pid) {
+  const p = S.positions.find(x => x.id === pid); if (!p) return;
+  tsPid = pid;
+  $("#tsInfo").textContent = BY[p.sym].name + " " + (p.side === "long" ? "롱" : "숏") + " " + p.lev + "x · 진입 " + px(p.sym, p.entry) + " · 현재 " + px(p.sym, prices[p.sym]);
+  $("#tsTp").value = p.tpP ? +p.tpP.toFixed(BY[p.sym].d) : ""; $("#tsSl").value = p.slP ? +p.slP.toFixed(BY[p.sym].d) : "";
+  tsHint(); $("#tsDlg").showModal();
+}
+function tsHint() {
+  const p = S.positions.find(x => x.id === tsPid); if (!p) return;
+  const roe = v => v > 0 ? ((dir(p) * (v / p.entry - 1) * p.lev) * 100).toFixed(1) + "%" : "";
+  const t = +$("#tsTp").value, l = +$("#tsSl").value;
+  $("#tsHint").textContent = [t > 0 ? "익절 시 수익률 약 " + roe(t) : "", l > 0 ? "손절 시 수익률 약 " + roe(l) : ""].filter(Boolean).join(" · ");
+}
+function saveTpsl(clear) {
+  const p = S.positions.find(x => x.id === tsPid); if (!p) return;
+  const cur = prices[p.sym];
+  const t = clear ? 0 : +$("#tsTp").value, l = clear ? 0 : +$("#tsSl").value;
+  if (cur && t > 0 && (p.side === "long" ? t <= cur : t >= cur)) return $("#tsHint").textContent = "익절가는 현재가보다 " + (p.side === "long" ? "높아야" : "낮아야") + " 해요.";
+  if (cur && l > 0 && (p.side === "long" ? l >= cur : l <= cur)) return $("#tsHint").textContent = "손절가는 현재가보다 " + (p.side === "long" ? "낮아야" : "높아야") + " 해요.";
+  p.tpP = t > 0 ? t : 0; p.slP = l > 0 ? l : 0;
+  $("#tsDlg").close(); save(); queuePush(); render();
+}
 function refill() {
   const today = dayKey(Date.now());
   S.refills = (S.refills || []).filter(d => d === today);
-  if (S.positions.length) return alert("포지션을 모두 정리한 뒤에 리필할 수 있어요.");
+  if (S.positions.length || (S.orders || []).length) return alert("포지션과 미체결 주문을 모두 정리한 뒤에 리필할 수 있어요.");
   if (S.cash >= CFG.START) return alert("현금이 이미 1억 이상이에요.");
   if (S.refills.length >= CFG.REFILLS_PER_DAY) return alert("오늘 리필은 " + CFG.REFILLS_PER_DAY + "번까지예요.");
   const add = CFG.START - S.cash;
@@ -607,20 +739,39 @@ function renderKpis() {
   $("#kpis").innerHTML = [
     ["총자산", won(e), "누적 투입 " + won(S.capital), ""],
     ["수익률", pct(r), "", cls(r)],
-    ["현금", won(S.cash), "", ""],
+    ["현금", won(S.cash), (S.orders || []).length ? "주문에 묶임 " + won(S.orders.reduce((a, o) => a + o.margin + o.fee, 0)) : "", ""],
     ["미실현 손익", won(u), "", cls(u)],
     ["실현 손익", won(S.realized), "", cls(S.realized)],
     ["청산 💀", S.liq + "회", "포지션 " + S.positions.length + "개", ""]
   ].map(k => `<div class="kpi"><div class="l">${k[0]}</div><div class="v ${k[3]}">${k[1]}</div><div class="s">${k[2]}</div></div>`).join("");
 }
+function tpslBtn(kind, p) {
+  const v = kind === "tp" ? p.tpP : p.slP, lab = kind === "tp" ? "익절" : "손절";
+  if (!v) return `<button class="tpbtn ${kind} none" type="button" data-tpsl="${p.id}"><span>${lab} 설정</span><small>＋</small></button>`;
+  const roe = dir(p) * (v / p.entry - 1) * p.lev * 100;
+  return `<button class="tpbtn ${kind}" type="button" data-tpsl="${p.id}"><span><small>${lab}</small> ${px(p.sym, v)}</span><small>${roe >= 0 ? "+" : ""}${roe.toFixed(1)}%</small></button>`;
+}
 function renderPos() {
   $("#posCount").textContent = S.positions.length ? S.positions.length + "개" : "";
-  if (!S.positions.length) { $("#posTbl").innerHTML = `<tr><td class="empty" style="text-align:center">열린 포지션이 없어요.</td></tr>`; return; }
-  $("#posTbl").innerHTML = `<thead><tr><th>종목</th><th>방향</th><th>배율</th><th>진입가</th><th>현재가</th><th>청산가</th><th>증거금</th><th>손익</th><th>수익률</th><th>익절/손절</th><th></th></tr></thead><tbody>` +
-    S.positions.map(p => {
-      const pr = prices[p.sym], u = pr ? upnl(p, pr) : 0, ro = u / p.margin;
-      return `<tr data-pid="${p.id}"><td data-l="종목">${BY[p.sym].name}</td><td data-l="방향"><span class="tag ${p.side}">${p.side === "long" ? "롱" : "숏"}</span> <small style="color:var(--muted)">교차</small></td><td data-l="배율">${p.lev}x</td><td data-l="진입가">${px(p.sym, p.entry)}</td><td data-l="현재가" data-f="mark">${px(p.sym, pr)}</td><td data-l="청산가" data-f="liq">${(() => { const l = liqPrice(p); return l ? px(p.sym, l) : "-"; })()}</td><td data-l="증거금(교차)">${won(p.margin)}</td><td data-l="손익" data-f="pnl" class="${cls(u)}">${won(u)}</td><td data-l="수익률" data-f="roe" class="${cls(ro)}">${pct(ro)}</td><td data-l="익절/손절" class="tpsl">${p.tpP ? px(p.sym, p.tpP) : "-"} / ${p.slP ? px(p.sym, p.slP) : "-"}</td><td class="act"><button class="btn red" data-close="${p.id}" type="button">청산</button></td></tr>`;
-    }).join("") + "</tbody>";
+  if (!S.positions.length) { $("#posTbl").innerHTML = `<div class="pempty">열린 포지션이 없어요.</div>`; return; }
+  $("#posTbl").innerHTML = S.positions.map(p => {
+    const pr = prices[p.sym], u = pr ? upnl(p, pr) : 0, ro = u / p.margin, l = liqPrice(p);
+    const dist = l && pr ? Math.abs(l / pr - 1) * 100 : null;
+    return `<div class="pcard" data-pid="${p.id}">
+      <div class="ph"><b>${BY[p.sym].name}</b><span class="tag ${p.side}">${p.side === "long" ? "롱" : "숏"}</span><span class="pill">교차 ${p.lev}x</span></div>
+      <div class="pnl"><div><small>미실현 손익</small><div class="big ${cls(u)}" data-f="pnl">${won(u)}</div></div><div class="roe ${cls(ro)}" data-f="roe">${pct(ro)}</div></div>
+      <div class="g3">
+        <div><small>진입가</small><b>${px(p.sym, p.entry)}</b></div>
+        <div><small>현재가</small><b data-f="mark">${px(p.sym, pr)}</b></div>
+        <div><small>청산가</small><b data-f="liq">${l ? px(p.sym, l) : "-"}</b></div>
+        <div><small>증거금(교차)</small><b>${won(p.margin)}</b></div>
+        <div><small>포지션 크기</small><b>${won(p.margin * p.lev)}</b></div>
+        <div><small>청산까지</small><b data-f="dist">${dist == null ? "-" : dist.toFixed(2) + "%"}</b></div>
+      </div>
+      <div class="tpsl">${tpslBtn("tp", p)}${tpslBtn("sl", p)}</div>
+      <div class="pact"><button class="btn red" data-close="${p.id}" type="button">시장가 청산</button></div>
+    </div>`;
+  }).join("");
 }
 function renderHis() {
   if (!S.history.length) { $("#hisTbl").innerHTML = `<tr><td class="empty" style="text-align:center">아직 거래가 없어요.</td></tr>`; return; }
@@ -650,11 +801,14 @@ function updateSymPrices() {
 }
 function updatePosLive() {
   for (const p of S.positions) {
-    const tr = document.querySelector('tr[data-pid="' + p.id + '"]');
-    if (!tr) { renderPos(); return; }
-    const pr = prices[p.sym], u = pr ? upnl(p, pr) : 0, ro = u / p.margin;
-    const set = (f, t, c) => { const el = tr.querySelector('[data-f="' + f + '"]'); if (el) { if (el.textContent !== t) el.textContent = t; if (c !== undefined) el.className = c; } };
-    set("mark", px(p.sym, pr)); { const l = liqPrice(p); set("liq", l ? px(p.sym, l) : "-"); } set("pnl", won(u), cls(u)); set("roe", pct(ro), cls(ro));
+    const card = document.querySelector('.pcard[data-pid="' + p.id + '"]');
+    if (!card) { renderPos(); return; }
+    const pr = prices[p.sym], u = pr ? upnl(p, pr) : 0, ro = u / p.margin, l = liqPrice(p);
+    const set = (f, t, c) => { const el = card.querySelector('[data-f="' + f + '"]'); if (el) { if (el.textContent !== t) el.textContent = t; if (c !== undefined) { const nc = (el.dataset.base || "") + c; if (el.className !== nc) el.className = nc; } } };
+    card.querySelector('[data-f="pnl"]').dataset.base = "big "; card.querySelector('[data-f="roe"]').dataset.base = "roe ";
+    set("mark", px(p.sym, pr)); set("liq", l ? px(p.sym, l) : "-");
+    set("dist", l && pr ? (Math.abs(l / pr - 1) * 100).toFixed(2) + "%" : "-");
+    set("pnl", won(u), cls(u)); set("roe", pct(ro), cls(ro));
   }
 }
 let rankT = 0;
@@ -662,7 +816,7 @@ function liveUpdate() {
   if (!S) return;
   if (processTick()) { render(); return; }
   renderKpis(); updatePosLive(); updateSymPrices(); updateMini(); updateChartHead(); preview();
-  if (Date.now() - rankT > 1000) { rankT = Date.now(); renderRank(); }
+  if (Date.now() - rankT > 1000) { rankT = Date.now(); renderRank(); if ((S.orders || []).length) renderOrders(); }
 }
 /* 거래소 체결가 실시간 연결 (끊기면 3초마다 REST 로 대신 읽음) */
 let wsPx = null, pxT = 0, dirty = false;
@@ -689,7 +843,7 @@ function renderWho() {
 
 function render() {
   if (!S) return;
-  renderWho(); renderKpis(); renderPos(); renderHis(); renderRank(); renderSyms(); preview(); updateMini(); updateChartHead();
+  renderWho(); renderKpis(); renderPos(); renderOrders(); renderHis(); renderRank(); renderSyms(); preview(); updateMini(); updateChartHead();
 }
 
 /* ================= 차트 · 시세 상단 ================= */
@@ -925,7 +1079,7 @@ function bind() {
   $("#bLong").onclick = () => { side = "long"; preview(); };
   $("#bShort").onclick = () => { side = "short"; preview(); };
   $("#lev").oninput = preview; $("#size").oninput = preview;
-  $("#reset").onclick = () => { $("#size").value = ""; $("#tp").value = ""; $("#sl").value = ""; $("#lev").value = 10; say("", true); preview(); };
+  $("#reset").onclick = () => { $("#lmt").value = ""; $("#size").value = ""; $("#tp").value = ""; $("#sl").value = ""; $("#lev").value = 10; say("", true); preview(); };
   $("#levChips").innerHTML = [1, 5, 10, 25, 50, 100].map(v => `<button class="chip" type="button" data-lev="${v}">${v}x</button>`).join("");
   $("#levChips").onclick = e => { const b = e.target.closest("[data-lev]"); if (b) { $("#lev").value = b.dataset.lev; preview(); } };
   $("#pctChips").innerHTML = [10, 25, 50, 75, 100].map(v => `<button class="chip" type="button" data-pct="${v}">${v}%</button>`).join("");
@@ -935,9 +1089,17 @@ function bind() {
     $("#size").value = Math.floor(maxSize * (+b.dataset.pct / 100) / 1e4); preview();
   };
   $("#go").onclick = openOrder;
+  $("#oMkt").onclick = () => { otype = "mkt"; preview(); };
+  $("#oLmt").onclick = () => { otype = "lmt"; if (!(+$("#lmt").value)) { const c = fillPrice(sel, side); if (c) $("#lmt").value = +c.toFixed(BY[sel].d); } preview(); };
+  $("#lmt").oninput = preview;
+  $("#lmtNow").onclick = () => { const c = prices[sel]; if (c) { $("#lmt").value = +c.toFixed(BY[sel].d); preview(); } };
+  $("#ordTbl").addEventListener("click", e => { const b = e.target.closest("[data-cancel]"); if (b) cancelOrder(b.dataset.cancel); });
+  $("#tsClose").onclick = () => $("#tsDlg").close();
+  $("#tsTp").oninput = tsHint; $("#tsSl").oninput = tsHint;
+  $("#tsSave").onclick = () => saveTpsl(false); $("#tsClear").onclick = () => saveTpsl(true);
   $("#closeAll").onclick = () => { if (!S.positions.length) return; if (!confirm("모든 포지션을 현재가로 정리할까요?")) return; for (const p of [...S.positions]) if (prices[p.sym]) closePos(p, prices[p.sym], "man"); save(); queuePush(); render(); };
   $("#refill").onclick = refill;
-  $("#posTbl").addEventListener("click", e => { const b = e.target.closest("[data-close]"); if (!b) return; const p = S.positions.find(x => x.id === b.dataset.close); if (p && prices[p.sym]) { closePos(p, prices[p.sym], "man"); save(); queuePush(); render(); } });
+  $("#posTbl").addEventListener("click", e => { const t = e.target.closest("[data-tpsl]"); if (t) { openTpsl(t.dataset.tpsl); return; } const b = e.target.closest("[data-close]"); if (!b) return; const p = S.positions.find(x => x.id === b.dataset.close); if (p && prices[p.sym]) { closePos(p, prices[p.sym], "man"); save(); queuePush(); render(); } });
   $("#who").addEventListener("click", e => { if (e.target.id === "logout") { if (confirm("이 기기에서 로그아웃할까요? (기록은 서버에 남아 있어요)")) { try { localStorage.removeItem(LS); } catch (x) {} location.reload(); } } });
   $("#dlgGo").onclick = login;
   $("#nick").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
@@ -955,7 +1117,7 @@ async function login() {
       if (!j.ok) { m.textContent = "이미 다른 기기에서 쓰는 닉네임이에요."; return; }
       if (!j.created) {
         const r = await fetch(CFG.BACKEND + "?action=state&nick=" + encodeURIComponent(nick) + "&key=" + KEY);
-        const s = await r.json(); if (s.ok && s.state) S = s.state;
+        const s = await r.json(); if (s.ok && s.state) { S = s.state; S.orders = S.orders || []; }
       }
     } catch (e) { m.textContent = "서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요."; return; }
   }
