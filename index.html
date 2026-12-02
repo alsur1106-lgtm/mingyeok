@@ -323,10 +323,12 @@
     .rate-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
     .rate-kpis{grid-template-columns:1fr 1fr}
     .rate-kpis .skpi .vl{font-size:19px}
+    .rate-kpis .skpi.big{grid-column:1/-1}
     .rate-row .rl{grid-column:1/-1}
     .rate-row .ra{font-size:16px}
     .rate-fill .rin{flex:1 1 130px}
   }
+  .rate-sub{margin-top:4px;font-size:11.5px;color:var(--muted-2)}
   .rate-sec{margin-top:16px;font-size:12px;font-weight:600;color:var(--txt-2)}
   .rate-sec small{margin-left:6px;font-weight:400;color:var(--muted-2)}
   .rate-more{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
@@ -4087,12 +4089,9 @@ function rateBoxHtml(d){
   return `<div class="rate-box" id="rateBox" data-name="${rateEsc(d.name)}">
     <div class="rate-h"><h3>💵 예상 수익</h3><span class="sub">이번 정산 기간 · 단가를 직접 입력하면 바로 계산돼요</span></div>
     <div class="rate-kpis">
-      <div class="skpi" style="--ac:#34c759"><div class="lb"><i></i>합계(수수료)</div><div class="vl" id="rateSum">–</div></div>
-      <div class="skpi" style="--ac:#0071e3"><div class="lb"><i></i>공급가액</div><div class="vl" id="rateSupply">–</div></div>
-      <div class="skpi" style="--ac:#ff9500"><div class="lb"><i></i>부가세(10%)</div><div class="vl" id="rateVat">–</div></div>
-      <div class="skpi" style="--ac:#5856d6"><div class="lb"><i></i>실 입금액(부가세 포함)</div><div class="vl" id="rateNet">–</div></div>
-      <div class="skpi" style="--ac:#8e8e93"><div class="lb"><i></i>근무일 평균</div><div class="vl" id="rateDay">–</div></div>
-      <div class="skpi" style="--ac:#8e8e93"><div class="lb"><i></i>배송 건당 평균</div><div class="vl" id="rateUnit">–</div></div>
+      <div class="skpi" style="--ac:#34c759"><div class="lb"><i></i>현재 누적 매출</div><div class="vl" id="rateSum">–</div></div>
+      <div class="skpi" style="--ac:#0071e3"><div class="lb"><i></i>평균 매출 (근무일당)</div><div class="vl" id="rateAvg">–</div></div>
+      <div class="skpi big" style="--ac:#5856d6"><div class="lb"><i></i>예상 입금액 (정산 끝까지)</div><div class="vl" id="rateProj">–</div><div class="rate-sub" id="rateProjSub"></div></div>
     </div>
     ${multi ? `<div class="rate-fill"><span class="lb">모든 라우트 같은 단가</span>
       <label class="rin"><input class="rate-in" id="rateAll" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 980"><span>원/건</span></label>
@@ -4127,12 +4126,14 @@ function rateRecalc(){
     const a = row.querySelector("[data-amt]");
     a.textContent = show ? (amt < 0 ? "−" + rateWon(-amt) : rateWon(amt)) : "–"; a.classList.toggle("zero", !show);
   });
-  const any = c.sum || c.ded;
-  const dw = Number(d.days_worked) || 0, dc = Number(d.delivery_completed) || 0;
+  const dw = Number(d.days_worked) || 0, any = c.sum > 0;
+  let plan = 0; try { plan = settleDayModel(d).filter(x => x.kind === "plan").length; } catch (e) {}
+  const avg = any && dw ? c.sum / dw : 0, proj = c.sum + avg * plan;
   const set = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
-  set("rateSum", any ? rateWon(c.sum) : "–"); set("rateSupply", any ? rateWon(c.supply) : "–");
-  set("rateVat", any ? rateWon(c.vat) : "–"); set("rateNet", any ? rateWon(c.net) : "–");
-  set("rateDay", any && dw ? rateWon(c.net / dw) : "–"); set("rateUnit", any && dc ? rateWon(c.net / dc) : "–");
+  set("rateSum", any ? rateWon(c.sum) : "–");
+  set("rateAvg", avg ? rateWon(avg) : "–");
+  set("rateProj", any ? rateWon(proj) : "–");
+  set("rateProjSub", any ? (plan ? `지금까지 ${dw}일 + 남은 예정 ${plan}일 × 평균 ${rateWon(avg)}` : `남은 예정 근무일이 없어 현재 누적과 같아요`) : "");
 }
 function rateStore(){
   const box = document.getElementById("rateBox"); if (!box) return;
