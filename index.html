@@ -3967,7 +3967,7 @@ function renderSettlePicker(){
   }));
 }
 const dotDate = v => String(v || "").slice(0, 10).replace(/-/g, ".");
-const isRankingExcluded = d => !!(d && (d.exclude_from_ranking || d.wave === "W2"));
+const isRankingExcluded = d => false;   /* 주간(WAVE2) 기사도 랭킹·배지에 포함 */
 function settleDrivers(){
   const list = (SETTLEMENT && Array.isArray(SETTLEMENT.drivers)) ? SETTLEMENT.drivers.slice() : [];
   return list.sort((a, b) => String(a.name).localeCompare(String(b.name), "ko"));
