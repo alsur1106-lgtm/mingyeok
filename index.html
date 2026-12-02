@@ -4038,6 +4038,7 @@ function renderSettleResult(){
   rateRecalc();
 }
 
+
 /* ---------- 💵 예상 수익 (단가 직접 입력 · 이 기기 브라우저에만 저장) ---------- */
 const RATE_LS = "gmdRates.v3";
 function rateLoad(){ try { return JSON.parse(localStorage.getItem(RATE_LS) || "{}") || {}; } catch (e) { return {}; } }
@@ -4061,6 +4062,7 @@ function rateUnits(route){
 /* 단가가 같은 묶음 이름 (야간 816은 A·B / C·D, 주간 816은 A·B / C / D, 나머지는 번호 하나가 한 묶음) */
 function rateGroup(day, num, ltr){
   if (!num) return ltr || "라우트";
+  if (num === "815" && day) return ltr ? "815 " + ltr : "815";
   if (num === "816") {
     if (!ltr) return "816";
     if (ltr === "A" || ltr === "B") return "816 A·B";
@@ -4084,6 +4086,10 @@ function rateSplit(d, l){
   const del = rateAlloc(Number(l.delivery) || 0, w), ret = day ? rateAlloc(Number(l.return_completed) || 0, w) : {};
   return Object.keys(w).map(g => ({ g, del: del[g] || 0, ret: ret[g] || 0, mixed: Object.keys(w).length > 1 }));
 }
+/* 주간(WAVE2) 라우트 기본 단가 (공개 단가) */
+const RATE_DEFAULT_DAY = { "815 C": 630, "815 D": 615, "816 A·B": 590, "816 C": 580, "816 D": 580 };
+const rateDefault = (d, key) => (rateIsDay(d) && String(key).split("|")[0] === "부산2") ? (RATE_DEFAULT_DAY[String(key).split("|")[1]] || 0) : 0;
+const ratePrice = (d, pr, key) => (+pr[key] || rateDefault(d, key));
 const rateKeyOf = (camp, g) => (camp || "") + "|" + g;
 /* 기사 한 명의 단가 묶음 목록 */
 function rateGroups(d){
@@ -4097,15 +4103,16 @@ function rateGroups(d){
 }
 /* 저장된 단가로 합계 계산 (화면·엑셀 공용) */
 function rateCompute(d, st){
-  const pr = (st && st.p) || {}; let qty = 0, sum = 0;
-  rateLogs(d).forEach(l => rateSplit(d, l).forEach(p => { qty += p.del + p.ret; sum += (p.del + p.ret) * (+pr[rateKeyOf(l.camp, p.g)] || 0); }));
-  return { qty, sum, inc: 0, perParcel: 0, fb: 0, fbN: 0, ret: 0, retN: 0, ded: 0, net: sum, supply: sum / 1.1, vat: sum / 1.1 * 0.1 };
+  const pr = (st && st.p) || {}; let qty = 0, sum = 0, fbN = 0;
+  rateLogs(d).forEach(l => { fbN += Number(l.freshbag) || 0; rateSplit(d, l).forEach(p => { qty += p.del + p.ret; sum += (p.del + p.ret) * ratePrice(d, pr, rateKeyOf(l.camp, p.g)); }); });
+  const fb = fbN * (+(st && st.fb) || 0); sum += fb;
+  return { qty, sum, inc: 0, perParcel: 0, fb, fbN, ret: 0, retN: 0, ded: 0, net: sum, supply: sum / 1.1, vat: sum / 1.1 * 0.1 };
 }
 function rateBoxHtml(d){
-  const st = rateLoad()[d.name] || {}, pr = st.p || {}, day = rateIsDay(d), G = rateGroups(d);
-  const rows = G.list.map(r => `<div class="rate-row" data-k="${rateEsc(r.key)}" data-q="${r.del + r.ret}">
+  const st = rateLoad()[d.name] || {}, pr = st.p || {}, day = rateIsDay(d), G = rateGroups(d), fbN = rateLogs(d).reduce((a, l) => a + (Number(l.freshbag) || 0), 0);
+  const rows = G.list.map(r => `<div class="rate-row" data-kind="p" data-k="${rateEsc(r.key)}" data-q="${r.del + r.ret}">
       <div class="rl"><b>${rateEsc((r.camp ? r.camp + " " : "") + r.g)}</b><small>${r.days.size}일 · 배송 ${fmt(r.del)}건${day && r.ret ? " · 반품 " + fmt(r.ret) + "건" : ""}</small></div>
-      <label class="rin"><input class="rate-in" type="text" inputmode="numeric" autocomplete="off" placeholder="단가" value="${pr[r.key] ? Number(pr[r.key]).toLocaleString("ko-KR") : ""}" aria-label="${rateEsc(r.g)} 단가"><span>원</span></label>
+      <label class="rin"><input class="rate-in" type="text" inputmode="numeric" autocomplete="off" placeholder="단가" value="${ratePrice(d, pr, r.key) ? Number(ratePrice(d, pr, r.key)).toLocaleString("ko-KR") : ""}" aria-label="${rateEsc(r.g)} 단가"><span>원</span></label>
       <div class="ra zero" data-amt>–</div></div>`).join("") || `<div class="rate-empty">이번 정산 기간에 배송 기록이 없어요</div>`;
   const notes = (day ? `<li>반품은 같은 라우트 단가로 계산돼요.</li>` : "")
     + (G.mixed ? `<li>한 라우트에 여러 구간이 섞인 날(예: 816 B·C·D)은 라우트 수대로 건수를 나눠 계산해서 조금 다를 수 있어요.</li>` : "");
@@ -4118,6 +4125,11 @@ function rateBoxHtml(d){
     </div>
     <div class="rate-sec">단가 입력 <small>건당 금액(원)을 적어요</small></div>
     <div class="rate-list">${rows}</div>
+    <div class="rate-sec">프레시백 회수 인센티브 <small>받는 경우에만 적어요</small></div>
+    <div class="rate-list"><div class="rate-row" data-kind="fb" data-q="${fbN}">
+      <div class="rl"><b>프레시백 회수</b><small>${fmt(fbN)}개</small></div>
+      <label class="rin"><input class="rate-in" type="text" inputmode="numeric" autocomplete="off" placeholder="개당 금액" value="${st.fb ? Number(st.fb).toLocaleString("ko-KR") : ""}" aria-label="프레시백 회수 인센티브"><span>원/개</span></label>
+      <div class="ra zero" data-amt>–</div></div></div>
     ${G.list.length > 1 ? `<div class="rate-fill"><span class="lb">전부 같은 단가</span>
       <label class="rin"><input class="rate-in" id="rateAll" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 980"><span>원</span></label>
       <button type="button" class="rate-btn pri" id="rateFill">빈 칸에 채우기</button></div>` : ""}
@@ -4126,8 +4138,12 @@ function rateBoxHtml(d){
   </div>`;
 }
 function rateRead(box){
-  const o = { p: {} };
-  box.querySelectorAll(".rate-row").forEach(row => { const v = rateNum(row.querySelector(".rate-in").value); if (v) o.p[row.dataset.k] = v; });
+  const o = { p: {} }, d = settleDrivers().find(x => x.name === box.dataset.name);
+  box.querySelectorAll(".rate-row").forEach(row => {
+    const v = rateNum(row.querySelector(".rate-in").value);
+    if (row.dataset.kind === "fb") { if (v) o.fb = v; return; }
+    if (v && v !== rateDefault(d, row.dataset.k)) o.p[row.dataset.k] = v;
+  });
   return o;
 }
 function rateRecalc(){
@@ -4150,7 +4166,7 @@ function rateRecalc(){
 function rateStore(){
   const box = document.getElementById("rateBox"); if (!box) return;
   const o = rateRead(box), all = rateLoad();
-  if (!Object.keys(o.p).length) delete all[box.dataset.name]; else all[box.dataset.name] = o;
+  if (!Object.keys(o.p).length && !o.fb) delete all[box.dataset.name]; else all[box.dataset.name] = o;
   rateSaveAll(all);
 }
 document.addEventListener("input", e => {
@@ -4168,41 +4184,50 @@ document.addEventListener("click", e => {
   if (e.target.closest("#rateFill")) {
     const v = rateNum(document.getElementById("rateAll").value);
     if (!v) return;
-    box.querySelectorAll(".rate-row .rate-in").forEach(i => { if (!rateNum(i.value)) i.value = v.toLocaleString("ko-KR"); });
+    box.querySelectorAll('.rate-row[data-kind="p"] .rate-in').forEach(i => { if (!rateNum(i.value)) i.value = v.toLocaleString("ko-KR"); });
     rateRecalc(); rateStore();
   } else if (e.target.closest("#rateClear")) {
     if (!confirm(box.dataset.name + " 님의 단가를 모두 지울까요?")) return;
-    box.querySelectorAll(".rate-in").forEach(i => { i.value = ""; });
-    rateRecalc(); rateStore();
+    const all = rateLoad(); delete all[box.dataset.name]; rateSaveAll(all);
+    const d = settleDrivers().find(x => x.name === box.dataset.name);
+    if (d) { box.outerHTML = rateBoxHtml(d); rateRecalc(); }
   }
 });
 /* 받으시는 정산 파일(위탁수수료 내역서)과 같은 모양의 시트 */
 function rateSheet(XLSX, d){
-  const st = rateLoad()[d.name] || {}, pr = st.p || {};
+  const st = rateLoad()[d.name] || {}, pr = st.p || {}, fbp = +st.fb || 0;
   const isDay = rateIsDay(d), type = isDay ? "주간" : "심야";
-  const A = [["구분", "Route", "배송일자", "캠프명", "배송유형\n(주간/심야)", "배송건수\n(파슬)", "반품\n(운송장)", "적용단가", "소계"]];
-  const F = {}, dt = l => String(l.date || "").slice(0, 10);
-  rateLogs(d).forEach(l => rateSplit(d, l).forEach(p => {
+  const A = [["구분", "Route", "배송일자", "캠프명", "배송유형\n(주간/심야)", "배송건수\n(파슬)", "반품\n(운송장)", "적용단가", "재사용포장재 회수 인센티브", "소계"]];
+  const F = {}, dt = l => String(l.date || "").slice(0, 10), logs = rateLogs(d);
+  logs.forEach(l => rateSplit(d, l).forEach(p => {
     if (!p.del && !p.ret) return;
-    const price = +pr[rateKeyOf(l.camp, p.g)] || 0;
-    A.push(["배송", p.g, dt(l), l.camp || "", type, p.del, p.ret, price, (p.del + p.ret) * price]);
-    F["I" + A.length] = "(F" + A.length + "+G" + A.length + ")*H" + A.length;
+    const price = ratePrice(d, pr, rateKeyOf(l.camp, p.g));
+    A.push(["배송", p.g, dt(l), l.camp || "", type, p.del, p.ret, price, 0, (p.del + p.ret) * price]);
+    F["J" + A.length] = "(F" + A.length + "+G" + A.length + ")*H" + A.length + "+I" + A.length;
   }));
-  const c = rateCompute(d, st), sumRow = A.length + 2, E = ["", "", "", "", "", "", ""];
+  if (fbp) {
+    const byDay = new Map();
+    logs.forEach(l => { const k = dt(l), v = byDay.get(k) || { camp: l.camp || "", q: 0 }; v.q += Number(l.freshbag) || 0; byDay.set(k, v); });
+    byDay.forEach((v, k) => { if (!v.q) return;
+      A.push(["재사용포장재 회수 인센티브", "", k, v.camp, type, 0, 0, 0, v.q * fbp, v.q * fbp]);
+      F["I" + A.length] = v.q + "*" + fbp; F["J" + A.length] = "I" + A.length;
+    });
+  }
+  const c = rateCompute(d, st), sumRow = A.length + 2, E = ["", "", "", "", "", "", "", ""];
+  const col = i => A.slice(1).reduce((a, r) => a + (+r[i] || 0), 0);
   A.push(["인센티브"].concat(E, [0]));
-  A.push(["합계", "", "", "", "", c.qty ? A.slice(1).reduce((a, r) => a + (+r[5] || 0), 0) : 0, A.slice(1).reduce((a, r) => a + (+r[6] || 0), 0), "", c.sum]);
-  ["F", "G", "I"].forEach(col => { F[col + sumRow] = "SUM(" + col + "1:" + col + (sumRow - 1) + ")"; });
-  A.push(["위탁수수료 합계", "", "", "", "", "", "공급가액", "부가세(10%)", "실 입금액"]);
+  A.push(["합계", "", "", "", "", col(5), col(6), "", col(8), c.sum]);
+  ["F", "G", "I", "J"].forEach(cl => { F[cl + sumRow] = "SUM(" + cl + "1:" + cl + (sumRow - 1) + ")"; });
+  A.push(["위탁수수료 합계", "", "", "", "", "", "", "공급가액", "부가세(10%)", "실 입금액"]);
   const fr = A.length + 1;
-  A.push(["", "", "", "", "", "", c.supply, c.vat, c.net]);
+  A.push(["", "", "", "", "", "", "", c.supply, c.vat, c.net]);
   const ws = XLSX.utils.aoa_to_sheet(A);
   Object.keys(F).forEach(addr => { const cell = ws[addr] || (ws[addr] = { t: "n", v: 0 }); cell.f = F[addr]; cell.t = "n"; });
   const put = (addr, f, v) => { ws[addr] = { t: "n", f: f, v: v }; };
-  put("G" + fr, "I" + fr + "/1.1", c.supply); put("H" + fr, "G" + fr + "*10%", c.vat); put("I" + fr, "SUM(I" + sumRow + ":I" + (fr - 2) + ")", c.net);
-  ws["!cols"] = [{wch:24},{wch:12},{wch:12},{wch:8},{wch:12},{wch:12},{wch:12},{wch:13},{wch:13}];
+  put("H" + fr, "J" + fr + "/1.1", c.supply); put("I" + fr, "H" + fr + "*10%", c.vat); put("J" + fr, "SUM(J" + sumRow + ":J" + (fr - 2) + ")", c.net);
+  ws["!cols"] = [{wch:24},{wch:12},{wch:12},{wch:8},{wch:12},{wch:12},{wch:12},{wch:13},{wch:16},{wch:13}];
   return ws;
 }
-
 /* ---------- 정산 주기 달력 (26일 ~ 다음 달 25일) ---------- */
 const SETTLE_WD = ["일", "월", "화", "수", "목", "금", "토"];
 const isoDate = t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
