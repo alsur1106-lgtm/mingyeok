@@ -1468,7 +1468,7 @@
   "period_start": "2026-11-26",
   "period_end": "2026-12-25",
   "last_aggregated_date": "2026-12-02",
-  "updated": "12-02 07:20 KST · 12/02 야간(W1) 집계 반영",
+  "updated": "12-02 22:05 KST · 12/02 주간(W2) 마감 반영",
   "drivers": [
    {
     "name": "김대원",
@@ -1523,10 +1523,10 @@
    },
    {
     "name": "김동진",
-    "delivery_completed": 990,
-    "freshbag_collected": 196,
-    "return_completed": 95,
-    "days_worked": 4,
+    "delivery_completed": 1260,
+    "freshbag_collected": 244,
+    "return_completed": 120,
+    "days_worked": 5,
     "wave": "W2",
     "exclude_from_ranking": true,
     "id": "djk5961",
@@ -1562,6 +1562,14 @@
       "delivery": 249,
       "freshbag": 47,
       "return_completed": 30
+     },
+     {
+      "date": "2026-12-02",
+      "camp": "부산2",
+      "route": "816D",
+      "delivery": 270,
+      "freshbag": 48,
+      "return_completed": 25
      }
     ]
    },
@@ -2585,10 +2593,10 @@
    },
    {
     "name": "이용인",
-    "delivery_completed": 2211,
-    "freshbag_collected": 455,
-    "return_completed": 196,
-    "days_worked": 5,
+    "delivery_completed": 2762,
+    "freshbag_collected": 574,
+    "return_completed": 221,
+    "days_worked": 6,
     "wave": "W2",
     "exclude_from_ranking": true,
     "id": "floweer12",
@@ -2632,6 +2640,14 @@
       "delivery": 437,
       "freshbag": 85,
       "return_completed": 36
+     },
+     {
+      "date": "2026-12-02",
+      "camp": "부산2",
+      "route": "815C·D",
+      "delivery": 551,
+      "freshbag": 119,
+      "return_completed": 25
      }
     ]
    },
@@ -2707,10 +2723,10 @@
    },
    {
     "name": "이준석",
-    "delivery_completed": 1543,
-    "freshbag_collected": 274,
-    "return_completed": 132,
-    "days_worked": 4,
+    "delivery_completed": 2083,
+    "freshbag_collected": 353,
+    "return_completed": 168,
+    "days_worked": 5,
     "wave": "W2",
     "exclude_from_ranking": true,
     "id": "wnsel3033",
@@ -2746,6 +2762,14 @@
       "delivery": 439,
       "freshbag": 63,
       "return_completed": 32
+     },
+     {
+      "date": "2026-12-02",
+      "camp": "부산2",
+      "route": "816A·B",
+      "delivery": 540,
+      "freshbag": 79,
+      "return_completed": 36
      }
     ]
    },
@@ -2802,10 +2826,10 @@
    },
    {
     "name": "정보혜",
-    "delivery_completed": 982,
-    "freshbag_collected": 187,
-    "return_completed": 68,
-    "days_worked": 4,
+    "delivery_completed": 1308,
+    "freshbag_collected": 249,
+    "return_completed": 86,
+    "days_worked": 5,
     "wave": "W2",
     "exclude_from_ranking": true,
     "id": "seren2024",
@@ -2841,6 +2865,14 @@
       "delivery": 223,
       "freshbag": 51,
       "return_completed": 11
+     },
+     {
+      "date": "2026-12-02",
+      "camp": "부산2",
+      "route": "816C",
+      "delivery": 326,
+      "freshbag": 62,
+      "return_completed": 18
      }
     ]
    },
@@ -3108,7 +3140,7 @@
     ]
    }
   ],
-  "note": "김해1 야간 311·410 기사(안준상·김대원·김영근·정성민·김준표) 추가. 11/26~28은 카톡 Daily 완료 보고(완료·프레시백), 11/29는 완료=어드민 전산·프레시백=카톡, 11/30은 어드민 전산 수치. 11/30 주간(W2)은 어드민 라우트별 현황(완료·반품) + 22:01 라이브 프레시백 회수로 집계. 주간(WAVE2) 기사는 랭킹·배지에서 제외(exclude_from_ranking). 12/01 야간(W1)은 어드민 라우트별 현황(07:17 조회, 07:04 스냅샷과 동일) 완료·프레시백 회수로 집계, 배정은 12/01 퀵플렉스 스케줄 업무라우트 기준(김해1은 311·410·418·420 전체). 혼재 줄 816A02·816B01(윤성희)+816C01·816D01(김범주) 414·프백32는 서브라우트 2:2로 분할(윤성희 207/16, 김범주 207/16). 12/01 주간(W2)은 12/02 00:01 어드민 라우트별 현황으로 완료·반품을 읽고, 프레시백 회수는 조회 시점에 열이 '-'로 비어 있어 당일 22:00 라이브 스냅샷(85/63/51/47)으로 집계했다. 배정은 12/01 스케줄(이용인 815C·D, 이준석 816A·B, 정보혜 816C, 김동진 816D)이며 혼재 줄은 없었다. 12/02 야간(W1)은 어드민 라우트별 현황(07:17 조회, 07:10 스냅샷과 동일) 완료·프레시백 회수로 집계했다. 배정은 12/02 퀵플렉스 스케줄 업무라우트(엑셀 다운로드) 기준이며 20개 라우트 줄 전부 한 기사 단독 배정이라 혼재 분할·미배정 없음(20명 출근, 20줄). 부산1 류우준 102A·C·D/이재종 102B, 부산3 김민수는 405C·D 담당.",
+  "note": "김해1 야간 311·410 기사(안준상·김대원·김영근·정성민·김준표) 추가. 11/26~28은 카톡 Daily 완료 보고(완료·프레시백), 11/29는 완료=어드민 전산·프레시백=카톡, 11/30은 어드민 전산 수치. 11/30 주간(W2)은 어드민 라우트별 현황(완료·반품) + 22:01 라이브 프레시백 회수로 집계. 주간(WAVE2) 기사는 랭킹·배지에서 제외(exclude_from_ranking). 12/01 야간(W1)은 어드민 라우트별 현황(07:17 조회, 07:04 스냅샷과 동일) 완료·프레시백 회수로 집계, 배정은 12/01 퀵플렉스 스케줄 업무라우트 기준(김해1은 311·410·418·420 전체). 혼재 줄 816A02·816B01(윤성희)+816C01·816D01(김범주) 414·프백32는 서브라우트 2:2로 분할(윤성희 207/16, 김범주 207/16). 12/01 주간(W2)은 12/02 00:01 어드민 라우트별 현황으로 완료·반품을 읽고, 프레시백 회수는 조회 시점에 열이 '-'로 비어 있어 당일 22:00 라이브 스냅샷(85/63/51/47)으로 집계했다. 배정은 12/01 스케줄(이용인 815C·D, 이준석 816A·B, 정보혜 816C, 김동진 816D)이며 혼재 줄은 없었다. 12/02 야간(W1)은 어드민 라우트별 현황(07:17 조회, 07:10 스냅샷과 동일) 완료·프레시백 회수로 집계했다. 배정은 12/02 퀵플렉스 스케줄 업무라우트(엑셀 다운로드) 기준이며 20개 라우트 줄 전부 한 기사 단독 배정이라 혼재 분할·미배정 없음(20명 출근, 20줄). 부산1 류우준 102A·C·D/이재종 102B, 부산3 김민수는 405C·D 담당. 12/02 주간(W2)은 어드민 라우트별 현황(22:03 조회, 22:00 스냅샷과 동일) 완료·프레시백 회수·반품 회수로 집계했다. 배정은 12/02 퀵플렉스 스케줄(12.02 수) 기준이며 이용인 815C·D, 이준석 816A·B, 정보혜 816C, 김동진 816D, 성현경·박현주는 휴무. 네 라우트 줄 모두 한 기사 단독 배정이라 혼재 분할 없음(합계 완료 1687 · 프레시백 308 · 반품 104).",
   "past_schedule": {
    "2026-11-26": {
     "김동진": {
@@ -3570,7 +3602,7 @@
     }
    }
   },
-  "last_aggregated_date_w2": "2026-12-01"
+  "last_aggregated_date_w2": "2026-12-02"
  },
  "daytime": {
   "2026-12-01": {
