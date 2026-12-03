@@ -4163,6 +4163,7 @@ function renderSettleResult(){
 
 
 
+
 /* ---------- 💵 예상 수익 (단가 직접 입력 · 이 기기 브라우저에만 저장) ---------- */
 const RATE_LS = "gmdRates.v3";
 function rateLoad(){ try { return JSON.parse(localStorage.getItem(RATE_LS) || "{}") || {}; } catch (e) { return {}; } }
@@ -4211,10 +4212,11 @@ function rateSplit(d, l, st){
   rateUnits(l.route).forEach(([n, t]) => { const g = rateGroup(day, n, t); w[g] = (w[g] || 0) + 1; });
   const gs = Object.keys(w), ov = st && st.sp && st.sp[rateSpKey(l)];
   let del, wr = w;
-  if (gs.length > 1 && ov && gs.slice(0, -1).some(g => ov[g] != null)) {
-    del = {}; let left = total;
-    gs.slice(0, -1).forEach(g => { const v = Math.min(Math.max(+ov[g] || 0, 0), left); del[g] = v; left -= v; });
-    del[gs[gs.length - 1]] = left; wr = {}; gs.forEach(g => { wr[g] = del[g]; });
+  if (gs.length > 1 && ov && gs.some(g => ov[g] != null)) {
+    del = {}; let left = total; const free = [];
+    gs.forEach(g => { if (ov[g] != null) { del[g] = Math.max(+ov[g] || 0, 0); left -= del[g]; } else free.push(g); });
+    if (free.length) { const fw = {}; free.forEach(g => { fw[g] = w[g]; }); const a = rateAlloc(Math.max(left, 0), fw); free.forEach(g => { del[g] = a[g]; }); }
+    wr = {}; gs.forEach(g => { wr[g] = del[g]; });
     if (!gs.some(g => wr[g] > 0)) wr = w;
   } else del = rateAlloc(total, w);
   const ret = day ? rateAlloc(Number(l.return_completed) || 0, wr) : {};
@@ -4227,7 +4229,7 @@ const ratePrice = (d, pr, key) => (+pr[key] || rateDefault(d, key));
 const RATE_ADD = 20, RATE_FB = 100;   /* 프레시백 회수 인센: 단가에 건당 +20원 · 프레시백 개당 100원 */
 /* 단가에 붙는 회수 인센: 주간 = 프레시백 회수한 날 +20 자동, 야간 = 라우트별로 직접 적은 금액 */
 const rateAddFor = (d, st, key, l) => rateIsDay(d) ? rateAddOf(l) : (+((st && st.ai) || {})[key] || 0);
-const rateAddOf = l => ((Number(l.freshbag) || 0) > 0 ? RATE_ADD : 0);
+const rateAddOf = l => RATE_ADD;   /* 주간: 회수 인센은 프레시백 0개인 날도 항상 +20 (배송·반품 단가 모두) */
 const rateKeyOf = (camp, g) => (camp || "") + "|" + g;
 /* 기사 한 명의 단가 묶음 목록 */
 function rateGroups(d, st){
@@ -4254,7 +4256,7 @@ function rateBoxHtml(d){
       <div class="ra zero" data-amt>–</div>
       ${day ? "" : `<label class="rin sm rate-ai"><span class="pre">회수 인센 +</span><input class="rate-in ai-in" type="text" inputmode="numeric" autocomplete="off" placeholder="안 받으면 비워요" value="${(st.ai && st.ai[r.key]) ? Number(st.ai[r.key]).toLocaleString("ko-KR") : ""}" aria-label="${rateEsc(r.g)} 회수 인센티브"><span>원/건</span></label>`}</div>`).join("") || `<div class="rate-empty">이번 정산 기간에 배송 기록이 없어요</div>`;
   const notes = (day ? `<li>주간 단가는 정해져 있어서 입력 없이 바로 계산돼요. 반품도 같은 라우트 단가예요.</li>` : "")
-    + (G.mixed ? `<li>여러 구간을 섞어 탄 날은 위에 건수를 적으면 정확하게 계산돼요. 안 적으면 라우트 수대로 나눠 계산해서 조금 다를 수 있어요.</li>` : "");
+    + (G.mixed ? `<li>여러 라우트를 섞어 탄 날은 「섞여 탄 날」에 라우트별 건수를 적으면 정확하게 계산돼요. 안 적으면 라우트 수대로 나눠서 조금 다를 수 있어요.</li>` : "");
   return `<div class="rate-box" id="rateBox" data-name="${rateEsc(d.name)}">
     <div class="rate-h"><h3>💵 예상 수익</h3><span class="sub">라우트마다 단가를 적으면 바로 계산돼요</span></div>
     <div class="rate-kpis">
@@ -4274,22 +4276,23 @@ function rateBoxHtml(d){
       <label class="rin"><input class="rate-in" id="rateAll" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 980"><span>원</span></label>
       <button type="button" class="rate-btn pri" id="rateFill">빈 칸에 채우기</button></div>` : ""}
     <div style="margin-top:8px"><button type="button" class="rate-btn" id="rateClear">단가 모두 지우기</button></div>
-    <ul class="rate-note">${notes}${day ? `<li>프레시백을 회수한 날은 단가에 건당 +${RATE_ADD}원 인센티브가 자동으로 더해져요.</li>` : `<li>회수 인센티브는 받는 라우트에만 「회수 인센 +」 칸에 적어요 (예: 20 → 단가 1,000원이 1,020원). 안 받으면 비워요.</li>`}<li>입력한 단가는 이 기기에만 저장되고 사이트에는 올라가지 않아요.</li><li>공급가액·부가세는 「전체 내용 내려받기」 엑셀에서 확인해요.</li></ul>
+    <ul class="rate-note">${notes}${day ? `<li>회수 인센티브 +${RATE_ADD}원은 프레시백이 0개인 날도 배송·반품 단가에 항상 더해져요.</li>` : `<li>회수 인센티브는 받는 라우트에만 「회수 인센 +」 칸에 적어요 (예: 20 → 단가 1,000원이 1,020원). 안 받으면 비워요.</li>`}<li>입력한 단가는 이 기기에만 저장되고 사이트에는 올라가지 않아요.</li><li>공급가액·부가세는 「전체 내용 내려받기」 엑셀에서 확인해요.</li></ul>
   </div>`;
 }
 /* 섞여 탄 날 목록 (구간별 건수 직접 입력) */
+function rateSpSum(sp, total){ const s = sp.reduce((a, p) => a + p.del, 0); return s === total ? "합계 맞아요" : `⚠ 적은 합계 ${fmt(s)}건 (총 ${fmt(total)}건과 달라요)`; }
 function rateSpHtml(d, st){
   const rows = [];
   rateLogs(d).forEach(l => {
     const sp = rateSplit(d, l, st); if (sp.length < 2) return;
     const ov = (st.sp && st.sp[rateSpKey(l)]) || {}, total = Number(l.delivery) || 0;
-    const ins = sp.slice(0, -1).map(p => `<label class="rin sm"><span class="pre">${rateEsc(p.g)}</span><input class="rate-in sp-in" type="text" inputmode="numeric" autocomplete="off" placeholder="${p.del}" value="${ov[p.g] != null ? ov[p.g] : ""}" data-g="${rateEsc(p.g)}" aria-label="${rateEsc(p.g)} 건수"><span>건</span></label>`).join("");
+    const ins = sp.map(p => `<label class="rin sm"><span class="pre">${rateEsc(p.g)}</span><input class="rate-in sp-in" type="text" inputmode="numeric" autocomplete="off" placeholder="${p.del}" value="${ov[p.g] != null ? ov[p.g] : ""}" data-g="${rateEsc(p.g)}" aria-label="${rateEsc(p.g)} 건수"><span>건</span></label>`).join("");
     rows.push(`<div class="sp-row" data-sk="${rateEsc(rateSpKey(l))}">
-      <div class="rl"><b>${String(l.date).slice(5).replace("-", "/")} · ${rateEsc(l.route)}</b><small>총 ${fmt(total)}건 · <span data-rest>${rateEsc(sp[sp.length - 1].g)} ${fmt(sp[sp.length - 1].del)}건</span></small></div>
+      <div class="rl"><b>${String(l.date).slice(5).replace("-", "/")} · ${rateEsc(l.route)}</b><small>총 ${fmt(total)}건 · <span data-rest>${rateSpSum(sp, total)}</span></small></div>
       <div class="sp-ins">${ins}</div></div>`);
   });
   if (!rows.length) return "";
-  return `<div class="rate-sec">섞여 탄 날 <small>구간별 건수를 알면 적어주세요 (비우면 자동으로 나눠요)</small></div><div class="rate-list">${rows.join("")}</div>`;
+  return `<div class="rate-sec">섞여 탄 날 <small>각 라우트 건수를 적어주세요 (예: 815C 12건 · 815D 8건). 비우면 자동으로 나눠요</small></div><div class="rate-list">${rows.join("")}</div>`;
 }
 function rateRead(box){
   const o = { p: {} }, d = settleDrivers().find(x => x.name === box.dataset.name);
@@ -4318,8 +4321,8 @@ function rateRecalc(){
   const logs = rateLogs(d);
   box.querySelectorAll(".sp-row").forEach(row => {
     const l = logs.find(x => rateSpKey(x) === row.dataset.sk); if (!l) return;
-    const sp = rateSplit(d, l, st), last = sp[sp.length - 1], e = row.querySelector("[data-rest]");
-    if (e) e.textContent = `${last.g} ${fmt(last.del)}건`;
+    const sp = rateSplit(d, l, st), e = row.querySelector("[data-rest]");
+    if (e) e.textContent = rateSpSum(sp, Number(l.delivery) || 0);
   });
   box.querySelectorAll(".rate-row").forEach(row => {
     const inp = row.querySelector(".rate-in"), v = inp ? rateNum(inp.value) : (+row.dataset.price || 0), a = row.querySelector("[data-amt]");
