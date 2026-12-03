@@ -382,6 +382,16 @@
   .rate-row .rate-ai{grid-column:1/-1!important;height:42px;width:100%}
   .rate-row .rate-ai input{min-width:0}
   .rate-fix small{font-size:12px;color:var(--blue)}
+  /* ---------- 정산 주기 넘겨보기 ---------- */
+  .settle-head .cycle{gap:6px;padding:4px 6px}
+  .settle-head .cycle .cyc-txt{padding:0 4px;white-space:nowrap}
+  .settle-head .cycle .cyc-now{white-space:nowrap}
+  @media (max-width:520px){ .settle-head .cycle .cyc-lb{display:none} .settle-head .cycle{flex-wrap:nowrap} }
+  .settle-head .cycle .cyc-nav{width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:var(--txt);font:inherit;font-size:19px;line-height:1;
+    cursor:pointer;display:grid;place-items:center;padding:0 0 2px}
+  .settle-head .cycle .cyc-nav:hover:not(:disabled){background:rgba(0,0,0,.06)}
+  .settle-head .cycle .cyc-nav:disabled{opacity:.22;cursor:default}
+  .settle-head .cycle .cyc-now{border:0;border-radius:999px;background:var(--blue);color:#fff;font:inherit;font-size:12px;font-weight:600;padding:5px 11px;margin-left:2px;cursor:pointer}
   /* ---------- 💰 정산 엑셀 내려받기 · 정산 주기 달력 ---------- */
   .settle-actions{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
   .settle-actions .hint{font-size:11.5px;color:var(--muted-2);letter-spacing:-.01em}
@@ -3746,6 +3756,7 @@ function setWave(w){
 /* ---------- 화면 전환: 실시간 / 랭킹 / 정산 ---------- */
 function applyView(){
   const v = state.view;
+  if (v !== "settle" && typeof SETTLE_LIVE !== "undefined" && SETTLE_LIVE) settleBackToLive(true);
   ["live", "rank", "settle", "sched", "teams"].forEach(k => {
     const el = document.getElementById(k + "View");
     if (el) el.hidden = (k !== v);
@@ -4775,14 +4786,74 @@ async function settleDownload(btn){
     settleLabel(btn, "엑셀 생성 실패 — 다시 눌러 주세요", 3200);
   }
 }
+/* ---------- 정산 주기 넘겨보기 (지난 달 조회 · 엑셀) ---------- */
+let SETTLE_LIVE = null;          /* 지난 주기를 보는 동안 '이번 주기' 원본을 보관 */
+let SETTLE_IDX = [];             /* settlements/index.json 의 지난 주기 목록 */
+const SETTLE_CACHE = {};
+const SETTLE_NAV_STATE = { busy: false };
+async function settleLoadIndex(){
+  try {
+    const r = await fetch("settlements/index.json?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) return;
+    const j = await r.json();
+    SETTLE_IDX = (j && Array.isArray(j.periods)) ? j.periods.filter(p => p && p.start && p.file) : [];
+    renderSettlement();
+  } catch (e) { /* 파일이 아직 없으면 조용히 무시 */ }
+}
+function settlePeriods(){
+  const live = SETTLE_LIVE || SETTLEMENT || {};
+  const arr = SETTLE_IDX.filter(p => p.start !== live.period_start).map(p => ({ start: p.start, end: p.end, file: p.file }));
+  if (live.period_start) arr.push({ start: live.period_start, end: live.period_end, live: true });
+  return arr.sort((x, y) => String(x.start).localeCompare(String(y.start)));
+}
+function settleBackToLive(quiet){
+  if (!SETTLE_LIVE) return;
+  SETTLEMENT = SETTLE_LIVE; SETTLE_LIVE = null;
+  if (!quiet) renderSettlement();
+  try { renderRank(); renderCampCards(); } catch (e) {}
+}
+async function settleGoto(start){
+  if (SETTLE_NAV_STATE.busy) return;
+  const cur = SETTLE_LIVE || SETTLEMENT || {}, target = settlePeriods().find(p => p.start === start);
+  if (!target) return;
+  if (target.live) { settleBackToLive(false); return; }
+  SETTLE_NAV_STATE.busy = true;
+  try {
+    let obj = SETTLE_CACHE[start];
+    if (!obj) {
+      const r = await fetch(target.file + "?t=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) throw new Error("load");
+      obj = await r.json(); SETTLE_CACHE[start] = obj;
+    }
+    if (!SETTLE_LIVE) SETTLE_LIVE = SETTLEMENT;
+    SETTLEMENT = obj;
+    try { renderRank(); renderCampCards(); } catch (e) {}
+    renderSettlement();
+  } catch (e) {
+    const c = document.getElementById("settleCycle");
+    if (c) { const m = document.createElement("span"); m.className = "nx"; m.textContent = "불러오지 못했어요"; c.appendChild(m); setTimeout(() => m.remove(), 2200); }
+  }
+  SETTLE_NAV_STATE.busy = false;
+}
 function renderSettlement(){
-  const s = SETTLEMENT || {};
+  const s = SETTLEMENT || {}, list = settlePeriods(), at = list.findIndex(p => p.start === s.period_start);
+  const prev = at > 0 ? list[at - 1] : null, next = (at >= 0 && at < list.length - 1) ? list[at + 1] : null, past = !!SETTLE_LIVE;
   const cycle = document.getElementById("settleCycle");
   if (cycle) cycle.innerHTML =
-    `정산 주기 <b>${dotDate(s.period_start) || "–"} ~ ${dotDate(s.period_end) || "–"}</b><span class="nx">· 다음 주기부터 매월 26일~25일</span>`;
+    `<button type="button" class="cyc-nav" data-go="${prev ? prev.start : ""}" aria-label="이전 정산 주기"${prev ? "" : " disabled"}>‹</button>`
+    + `<span class="cyc-txt"><span class="cyc-lb">정산 주기 </span><b>${dotDate(s.period_start) || "–"} ~ ${dotDate(s.period_end) || "–"}</b></span>`
+    + `<button type="button" class="cyc-nav" data-go="${next ? next.start : ""}" aria-label="다음 정산 주기"${next ? "" : " disabled"}>›</button>`
+    + (past ? `<button type="button" class="cyc-now" data-go="${(list.find(p => p.live) || {}).start || ""}">이번 주기로</button>` : "");
   renderSettlePicker();
   renderSettleResult();
 }
+(function(){
+  const box = document.getElementById("settleCycle");
+  if (box) box.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-go]");
+    if (b && b.dataset.go && !b.disabled) settleGoto(b.dataset.go);
+  });
+})();
 document.getElementById("settleResult").addEventListener("click", e => {
   const btn = e.target.closest("#settleXlsBtn");
   if (btn) settleDownload(btn);
@@ -6544,11 +6615,14 @@ async function mergeRemote(){
       }
     }
     if (remote.settlement && typeof remote.settlement === "object"
-        && JSON.stringify(remote.settlement) !== JSON.stringify(SETTLEMENT)) {
-      SETTLEMENT = remote.settlement;
-      renderSettlement();
-      renderRank();
-      renderCampCards();
+        && JSON.stringify(remote.settlement) !== JSON.stringify(SETTLE_LIVE || SETTLEMENT)) {
+      if (SETTLE_LIVE) { SETTLE_LIVE = remote.settlement; }
+      else {
+        SETTLEMENT = remote.settlement;
+        renderSettlement();
+        renderRank();
+        renderCampCards();
+      }
     }
   } catch (e) { /* file:// 로 열면 조용히 무시 */ }
 }
@@ -6557,6 +6631,7 @@ readUrl();
 renderAll();
 renderSettlement();
 renderRank();
+settleLoadIndex();
 document.querySelectorAll("#waveSeg button").forEach(b => {
   b.addEventListener("click", () => { if (b.dataset.wave !== state.wave) setWave(b.dataset.wave); });
 });
