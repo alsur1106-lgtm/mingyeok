@@ -419,6 +419,46 @@
   .cal-foot{display:flex;gap:6px 14px;flex-wrap:wrap;padding:9px 16px 11px;border-top:1px solid var(--line-2);
     background:#fbfbfd;font-size:11px;color:var(--muted-2);font-variant-numeric:tabular-nums}
 
+  /* ---------- 🏅 등급 랭킹 ---------- */
+  .tier-b{display:inline-flex;width:20px;height:20px;vertical-align:-5px;margin-right:3px;flex:0 0 auto}
+  .tier-b svg{width:100%;height:100%;display:block;overflow:visible}
+  .tier-b.sm{width:26px;height:26px;margin:0}
+  .tier-b.big{width:28px;height:28px;margin-right:4px;vertical-align:-8px}
+  .tier-b.xl{width:38px;height:38px;margin:0}
+  .t-challenger{--tc:#c9921a}.t-grandmaster{--tc:#c42b36}.t-master{--tc:#7b3cc4}.t-diamond{--tc:#2f66cf}.t-emerald{--tc:#1b8a4f}
+  .t-platinum{--tc:#23948e}.t-gold{--tc:#b9801a}.t-silver{--tc:#6f7b89}.t-bronze{--tc:#8a5230}.t-iron{--tc:#6a6360}
+  .tier-rank{max-width:760px}
+  .tr-top{display:flex;flex-direction:column;gap:12px}
+  .tr-legend{display:flex;flex-wrap:wrap;gap:6px}
+  .tr-lg{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 10px 0 4px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12.5px;font-weight:600;color:var(--tc)}
+  .tr-lg .tier-b{width:24px;height:24px;margin:0}
+  .tr-lg small{font-weight:400;font-size:11px;color:var(--muted-2)}
+  .tr-search input{width:100%;height:42px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;font-size:14.5px;background:#fff;outline:none}
+  .tr-search input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,113,227,.15)}
+  .tr-tier{margin-top:22px}
+  .tr-tier>header{display:flex;align-items:center;gap:10px;padding:0 2px 9px}
+  .tr-tier>header h3{margin:0;font-size:17px;font-weight:700;letter-spacing:-.02em;color:var(--tc)}
+  .tr-tier>header small{color:var(--muted-2);font-size:12px;margin-left:2px}
+  .tr-tier ol{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden;box-shadow:var(--card-shadow)}
+  .tr-row{display:grid;grid-template-columns:50px minmax(0,1fr) auto 56px;align-items:center;gap:8px;padding:11px 14px;border-top:1px solid var(--line);cursor:pointer;outline:none}
+  .tr-row:first-child{border-top:0}
+  .tr-row:hover,.tr-row:focus-visible{background:#f7f7f9}
+  .tr-row .rk{font-size:17px;font-weight:700;color:var(--tc);font-variant-numeric:tabular-nums}
+  .tr-row .rk small{font-size:12px;font-weight:500;margin-left:1px}
+  .tr-row .who{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+  .tr-row .nm{font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--txt)}
+  .tr-row .tag{font-style:normal;font-size:10.5px;font-weight:600;padding:2px 6px;border-radius:6px;background:#f0f0f3;color:var(--muted-2);white-space:nowrap}
+  .tr-row .tag.up{background:#ffe9ea;color:#e5333b}.tr-row .tag.dn{background:#e6efff;color:#2a6df4}
+  .tr-row .ct{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;color:var(--txt)}
+  .tr-row .ct small{font-size:11px;font-weight:400;color:var(--muted-2);margin-left:1px}
+  .tr-row .chg{text-align:center;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+  .tr-row .chg i{font-style:normal;font-size:10px;margin-right:2px}
+  .tr-row .chg.up{color:#e5333b}.tr-row .chg.dn{color:#2a6df4}.tr-row .chg.eq{color:var(--muted-2);font-weight:400}
+  .tr-row .chg.new{font-size:10.5px;color:#e5333b}
+  .tr-note,.tr-empty{margin:18px 2px 0;font-size:12px;line-height:1.6;color:var(--muted-2)}
+  .tr-empty{padding:30px 0;text-align:center;font-size:14px}
+  @media (max-width:560px){ .tr-row{grid-template-columns:44px minmax(0,1fr) auto 46px;padding:11px 12px} .tr-row .nm{font-size:14.5px} }
+
   /* ---------- 이달의 랭킹 (단상) ---------- */
   .rank-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
   .podium{position:relative;overflow:hidden;border-radius:22px;border:1px solid var(--line);
@@ -763,10 +803,10 @@
 
     <div class="view-pane" id="rankView" hidden>
       <div class="section-head">
-        <h2>🏆 이달의 랭킹</h2>
-        <span class="hint" id="rankHint">이달 누적 · 매일 07:15 집계</span>
+        <h2>🏅 등급 랭킹</h2>
+        <span class="hint" id="rankHint">정산 기간 누적 배송 건수</span>
       </div>
-      <section class="rank-grid" id="rankWrap" aria-label="이달의 랭킹"></section>
+      <section class="tier-rank" id="rankWrap" aria-label="등급 랭킹"></section>
     </div>
 
     <div class="view-pane" id="settleView" hidden>
@@ -3920,39 +3960,84 @@ const BADGE_ICON = {
   del: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2.2 6.4h19.6v3.9H2.2z"/><path fill="currentColor" opacity=".82" d="M3.7 11.4h16.6V20a1.1 1.1 0 0 1-1.1 1.1H4.8A1.1 1.1 0 0 1 3.7 20z"/><path fill="#fff" opacity=".9" d="M9.7 6.4h4.6v3.9H9.7z"/></svg>`,
   rec: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 8.2h14l-1.3 11.9H6.3z" fill="currentColor" stroke="none"/><path d="M8.8 8.2V6a3.2 3.2 0 0 1 6.4 0v2.2"/></svg>`
 };
-let _badgeCache = { sig: "", map: null };
-function badgeRanks(){
-  const list = ((SETTLEMENT && Array.isArray(SETTLEMENT.drivers)) ? SETTLEMENT.drivers : [])
-    .filter(d => !isRankingExcluded(d));   /* 주간(WAVE2) 기사는 배지 대상 제외 */
-  const sig = "v2|" + list.map(d => `${d.name}:${Number(d.delivery_completed) || 0}:${Number(d.freshbag_collected) || 0}`).join("|");
-  if (_badgeCache.map && sig === _badgeCache.sig) return _badgeCache.map;
-  const map = {};
-  Object.keys(BADGE_KEY).forEach(kind => {
-    const m = new Map();
-    list.map(d => ({ name: String(d.name), v: Number(d[BADGE_KEY[kind]]) || 0 }))
-      .filter(r => r.v > 0)
-      .sort((a, b) => (b.v - a.v) || a.name.localeCompare(b.name, "ko"))
-      .slice(0, 3)
-      .forEach((r, i) => m.set(r.name, i + 1));
-    map[kind] = m;
+/* ---------- 🏅 등급 랭킹 (배송 건수 기준 · 롤 스타일 등급 · 순위 변동) ---------- */
+/* 한 사람이 여러 아이디를 쓰는 경우 → 앞 이름으로 합산 (랭킹에서만) */
+const RANK_MERGE = { "박규남": ["최정희", "박현주", "박경미"], "유주호": ["이정민"] };
+const RANK_CHILD = (() => { const m = {}; Object.keys(RANK_MERGE).forEach(k => RANK_MERGE[k].forEach(c => { m[c] = k; })); return m; })();
+/* 상위 몇 % 까지가 그 등급인지 (누적) */
+const TIERS = [
+  { k: "challenger",  n: "챌린저",       top: 3,   c1: "#ffe7a0", c2: "#d49a1a", gem: "#5ad1ff", wing: 3, mark: "crown" },
+  { k: "grandmaster", n: "그랜드마스터", top: 9,   c1: "#ff9a9a", c2: "#b3202a", gem: "#ffd9d9", wing: 3, mark: "horns" },
+  { k: "master",      n: "마스터",       top: 18,  c1: "#dcaaff", c2: "#7b3cc4", gem: "#f5e3ff", wing: 2, mark: "gem" },
+  { k: "diamond",     n: "다이아몬드",   top: 30,  c1: "#95c9ff", c2: "#2f66cf", gem: "#e8f3ff", wing: 2 },
+  { k: "emerald",     n: "에메랄드",     top: 45,  c1: "#6ae6a1", c2: "#1b8a4f", gem: "#dcffec", wing: 1 },
+  { k: "platinum",    n: "플래티넘",     top: 62,  c1: "#82e0d7", c2: "#2a8f8a", gem: "#e0fffc", wing: 1 },
+  { k: "gold",        n: "골드",         top: 78,  c1: "#ffdc70", c2: "#b9801a", gem: "#fff5cc", wing: 0 },
+  { k: "silver",      n: "실버",         top: 90,  c1: "#e3e8ef", c2: "#8793a0", chev: 3 },
+  { k: "bronze",      n: "브론즈",       top: 97,  c1: "#e6a878", c2: "#7e4a28", chev: 2 },
+  { k: "iron",        n: "아이언",       top: 100, c1: "#a39a96", c2: "#4e4745", chev: 1 }
+];
+const TIER_BY = Object.fromEntries(TIERS.map(t => [t.k, t]));
+function tierSvg(t){
+  const id = "tg" + t.k, wingPaths = ["M9.4 13.2C6.6 12.2 3.6 13.2 1.8 16c2.5-.7 4.6-.2 6 1.2z", "M9 17.6c-2.8-.6-5.2.4-6.6 2.8 2.2-.5 4 0 5.2 1.3z", "M9.6 9.6C6.2 8 2.8 9.2.8 12.2c2.8-.8 5.2-.2 6.8 1.4z"];
+  const wl = wingPaths.slice(0, t.wing || 0).map(p => `<path d="${p}" fill="url(#${id})" opacity=".92"/>`).join("");
+  const wings = wl ? `<g>${wl}</g><g transform="translate(32 0) scale(-1 1)">${wl}</g>` : "";
+  let mark = "";
+  if (t.mark === "crown") mark = `<path d="M10.6 7.4 11.8 3.6l2.3 2.6L16 2.6l1.9 3.6 2.3-2.6 1.2 3.8z" fill="url(#${id})" stroke="${t.c2}" stroke-width=".6" stroke-linejoin="round"/>`;
+  if (t.mark === "horns") mark = `<path d="M11.4 8 12 3.8l3 3.7zM20.6 8 20 3.8l-3 3.7z" fill="url(#${id})" stroke="${t.c2}" stroke-width=".6" stroke-linejoin="round"/>`;
+  if (t.mark === "gem") mark = `<path d="M16 3.4l1.9 2.5-1.9 2.5-1.9-2.5z" fill="${t.gem}" stroke="${t.c2}" stroke-width=".6" stroke-linejoin="round"/>`;
+  let center = "";
+  if (t.chev) { for (let i = 0; i < t.chev; i++) { const y = 12.4 + i * 3.4 - (t.chev - 1) * 1.1; center += `<path d="M11.6 ${y}l4.4 3 4.4-3" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`; } }
+  else center = `<path d="M16 11.2l3.4 4.8-3.4 5.4-3.4-5.4z" fill="${t.gem}" stroke="${t.c2}" stroke-width=".7" stroke-linejoin="round"/><path d="M16 11.2l1.2 4.8h-2.4z" fill="#fff" opacity=".55"/>`;
+  return `<svg class="tsvg" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.c1}"/><stop offset="1" stop-color="${t.c2}"/></linearGradient></defs>${wings}${mark}<path d="M16 5.6l7.6 3v8.2c0 5-3.6 8.5-7.6 10.2-4-1.7-7.6-5.2-7.6-10.2V8.6z" fill="url(#${id})" stroke="${t.c2}" stroke-width=".9" stroke-linejoin="round"/><path d="M16 8.2l5.6 2.2v6.2c0 3.5-2.4 6.2-5.6 7.6-3.2-1.4-5.6-4.1-5.6-7.6v-6.2z" fill="#fff" opacity=".16"/>${center}</svg>`;
+}
+function rankScore(d, before){
+  const day = d.wave === "W2" || !!d.exclude_from_ranking, logs = Array.isArray(d.daily_logs) ? d.daily_logs : [];
+  if (!logs.length) return before ? 0 : (Number(d.delivery_completed) || 0) + (day ? (Number(d.return_completed) || 0) : 0);
+  let s = 0;
+  logs.forEach(l => { if (before && String(l.date) >= before) return; s += (Number(l.delivery) || 0) + (day ? (Number(l.return_completed) || 0) : 0); });
+  return s;
+}
+function rankTier(rank, n){ const pct = (rank - 0.5) / n * 100; return TIERS.find(t => pct <= t.top) || TIERS[TIERS.length - 1]; }
+/* before 날짜 "이전"까지의 누적으로 전체 순위 만들기 */
+function rankBuild(before){
+  const all = (SETTLEMENT && Array.isArray(SETTLEMENT.drivers)) ? SETTLEMENT.drivers : [], by = new Map(all.map(d => [d.name, d])), rows = [];
+  all.forEach(d => {
+    if (RANK_CHILD[d.name]) return;
+    let s = rankScore(d, before), ids = 1;
+    (RANK_MERGE[d.name] || []).forEach(c => { const x = by.get(c); if (x) { s += rankScore(x, before); ids++; } });
+    if (s > 0) rows.push({ name: String(d.name), score: s, day: d.wave === "W2" || !!d.exclude_from_ranking, ids });
   });
-  _badgeCache = { sig, map };
-  return map;
+  rows.sort((a, b) => (b.score - a.score) || a.name.localeCompare(b.name, "ko"));
+  rows.forEach((r, i) => { r.rank = (i > 0 && rows[i - 1].score === r.score) ? rows[i - 1].rank : i + 1; r.tier = rankTier(r.rank, rows.length); });
+  return rows;
 }
-function badgeChip(kind, rank, big){
-  const label = `이달의 ${BADGE_KIND[kind].label} ${rank}등`;
-  return `<span class="med-badge ${kind} r${rank}${big ? " big" : ""}" title="${label}" aria-label="${label}">${BADGE_ICON[kind]}<b>${rank}</b></span>`;
+let _rankCache = { sig: "", data: null };
+function rankData(){
+  const all = (SETTLEMENT && Array.isArray(SETTLEMENT.drivers)) ? SETTLEMENT.drivers : [];
+  const sig = all.map(d => d.name + ":" + (Number(d.delivery_completed) || 0) + ":" + (Number(d.return_completed) || 0) + ":" + ((d.daily_logs || []).length)).join("|");
+  if (_rankCache.data && _rankCache.sig === sig) return _rankCache.data;
+  let latest = ""; all.forEach(d => (d.daily_logs || []).forEach(l => { if (String(l.date) > latest) latest = String(l.date); }));
+  const rows = rankBuild(""), prev = latest ? rankBuild(latest) : [], prevMap = new Map(prev.map(r => [r.name, r]));
+  const map = new Map(rows.map(r => [r.name, r]));
+  rows.forEach(r => {
+    const p = prevMap.get(r.name);
+    r.delta = p ? p.rank - r.rank : null; r.isNew = !p && prevMap.size > 0;
+    r.shift = p ? TIERS.indexOf(p.tier) - TIERS.indexOf(r.tier) : 0;
+  });
+  _rankCache = { sig, data: { rows, map, latest, hasPrev: prevMap.size > 0 } };
+  return _rankCache.data;
 }
-/* 이름 왼쪽에 붙는 배지 묶음: 배송왕 → 회수왕 순, 동시 보유 시 나란히 */
+function tierBadge(name, size){
+  const r = rankData().map.get(String(name)); if (!r) return "";
+  const pct = Math.max(1, Math.ceil(r.rank / rankData().rows.length * 100));
+  return `<span class="tier-b ${size || ""}" title="${r.tier.n} · ${r.rank}위 (상위 ${pct}%)">${tierSvg(r.tier)}</span>`;
+}
+/* 이름 왼쪽에 붙는 등급 뱃지 (실시간 배송 · 정산 어디서나) */
 function badgeHtml(name, big){
   if (!name) return "";
-  const m = badgeRanks();
-  const chips = [];
-  ["del", "rec"].forEach(kind => {
-    const rank = m[kind].get(String(name));
-    if (rank) chips.push(badgeChip(kind, rank, big));
-  });
-  return chips.length ? `<span class="badges">${chips.join("")}</span>` : "";
+  const b = tierBadge(name, big ? "big" : "");
+  return b ? `<span class="badges">${b}</span>` : "";
 }
 
 function renderHeader(){
@@ -4707,17 +4792,62 @@ function podiumCard(cfg){
     <div class="floor">${pods}</div>
   </article>`;
 }
+let rankQuery = "";
 function renderRank(){
   const el = document.getElementById("rankWrap");
   if (!el) return;
-  const s = SETTLEMENT || {};
-  const span = (s.period_start && s.period_end)
-    ? `${dotDate(s.period_start).slice(5)} ~ ${dotDate(s.period_end).slice(5)}` : "";
-  const hint = span ? span : "정산 주기 누적";
-  el.innerHTML =
-    podiumCard({ title:"이달의 배송왕", kind:"del", key:"delivery_completed", accent:"#0071e3", hint }) +
-    podiumCard({ title:"이달의 회수왕", kind:"rec", key:"freshbag_collected", accent:"#34c759", hint });
+  el.className = "tier-rank";
+  const { rows, latest, hasPrev } = rankData();
+  const hint = document.getElementById("rankHint");
+  if (hint) hint.textContent = "정산 기간 누적 배송 건수 · 주간은 반품 포함" + (latest ? " · " + dotDate(latest).slice(5) + " 집계" : "");
+  if (!rows.length) { el.innerHTML = `<div class="tr-empty">아직 집계된 기록이 없어요</div>`; return; }
+  const q = rankQuery.trim();
+  const legend = TIERS.map(t => `<span class="tr-lg t-${t.k}"><span class="tier-b">${tierSvg(t)}</span>${t.n}<small>상위 ${t.top}%</small></span>`).join("");
+  const groups = TIERS.map(t => {
+    const list = rows.filter(r => r.tier === t && (!q || r.name.includes(q)));
+    if (!list.length) return "";
+    const total = rows.filter(r => r.tier === t).length;
+    const items = list.map(r => {
+      let chg = `<span class="chg eq">-</span>`;
+      if (hasPrev) {
+        if (r.isNew) chg = `<span class="chg new">NEW</span>`;
+        else if (r.delta > 0) chg = `<span class="chg up"><i>▲</i>${r.delta}</span>`;
+        else if (r.delta < 0) chg = `<span class="chg dn"><i>▼</i>${-r.delta}</span>`;
+      }
+      const shift = r.shift > 0 ? `<em class="tag up">승급</em>` : r.shift < 0 ? `<em class="tag dn">강등</em>` : "";
+      return `<li class="tr-row" data-name="${r.name}" tabindex="0">
+        <span class="rk">${r.rank}<small>위</small></span>
+        <span class="who"><span class="tier-b sm">${tierSvg(t)}</span><b class="nm">${r.name}</b>${r.day ? `<em class="tag">주간</em>` : ""}${r.ids > 1 ? `<em class="tag">ID ${r.ids}개 합산</em>` : ""}${shift}</span>
+        <span class="ct">${fmt(r.score)}<small>건</small></span>${chg}</li>`;
+    }).join("");
+    return `<section class="tr-tier t-${t.k}"><header><span class="tier-b xl">${tierSvg(t)}</span><h3>${t.n}</h3><small>상위 ${t.top}% 까지 · ${total}명</small></header><ol>${items}</ol></section>`;
+  }).join("");
+  el.innerHTML = `<div class="tr-top">
+      <div class="tr-legend">${legend}</div>
+      <label class="tr-search"><input id="trSearch" type="search" placeholder="이름으로 찾기" value="${rankQuery.replace(/"/g, "&quot;")}" autocomplete="off"></label>
+    </div>${groups || `<div class="tr-empty">찾는 이름이 없어요</div>`}
+    <p class="tr-note">등급은 전체 순위의 상위 퍼센트로 나눠요. 한 사람이 쓰는 여러 아이디는 하나로 합쳐서 계산해요. ${hasPrev ? "▲ 올라감 · ▼ 내려감은 직전 집계일 대비예요." : ""}</p>`;
+  const inp = document.getElementById("trSearch");
+  if (inp && document.activeElement && document.activeElement.id === "trSearch") { /* 입력 중에는 유지 */ }
 }
+document.addEventListener("input", e => {
+  if (!e.target || e.target.id !== "trSearch") return;
+  rankQuery = e.target.value; const pos = e.target.selectionStart; renderRank();
+  const n = document.getElementById("trSearch"); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) {} }
+});
+function rankOpen(name){
+  const all = settleDrivers(), g = DRIVER_GROUPS.find(x => x.names.includes(name)) || DRIVER_GROUPS.find(x => groupMembers(x.key, all).list.some(d => d.name === name));
+  if (g) settleState.group = g.key;
+  settleState.name = name;
+  const tab = document.querySelector('[data-view="settle"]'); if (tab) tab.click();
+}
+document.addEventListener("click", e => {
+  const row = e.target && e.target.closest && e.target.closest(".tr-row");
+  if (row && row.dataset.name) rankOpen(row.dataset.name);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target && e.target.classList && e.target.classList.contains("tr-row")) rankOpen(e.target.dataset.name);
+});
 
 
 /* ---------- 📅 4주 근무 스케줄 — Google Sheets 실시간 연동 ---------- */
