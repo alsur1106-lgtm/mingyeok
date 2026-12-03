@@ -58,6 +58,9 @@
     font-weight:600;font-size:18px;letter-spacing:-.4px;color:#fff;background:#1d1d1f;
     box-shadow:0 1px 2px rgba(0,0,0,.14);
   }
+  .logo.logo-home{display:block;width:auto;height:auto;background:none;box-shadow:none;cursor:pointer;text-decoration:none;line-height:0}
+  .logo.logo-home img{height:50px;width:auto;max-width:none;display:block;border-radius:10px}
+  @media (max-width:520px){ .brand .logo.logo-home{width:auto;height:auto} .logo.logo-home img{height:44px} }
   .brand h1{margin:0;font-size:19px;font-weight:600;letter-spacing:-.02em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--txt)}
   .brand h1 .brand-name{color:var(--txt);font-weight:700}
   .brand h1 .sep{color:#d2d2d7;font-weight:400;margin:0 2px}
@@ -98,7 +101,7 @@
   .seg.date button small{font-weight:500;color:inherit;opacity:.6;margin-left:5px}
   .seg.date button[aria-selected="true"] small{opacity:.72}
   .seg.wave button[aria-selected="true"]{background:#1d1d1f}
-  .view-pane[hidden], #waveSeg[hidden], #dateSeg[hidden], #liveBadge[hidden]{display:none!important}
+  .view-pane[hidden], #waveSeg[hidden], #dateSeg[hidden], #liveBadge[hidden], #liveShortcut[hidden]{display:none!important}
   #rankView .section-head{margin-top:4px}
   #settleView .settle{margin-top:0}
 
@@ -770,13 +773,14 @@
     <div class="dev-credit">기능추가&amp;개발문의 손민혁</div>
     <div class="top-row">
       <div class="brand">
-        <div class="logo">G</div>
+        <a class="logo logo-home" href="./" aria-label="메인 화면으로" title="메인 화면으로"><img src="logo.png" alt="GM LOGISTICS"></a>
         <div>
           <h1><span class="brand-name">GMD</span> 부산 어드민</h1>
         </div>
       </div>
       <div class="controls">
         <a class="live" href="./arena.html" style="text-decoration:none;cursor:pointer"><span style="font-size:14px">🎮</span> 모의투자</a>
+        <a class="live" id="liveShortcut" href="./" hidden style="text-decoration:none;cursor:pointer;color:inherit"><span style="font-size:14px">📦</span> 실시간 배송</a>
         <div class="live" id="liveBadge"><span class="dot"></span><span id="liveText">LIVE</span><span class="stamp" id="stamp"></span></div>
         <div class="seg wave" id="waveSeg" role="tablist" aria-label="주야간 선택">
           <button type="button" role="tab" data-wave="W1" aria-selected="true"><span class="e">🌙</span> 야간</button>
@@ -3714,6 +3718,14 @@ function renderDates(){
     b.addEventListener("click", () => { state.date = b.dataset.date; state.datePicked = true; state.view = "live"; syncUrl(); renderAll(); }));
 }
 
+document.addEventListener("click", e => {
+  const a = e.target && e.target.closest && e.target.closest("#liveShortcut, .logo-home");
+  if (!a) return;
+  e.preventDefault();
+  state.view = "live"; syncUrl(); renderAll();
+  window.scrollTo({ top: 0 });
+});
+
 /* ---------- 주야간 전환 ---------- */
 function setWave(w){
   state.wave = w;
@@ -3735,6 +3747,8 @@ function applyView(){
     const el = document.getElementById(id);
     if (el) el.hidden = hideSched;
   });
+  const sc = document.getElementById("liveShortcut");
+  if (sc) sc.hidden = (v === "live");
   document.querySelectorAll("#viewSeg button").forEach(b =>
     b.setAttribute("aria-selected", String(b.dataset.view === v)));
   document.querySelectorAll("#waveSeg button").forEach(b =>
@@ -4155,6 +4169,7 @@ function renderSettleResult(){
     ${settleCalendarHtml(d)}`;
   rateRecalc();
 }
+
 
 
 
