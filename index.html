@@ -4199,6 +4199,7 @@ function renderSettleResult(){
 
 
 
+
 /* ---------- 💵 예상 수익 (단가 직접 입력 · 이 기기 브라우저에만 저장) ---------- */
 const RATE_LS = "gmdRates.v3";
 function rateLoad(){ try { return JSON.parse(localStorage.getItem(RATE_LS) || "{}") || {}; } catch (e) { return {}; } }
@@ -4261,10 +4262,10 @@ function rateSplit(d, l, st){
 const RATE_DEFAULT_DAY = { "815 C": 630, "815 D": 615, "816 A·B": 590, "816 C": 580, "816 D": 580 };
 const rateDefault = (d, key) => (rateIsDay(d) && String(key).split("|")[0] === "부산2") ? (RATE_DEFAULT_DAY[String(key).split("|")[1]] || 0) : 0;
 const ratePrice = (d, pr, key) => (+pr[key] || rateDefault(d, key));
-const RATE_ADD = 20, RATE_FB = 100;   /* 프레시백 회수 인센: 단가에 건당 +20원 · 프레시백 개당 100원 */
-/* 단가에 붙는 회수 인센: 주간 = 프레시백 회수한 날 +20 자동, 야간 = 라우트별로 직접 적은 금액 */
+const RATE_ADD = 25, RATE_FB = 100;   /* 프레시백 회수 인센: 단가에 건당 +25원 · 프레시백 개당 100원 */
+/* 단가에 붙는 회수 인센: 주간 = 항상 +25 자동, 야간 = 라우트별로 직접 적은 금액 */
 const rateAddFor = (d, st, key, l) => rateIsDay(d) ? rateAddOf(l) : (+((st && st.ai) || {})[key] || 0);
-const rateAddOf = l => RATE_ADD;   /* 주간: 회수 인센은 프레시백 0개인 날도 항상 +20 (배송·반품 단가 모두) */
+const rateAddOf = l => RATE_ADD;   /* 주간: 회수 인센은 프레시백 0개인 날도 항상 +25 (배송·반품 단가 모두) */
 const rateKeyOf = (camp, g) => (camp || "") + "|" + g;
 /* 기사 한 명의 단가 묶음 목록 */
 function rateGroups(d, st){
