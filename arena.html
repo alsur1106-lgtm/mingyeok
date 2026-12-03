@@ -157,6 +157,12 @@
   .tag{display:inline-block;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700;color:#fff}
   .tag.long{background:var(--up)}.tag.short{background:var(--down)}
   .me{background:#f1f5fd}
+  tr.hasps td{border-bottom:0;padding-bottom:4px}
+  tr.psr td{text-align:left;white-space:normal;padding:0 12px 10px}
+  .pchip{display:inline-flex;align-items:center;gap:6px;margin:3px 6px 3px 0;padding:4px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:11.5px}
+  .pchip small{color:var(--muted)}
+  .pchip em{font-style:normal;font-weight:600}
+  .pchip .tag{padding:1px 6px}
   .note2{padding:2px 14px 12px;font-size:12px;color:var(--muted)}
   .foot{padding:18px 14px 40px;font-size:11.5px;color:var(--muted);text-align:center}
   /* 종목 선택 / 로그인 */
@@ -710,7 +716,7 @@ let pushT = null;
 function queuePush() { if (!CFG.BACKEND || !S) return; clearTimeout(pushT); pushT = setTimeout(push, 800); }
 async function push() {
   if (!CFG.BACKEND || !S) return;
-  const body = { action: "push", nick: S.nick, key: KEY, equity: Math.round(equity()), capital: Math.round(S.capital), ret: +retRate().toFixed(5), liq: S.liq, pos: S.positions.length, state: S };
+  const body = { action: "push", nick: S.nick, key: KEY, equity: Math.round(equity()), capital: Math.round(S.capital), ret: +retRate().toFixed(5), liq: S.liq, pos: S.positions.length, ps: S.positions.map(p => ({ sym: p.sym, side: p.side, lev: p.lev, margin: p.margin, entry: p.entry })), state: S };
   try { await fetch(CFG.BACKEND, { method: "POST", body: JSON.stringify(body) }); } catch (e) {}
 }
 async function fetchRank() {
@@ -782,14 +788,20 @@ function renderHis() {
 function renderRank() {
   if (!S) return;
   let rows = ranking.map(r => ({ ...r }));
-  const me = { nick: S.nick, equity: equity(), capital: S.capital, ret: retRate(), liq: S.liq, pos: S.positions.length, updated: Date.now(), me: true };
+  const me = { nick: S.nick, equity: equity(), capital: S.capital, ret: retRate(), liq: S.liq, pos: S.positions.length, ps: S.positions, updated: Date.now(), me: true };
   const i = rows.findIndex(r => String(r.nick).toLowerCase() === S.nick.toLowerCase());
   if (i >= 0) rows[i] = { ...rows[i], ...me }; else rows.push(me);
   rows.sort((a, b) => b.ret - a.ret);
   $("#rankInfo").textContent = CFG.BACKEND ? rows.length + "명 · 45초마다 갱신" : "혼자 모드 (순위표 서버 미연결)";
   const medal = ["🥇", "🥈", "🥉"];
+  const psHtml = r => (r.ps || []).map(p => {
+    const sy = BY[p.sym], pr = prices[p.sym], u = pr ? dir(p) * (pr / p.entry - 1) * p.margin * p.lev : null;
+    return `<span class="pchip"><span class="tag ${p.side}">${p.side === "long" ? "롱" : "숏"}</span><b>${sy ? sy.name : p.sym}</b><span>${p.lev}x</span><small>진입 ${sy ? px(p.sym, p.entry) : p.entry}</small>${u == null ? "" : `<em class="${cls(u)}">${won(u)} (${pct(u / p.margin)})</em>`}</span>`;
+  }).join("");
   $("#rankTbl").innerHTML = `<thead><tr><th>순위</th><th>닉네임</th><th>총자산</th><th>수익률</th><th>청산</th><th>포지션</th></tr></thead><tbody>` +
-    rows.map((r, k) => `<tr class="${r.me ? "me" : ""}"><td>${medal[k] || k + 1}</td><td>${esc(r.nick)}${r.me ? " (나)" : ""}</td><td>${won(r.equity)}</td><td class="${cls(r.ret)}">${pct(r.ret)}</td><td>${r.liq ? "💀 " + r.liq : "-"}</td><td>${r.pos || 0}</td></tr>`).join("") + "</tbody>";
+    rows.map((r, k) => { const ph = psHtml(r);
+      return `<tr class="${r.me ? "me" : ""}${ph ? " hasps" : ""}"><td>${medal[k] || k + 1}</td><td>${esc(r.nick)}${r.me ? " (나)" : ""}</td><td>${won(r.equity)}</td><td class="${cls(r.ret)}">${pct(r.ret)}</td><td>${r.liq ? "💀 " + r.liq : "-"}</td><td>${r.pos || 0}</td></tr>`
+        + (ph ? `<tr class="psr ${r.me ? "me" : ""}"><td colspan="6">${ph}</td></tr>` : ""); }).join("") + "</tbody>";
 }
 
 function updateSymPrices() {
