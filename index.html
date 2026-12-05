@@ -965,6 +965,8 @@
 
   
 
+  
+
   /* GM-MOTION-CSS-START */
   /* =====================================================================
      ✨ 모션·디테일 레이어 (2026-12) — 이 블록과 아래 "모션 레이어" 스크립트를 지우면 원래대로.
@@ -1123,6 +1125,10 @@
   @media (max-width:400px){ .top-meta #liveBadge{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex-shrink:1} }
   /* '실시간 배송' 바로가기는 날짜 탭으로 대신 → 숨김 (상단이 좁아져 배지가 깨지던 문제) */
   #liveShortcut{display:none!important}
+  /* 🎪 엔터테인먼트 오버레이 */
+  .gm-ent{position:fixed;inset:0;z-index:10000;background:#0b1530;animation:gmEntIn .28s cubic-bezier(.2,.8,.2,1)}
+  @keyframes gmEntIn{from{opacity:0;transform:scale(.985)}}
+  html.gm-ent-open,html.gm-ent-open body{overflow:hidden}
 
   /* ---------- 다크 모드 (아래는 patch.py 가 원본 규칙에서 자동 생성) ---------- */
   html[data-theme="dark"]{
@@ -1250,6 +1256,7 @@
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 
+
 <!-- GM-THEME-HEAD-START -->
 <script>try{if(localStorage.getItem("gmdTheme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1260,6 +1267,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="GMD 어드민">
+<script src="./gmd-bgm.js" defer></script>
 <!-- GM-THEME-HEAD-END -->
 </head>
 <body>
@@ -1276,6 +1284,7 @@
       <div class="top-meta">
         <div class="live" id="liveBadge"><span class="dot"></span><span id="liveText">LIVE</span><span class="stamp" id="stamp"></span></div>
         <a class="top-link" id="liveShortcut" href="./" hidden>실시간 배송</a>
+        
         
         
         
@@ -7590,6 +7599,7 @@ try { if (state.view === "teams") teamsEnter(); } catch (e) {}
 
 
 
+
 <!-- GM-MOTION-JS-START -->
 <script>
 /* =========================================================================
@@ -7905,6 +7915,32 @@ try { if (state.view === "teams") teamsEnter(); } catch (e) {}
       if (deferred) return install();
       guide();
     });
+  })();
+
+  /* 🎪 엔터테인먼트: 버튼 터치 순간 음악 시작 + 어드민 위에 전체 화면으로 띄움 (페이지가 바뀌어도 음악 유지) */
+  (function () {
+    var ctl = null, ov = null;
+    function isAdmin(href) { var u = new URL(href, location.href); return u.origin === location.origin && /\/(index\.html)?$/.test(u.pathname); }
+    function close(fromPop) {
+      if (!ov) return;
+      ov.remove(); ov = null; ctl = null;
+      document.documentElement.classList.remove("gm-ent-open");
+      if (!fromPop && history.state && history.state.gmEnt) history.back();
+    }
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a.ent-link");
+      if (!a || !window.GMDBGM || e.ctrlKey || e.metaKey || e.shiftKey || ov) return;
+      e.preventDefault();
+      var au = GMDBGM.startAudio();                           /* ← 터치 안에서 바로 재생 */
+      ov = document.createElement("div"); ov.className = "gm-ent";
+      document.body.appendChild(ov);
+      document.documentElement.classList.add("gm-ent-open");
+      history.pushState({ gmEnt: 1 }, "", "#ent");
+      ctl = GMDBGM.mount({ host: ov, start: "play.html", audio: au,
+        onExit: function (href) { if (isAdmin(href)) close(false); else location.href = href; } });
+    });
+    addEventListener("popstate", function () { if (ov && !(history.state && history.state.gmEnt)) { if (ctl) ctl.exit(location.href); close(true); } });
+    if (location.hash === "#ent") history.replaceState(history.state, "", location.pathname + location.search);
   })();
 })();
 </script>
