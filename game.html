@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>/* 엔터테인먼트는 음악이 안 끊기게 fun.html 안에서 열림 */if(window.top===window.self&&!/[?&]solo=1/.test(location.search)){location.replace("./fun.html?p="+encodeURIComponent((location.pathname.split("/").pop()||"play.html")+location.search+location.hash))}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0a1328">
@@ -77,6 +78,7 @@
   <span class="chip">🛣 <span id="hDist">0.0</span><small>km</small></span>
   <span class="chip shield" id="hShield" hidden>🛡 보호</span>
   <span class="sp"></span>
+  <button class="rotbtn" id="sfxBtn" type="button" aria-label="효과음 켜기/끄기">🔊</button>
   <button class="rotbtn" id="rotBtn" type="button" hidden>🔄 세로로</button>
   <a class="btn-x" href="./play.html">← 엔터테인먼트</a>
 </div>
@@ -311,10 +313,52 @@
   }
   function hit(a, b, pad){ return a.x + pad < b.x + b.w && a.x + a.w - pad > b.x && a.y + pad < b.y + b.h && a.y + a.h - pad > b.y; }
 
+  /* 🔊 효과음 (Web Audio로 직접 합성, 파일 없음) */
+  const SFX = (() => {
+    let ac = null, on = (() => { try { return localStorage.getItem("gmdSfx") !== "0"; } catch (e) { return true; } })();
+    function ctx(){ if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (A) ac = new A(); } if (ac && ac.state === "suspended") ac.resume(); return ac; }
+    function tone(f1, f2, dur, type, vol, delay){
+      const a = ctx(); if (!a || !on) return; const t = a.currentTime + (delay || 0);
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = type || "square"; o.frequency.setValueAtTime(f1, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || .12, t + .012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .02);
+    }
+    function noise(dur, vol, f1, f2, delay){
+      const a = ctx(); if (!a || !on) return; const t = a.currentTime + (delay || 0);
+      const b = a.createBuffer(1, Math.ceil(a.sampleRate * dur), a.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+      const src = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain();
+      src.buffer = b; fl.type = "lowpass"; fl.frequency.setValueAtTime(f1, t); fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(fl).connect(g).connect(a.destination); src.start(t);
+    }
+    return {
+      unlock: ctx,
+      get on(){ return on; },
+      toggle(){ on = !on; try { localStorage.setItem("gmdSfx", on ? "1" : "0"); } catch (e) {} if (on) tone(660, 990, .12, "triangle", .1); return on; },
+      jump(){ tone(320, 640, .14, "square", .07); },
+      jump2(){ tone(520, 1040, .13, "square", .06); },
+      box(){ tone(988, 0, .07, "triangle", .13); tone(1319, 0, .11, "triangle", .13, .06); },
+      fresh(){ [659, 880, 1047, 1319, 1760].forEach((f, i) => tone(f, 0, .12, "triangle", .12, i * .055)); },
+      smash(){ noise(.22, .35, 3000, 300); tone(180, 60, .2, "sawtooth", .12); },
+      crash(){ noise(.6, .5, 2400, 120); tone(220, 40, .55, "sawtooth", .16); tone(90, 30, .5, "sine", .25, .05); },
+      start(){ [523, 659, 784].forEach((f, i) => tone(f, 0, .1, "square", .07, i * .07)); tone(1047, 0, .22, "square", .08, .21); },
+      best(){ [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0, .16, "triangle", .13, i * .09)); },
+      mile(){ tone(1175, 0, .08, "sine", .1); tone(1568, 0, .14, "sine", .1, .07); }
+    };
+  })();
+
+  const sfxBtn = document.getElementById("sfxBtn");
+  sfxBtn.textContent = SFX.on ? "🔊" : "🔇";
+  sfxBtn.addEventListener("pointerdown", e => e.stopPropagation());
+  sfxBtn.addEventListener("click", e => { e.stopPropagation(); sfxBtn.textContent = SFX.toggle() ? "🔊" : "🔇"; });
+
   function jump(){
     if (!state.run) return;
     if (truck.jumps < 2) {
       truck.vy = truck.jumps === 0 ? -760 : -640;
+      truck.jumps === 0 ? SFX.jump() : SFX.jump2();
       truck.jumps++;
       for (let i = 0; i < 6; i++) state.parts.push({ x: truck.x + 10, y: truck.y, vx: rnd(-120, -30), vy: rnd(-80, -10), life: .5, c: "rgba(200,210,230,.6)", r: rnd(2, 4) });
     }
@@ -323,12 +367,13 @@
   function crash(){
     state.run = false; state.over = true; state.shake = .5; state.flash = .25;
     if (navigator.vibrate) navigator.vibrate([60, 40, 90]);
+    SFX.crash();
     for (let i = 0; i < 26; i++) state.parts.push({ x: truck.x + 40, y: truck.y - 20, vx: rnd(-260, 260), vy: rnd(-420, -80), life: 1.4,
       c: i % 3 ? "#c89157" : "#f4f6fb", r: rnd(3, 6), box: i % 3 !== 0 });
     const km = state.dist / 1000, score = Math.round(state.boxes * 10 + state.dist / 10);
     const isBest = score > best;
     if (isBest) { best = score; try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {} }
-    setTimeout(() => showOver(km, score, isBest), 900);
+    setTimeout(() => { showOver(km, score, isBest); if (isBest && score > 0) SFX.best(); }, 900);
   }
 
   const MSGS = [
@@ -355,6 +400,7 @@
     setTimeout(() => document.getElementById("btnRetry").focus(), 50);
   }
   function start(){
+    SFX.unlock(); SFX.start();
     document.getElementById("ovStart").classList.add("hide");
     document.getElementById("ovOver").classList.add("hide");
     reset();
@@ -385,7 +431,7 @@
       state.t += dt;
       state.speed = Math.min(820, 300 + state.t * 9);
       state.off += state.speed * dt;
-      state.dist += state.speed * dt * .6;
+      { const pk = Math.floor(state.dist / 500); state.dist += state.speed * dt * .6; if (Math.floor(state.dist / 500) > pk) SFX.mile(); }
       truck.vy += 2300 * dt; truck.y += truck.vy * dt;
       if (truck.y >= GROUND) { truck.y = GROUND; truck.vy = 0; truck.jumps = 0; }
       truck.tilt = truck.y < GROUND ? Math.max(-.18, Math.min(.12, truck.vy / 4000)) : 0;
@@ -396,7 +442,7 @@
         o.x -= (state.speed + o.vx) * dt;
         const ob = { x: o.x, y: GROUND - o.h, w: o.w, h: o.h };
         if (!o.passed && hit(tb, ob, 7)) {
-          if (state.shield > 0) { o.passed = true; o.smash = 1; state.shake = .2;
+          if (state.shield > 0) { o.passed = true; o.smash = 1; state.shake = .2; SFX.smash();
             for (let i = 0; i < 10; i++) state.parts.push({ x: o.x + o.w / 2, y: GROUND - o.h / 2, vx: rnd(60, 300), vy: rnd(-300, -60), life: .8, c: "#5ff0a8", r: rnd(2, 4) }); }
           else { crash(); break; }
         }
@@ -408,6 +454,7 @@
           const n = it.fresh ? 5 : 1;
           state.boxes += n;
           if (it.fresh) state.shield = 3;
+          it.fresh ? SFX.fresh() : SFX.box();
           state.pops.push({ x: it.x, y: it.y, life: .8, txt: it.fresh ? "+5 🛡" : "+1" });
           for (let i = 0; i < 6; i++) state.parts.push({ x: it.x + 10, y: it.y + 8, vx: rnd(-80, 80), vy: rnd(-160, -40), life: .5, c: it.fresh ? "#5ff0a8" : "#ffd166", r: rnd(1.5, 3) });
         }

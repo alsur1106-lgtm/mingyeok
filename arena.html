@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>/* 엔터테인먼트는 음악이 안 끊기게 fun.html 안에서 열림 */if(window.top===window.self&&!/[?&]solo=1/.test(location.search)){location.replace("./fun.html?p="+encodeURIComponent((location.pathname.split("/").pop()||"play.html")+location.search+location.hash))}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GMD 모의투자 아레나</title>
 <style>
@@ -196,7 +197,7 @@
 <header>
   <div class="tr">
     <button class="symbtn" id="symBtn" type="button">SOXL <i>▼</i></button>
-    <a class="homebtn" href="./">‹ 배송관리</a>
+    <a class="homebtn" href="./" target="_top">‹ 배송관리</a>
     <span class="sp"></span>
     <span class="live" id="live"><span class="dot"></span><span id="liveTxt">연결 중…</span></span>
     <span class="who" id="who"></span>

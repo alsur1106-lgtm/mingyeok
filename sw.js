@@ -1,8 +1,8 @@
 /* GMD 어드민 앱 서비스워커
    - 항상 '네트워크 먼저': 배송 데이터·화면은 늘 최신으로 받고, 인터넷이 끊겼을 때만 마지막으로 받은 화면을 보여줌
    - 다른 사이트(구글 순위표, 시세 API 등)는 건드리지 않음 */
-const CACHE = "gmd-app-v1";
-const CORE = ["./", "./index.html", "./play.html", "./game.html", "./story.html", "./fortune.html", "./gmd-player.js",
+const CACHE = "gmd-app-v2";
+const CORE = ["./", "./index.html", "./play.html", "./game.html", "./story.html", "./fortune.html", "./fun.html", "./gmd-player.js",
   "./logo.png", "./icon-192.png", "./manifest.webmanifest"];
 
 self.addEventListener("install", e => {
@@ -14,6 +14,7 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== location.origin) return;
+  if (url.pathname.endsWith(".mp3")) return;                 /* 음악은 브라우저 캐시에 맡김 (구간 요청) */
   e.respondWith((async () => {
     try {
       const res = await fetch(req, { cache: "no-store" });
