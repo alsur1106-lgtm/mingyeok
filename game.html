@@ -44,6 +44,7 @@
   .rank{font-size:13px;margin-top:6px;opacity:.85}
   .back{display:inline-block;margin-top:12px;font-size:13px;color:#fff;opacity:.6;text-decoration:none}
   .hint{margin-top:10px;font-size:11.5px;opacity:.5}
+  .hint.rot{margin:0 0 10px;color:#ffd166}
 </style>
 </head>
 <body>
@@ -66,6 +67,7 @@
       <div><b>👆👆</b>공중에서 한 번 더<br>2단 점프</div>
       <div><b>🟢</b>프레시백<br>+5건 · 보호막</div>
     </div>
+    <p class="hint rot" id="rotTip" hidden>📱 폰을 <b>가로로 돌리면</b> 더 크게 보여요</p>
     <button class="play" id="btnStart" type="button">출발하기</button>
     <p class="hint" id="bestLine"></p>
     <a class="back" href="./play.html">엔터테인먼트로 돌아가기</a>
@@ -96,11 +98,15 @@
   "use strict";
   const cv = document.getElementById("cv"), g = cv.getContext("2d");
   const VH = 360, GROUND = 300;            /* 가상 좌표: 높이 360, 도로 위 y=300 */
-  let S = 1, VW = 640, dpr = 1;
+  const MIN_VW = 620;                      /* 앞이 최소 이만큼은 보이게 (세로 화면 대비) */
+  let S = 1, VW = 640, dpr = 1, OY = 0;
   function resize(){
     dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
-    S = cv.height / VH; VW = cv.width / S;
+    S = Math.min(cv.height / VH, cv.width / MIN_VW); VW = cv.width / S;
+    OY = Math.max(0, (cv.height - VH * S) * .55);    /* 세로 화면: 게임 화면을 가운데 조금 아래에 */
+    const tip = document.getElementById("rotTip");
+    if (tip) tip.hidden = !(innerHeight > innerWidth && matchMedia("(pointer: coarse)").matches);
   }
   addEventListener("resize", resize); resize();
 
@@ -306,7 +312,21 @@
     document.getElementById("ovOver").classList.remove("hide");
     setTimeout(() => document.getElementById("btnRetry").focus(), 50);
   }
+  /* 휴대폰: 출발할 때 전체화면 + 가로 고정 시도 (안드로이드 크롬 지원, 아이폰은 직접 돌리기) */
+  let triedLand = false;
+  function goLandscape(){
+    if (triedLand || !matchMedia("(pointer: coarse)").matches || innerWidth > innerHeight) return;
+    triedLand = true;
+    const el = document.documentElement, fs = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!fs) return;
+    try {
+      Promise.resolve(fs.call(el, { navigationUI: "hide" }))
+        .then(() => screen.orientation && screen.orientation.lock ? screen.orientation.lock("landscape") : null)
+        .catch(() => {});
+    } catch (e) {}
+  }
   function start(){
+    goLandscape();
     document.getElementById("ovStart").classList.add("hide");
     document.getElementById("ovOver").classList.add("hide");
     reset();
@@ -378,7 +398,12 @@
     if (state.flash > 0) state.flash -= dt;
 
     /* 그리기 */
-    g.setTransform(S, 0, 0, S, 0, 0);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    if (OY > 0) {                                  /* 세로 화면: 위는 밤하늘, 아래는 도로 색으로 채움 */
+      g.fillStyle = "#071027"; g.fillRect(0, 0, cv.width, OY + 2);
+      g.fillStyle = "#1a1f2c"; g.fillRect(0, OY + VH * S - 2, cv.width, cv.height);
+    }
+    g.setTransform(S, 0, 0, S, 0, OY);
     if (state.shake > 0) g.translate(rnd(-4, 4) * state.shake * 4, rnd(-3, 3) * state.shake * 4);
     const off = state.off + (state.run || state.over ? 0 : t * 60);   /* 시작 화면에서도 배경은 천천히 흐름 */
     drawBg(t, off); drawRoad(off);
