@@ -959,6 +959,8 @@
 
   
 
+  
+
   /* GM-MOTION-CSS-START */
   /* =====================================================================
      ✨ 모션·디테일 레이어 (2026-12) — 이 블록과 아래 "모션 레이어" 스크립트를 지우면 원래대로.
@@ -1115,6 +1117,8 @@
   /* 좁은 폰: 버튼은 줄이지 않고, LIVE 배지가 대신 줄어듦 */
   .top-meta .ent-link,.top-meta .inst-btn,.top-meta .theme-btn{flex-shrink:0}
   @media (max-width:400px){ .top-meta #liveBadge{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex-shrink:1} }
+  /* '실시간 배송' 바로가기는 날짜 탭으로 대신 → 숨김 (상단이 좁아져 배지가 깨지던 문제) */
+  #liveShortcut{display:none!important}
 
   /* ---------- 다크 모드 (아래는 patch.py 가 원본 규칙에서 자동 생성) ---------- */
   html[data-theme="dark"]{
@@ -1256,6 +1260,7 @@
       <div class="top-meta">
         <div class="live" id="liveBadge"><span class="dot"></span><span id="liveText">LIVE</span><span class="stamp" id="stamp"></span></div>
         <a class="top-link" id="liveShortcut" href="./" hidden>실시간 배송</a>
+        
         
         
         
@@ -7557,6 +7562,7 @@ try { if (state.view === "teams") teamsEnter(); } catch (e) {}
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
 })();
 </script>
+
 
 
 
