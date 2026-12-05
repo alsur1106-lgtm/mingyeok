@@ -783,33 +783,199 @@
     position:absolute;top:14px;right:16px;width:40px;height:40px;border-radius:50%;border:0;
     background:rgba(255,255,255,.16);color:#fff;font-size:17px;cursor:pointer;
   }
+
+  /* =====================================================================
+     리디자인 레이어 (2026-12) — 위 원본 스타일을 덮어씀. 지우면 원래대로.
+     방향: GM 로고 남색 + 따뜻한 회색 바탕, 얇은 선, 그림자·알약·이모지 없음
+     ===================================================================== */
+  :root{
+    --bg:#f2f1ed; --panel:#ffffff; --line:#e2e0da; --line-2:#ecebe6;
+    --txt:#16191d; --txt-2:#3b3f45; --muted:#686c73; --muted-2:#878a90;
+    --navy:#14284b; --navy-2:#1f3a68;
+    --blue:#2557b5; --blue-deep:#1d4796;
+    --green:#1f8a4c; --orange:#d9731a; --red:#c43d3d; --fresh:#1f7a45;
+    --radius:10px; --card-shadow:none;
+  }
+  ::selection{background:rgba(37,87,181,.18)}
+  body{font-family:"Pretendard Variable","Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    letter-spacing:-.005em;font-feature-settings:"tnum" 0}
+
+  /* 헤더: 흰 줄 + 남색 툴바 */
+  header.top{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0}
+  .top-row{max-width:1480px;padding:14px 28px;gap:16px;flex-wrap:nowrap}
+  .logo.logo-home img{height:40px;border-radius:8px}
+  .brand h1{font-size:18px;font-weight:700;letter-spacing:-.025em}
+  .brand h1 .brand-name{color:var(--navy)}
+  .dev-credit{max-width:none;margin:2px 0 0;padding:0;text-align:left;font-size:11px;color:var(--muted-2);font-weight:400;letter-spacing:0}
+  .top-meta{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+  .top-link{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px;border-radius:7px;
+    font-size:13px;font-weight:600;color:var(--txt-2);text-decoration:none;white-space:nowrap;transition:background .15s,color .15s}
+  .top-link:hover{background:#f0efeb;color:var(--txt)}
+  .top-link span{font-size:12px;color:var(--muted-2)}
+  .live{height:34px;padding:0 12px;border-radius:7px;border:1px solid var(--line);box-shadow:none;background:#fff;
+    font-size:11.5px;letter-spacing:.08em;font-weight:700}
+  .live .dot{width:6px;height:6px}
+  .live.closed{background:#f6f5f2}
+
+  .bar-row{background:var(--navy);border-top:1px solid #0c1a33}
+  .bar-row .controls{max-width:1480px;margin:0 auto;padding:8px 28px;gap:8px;flex-wrap:wrap}
+  .bar-row .seg{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:3px;gap:2px}
+  .bar-row .seg button{color:rgba(255,255,255,.66);border-radius:6px;padding:6px 12px;font-size:13px;font-weight:500;
+    display:inline-flex;align-items:center;gap:6px}
+  .bar-row .seg button:hover{color:#fff;background:rgba(255,255,255,.06)}
+  .bar-row .seg button[aria-selected="true"]{background:#fff;color:var(--navy);font-weight:700;box-shadow:none}
+  .bar-row .seg .ic{width:13px;height:13px;display:block;flex:0 0 auto}
+  .bar-row .seg.date button small{opacity:.55;font-weight:400}
+  .bar-row .seg.view{margin-left:auto;background:transparent;border-color:transparent}
+  .bar-row .seg.view button{font-weight:600}
+
+  main{padding-top:24px}
+
+  /* 공통 카드 */
+  .kpi,.camp-wrap,.settle,.sched,.teams,.tr-tier ol,.podium,.tmsg{border-radius:var(--radius);box-shadow:none}
+  .skpi,.rate-box,.cal,.day-row,.lock-card{border-radius:8px;box-shadow:none}
+
+  /* KPI: 색 점 대신 얇은 위 선, 숫자 강조 */
+  .kpis{gap:12px}
+  .kpi{padding:18px 20px 16px;border-color:var(--line)}
+  .kpi .k-label{font-size:12.5px;letter-spacing:0;text-transform:none;color:var(--muted);font-weight:600}
+  .kpi .k-label i{display:none}
+  .kpi .k-value{margin-top:10px;font-size:32px;font-weight:700;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+  .kpi .k-value .unit{font-size:14px;color:var(--muted-2);font-weight:500}
+  .kpi .k-sub{font-size:12.5px;color:var(--muted)}
+  .kpi .k-sub .cd{border-radius:2px}
+
+  /* 캠프 카드: 그라데이션·링 대신 숫자 + 막대 */
+  .camps{gap:12px;margin-top:12px}
+  .camp-wrap::before{display:none}
+  .camp-wrap.open{border-color:#cfccc4;box-shadow:0 6px 20px rgba(20,25,35,.06)}
+  .camp-name h3::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--c);margin-right:8px;vertical-align:2px}
+  .camp-head{padding:16px 18px 0}
+  .camp-tap:focus-visible{box-shadow:inset 0 0 0 2px var(--blue)}
+  .camp-name{gap:8px}
+  .camp-name .badge{display:none}
+  .camp-name h3{font-size:16px;font-weight:700}
+  .camp-rate{font-size:28px;font-weight:700;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;color:var(--txt)}
+  .camp-rate span{font-size:14px;font-weight:500;color:var(--muted-2);margin-left:2px;letter-spacing:0}
+  .camp-bar{margin-top:14px;height:4px;border-radius:2px;background:var(--line-2);overflow:hidden}
+  .camp-bar i{display:block;height:100%;background:var(--c);border-radius:2px;transition:width .5s ease}
+  .camp-stats{margin-top:14px;padding-top:0;border-top:0;gap:6px}
+  .camp-stats dt{font-size:11.5px;color:var(--muted)}
+  .camp-stats dd{font-size:16px;font-weight:700}
+  .camp-more{margin:14px -18px 0;padding:11px 18px;border-radius:0;justify-content:space-between;
+    background:transparent;box-shadow:none;border-top:1px solid var(--line-2);
+    font-size:13px;font-weight:600;color:var(--txt-2)}
+  .camp-wrap:hover .camp-more{color:var(--txt);background:#faf9f7}
+  .camp-wrap.open .camp-more{background:transparent;box-shadow:none;color:var(--muted)}
+  .camp-detail{background:#fbfaf8}
+  .pill{border-radius:4px}
+
+  /* 막대·배지 */
+  .gbar{height:6px;border-radius:3px}
+  .gbar .sg:last-child{border-radius:0 3px 3px 0}
+
+  /* 섹션 제목 */
+  .section-head h2,.settle-head h2,.sched-head h2{font-size:15px;font-weight:700;letter-spacing:-.02em;text-transform:none;color:var(--txt)}
+  .settle-head,.sched-head{padding:16px 20px}
+  .settle-head .cycle,.sched-head .chip,.sched-person .wd{border-radius:6px;background:#f6f5f2}
+
+  /* 선택 버튼(캠프·기사·방) */
+  .pick2-camps button,.pick2-drivers button,.chips button,.tr-lg,.rt-badge{border-radius:6px;box-shadow:none}
+  .pick2-camps button[aria-selected="true"],.chips button[aria-selected="true"]{background:var(--navy);border-color:var(--navy)}
+  .pick2-drivers button{background:#fff}
+  .pick2-drivers button:hover{background:#f6f5f2}
+  .pick2-drivers button[aria-selected="true"]{background:var(--blue);border-color:var(--blue)}
+  .seg.week{background:#f6f5f2;border-radius:8px}
+  .seg.week button{border-radius:6px}
+  .seg.week button[aria-selected="true"]{background:var(--navy)}
+
+  /* 버튼·입력 */
+  .btn-dl,.lock-btn,.rate-btn{border-radius:7px;box-shadow:none}
+  .btn-dl{background:var(--navy);border-color:var(--navy)}
+  .btn-dl:hover{background:var(--navy-2);box-shadow:none;transform:none}
+  .rate-btn.pri{background:var(--navy);border-color:var(--navy)}
+  .lock-btn{background:var(--navy)}
+  .lock-btn:hover{background:var(--navy-2)}
+  .rin,.tr-search input,.lock-card input,.settle-pick select{border-radius:7px}
+  .rin:focus-within,.tr-search input:focus,.lock-card input:focus,.settle-pick select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,87,181,.14)}
+  .lock-ico{background:#f6f5f2;color:var(--navy);border-radius:10px}
+  .settle-head .cycle .cyc-now{background:var(--navy);border-radius:5px}
+
+  /* 랭킹 */
+  .tr-row:hover,.tr-row:focus-visible{background:#f8f7f4}
+  .tr-row .tag{border-radius:4px}
+  .pod-step{border-radius:6px 6px 2px 2px}
+  .pod.r1 .pod-step{background:var(--navy)}
+
+  /* 스케줄·달력 */
+  .day-row{background:#fff}
+  .day-row.today{border-color:var(--blue);background:#f5f8fd;box-shadow:none}
+  .cal-cell.today{box-shadow:inset 0 0 0 2px var(--blue)}
+  .cal-cell.work{background:#f3f9f5}
+  .cal-cell.off{background:#fcf4f3}
+  .cal-cell.plan{background:#fff}
+
+  /* 팀즈 */
+  .tmsg.human{box-shadow:none;border-color:var(--line)}
+  .tmsg.me{border-left-color:var(--blue)}
+
+  .visit-bar{letter-spacing:.06em}
+  .skpi .lb{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:0}
+  .skpi .lb i{display:none}
+  .skpi .vl{font-weight:700}
+  .skpi{background:#fff}
+
+  @media (max-width:860px){
+    .top-row{padding:12px 16px;flex-direction:row;align-items:center}
+    .brand h1{font-size:16px}
+    .dev-credit{padding:0}
+    .bar-row .controls{padding:8px 16px}
+    .bar-row .seg.view{margin-left:0}
+  }
+  @media (max-width:560px){
+    .top-row{flex-wrap:wrap}
+    .top-meta{width:100%;justify-content:flex-start}
+    .top-meta .live{margin-right:auto}
+    .bar-row .controls{display:grid;grid-template-columns:1fr;gap:6px}
+    .bar-row .seg{display:flex;width:100%}
+    .bar-row .seg button{flex:1 1 0;justify-content:center;padding:8px 6px;min-height:36px}
+    .bar-row .seg.view{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1)}
+    .kpi .k-value{font-size:28px}
+    .bar-row .seg.date button{flex-direction:column;gap:0;line-height:1.2;padding:6px 4px}
+    .bar-row .seg.date button small{margin-left:0;font-size:10.5px}
+  }
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="dev-credit">기능추가&amp;개발문의 손민혁</div>
     <div class="top-row">
       <div class="brand">
         <a class="logo logo-home" href="./" aria-label="메인 화면으로" title="메인 화면으로"><img src="logo.png" alt="GM LOGISTICS"></a>
         <div>
           <h1><span class="brand-name">GMD</span> 부산 어드민</h1>
+          <div class="dev-credit">기능추가&amp;개발문의 손민혁</div>
         </div>
       </div>
-      <div class="controls">
-        <a class="live" href="./arena.html" style="text-decoration:none;cursor:pointer"><span style="font-size:14px">🎮</span> 모의투자</a>
-        <a class="live" id="liveShortcut" href="./" hidden style="text-decoration:none;cursor:pointer;color:inherit"><span style="font-size:14px">📦</span> 실시간 배송</a>
+      <div class="top-meta">
         <div class="live" id="liveBadge"><span class="dot"></span><span id="liveText">LIVE</span><span class="stamp" id="stamp"></span></div>
+        <a class="top-link" id="liveShortcut" href="./" hidden>실시간 배송</a>
+        <a class="top-link" href="./arena.html">모의투자 <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <div class="bar-row">
+      <div class="controls">
         <div class="seg wave" id="waveSeg" role="tablist" aria-label="주야간 선택">
-          <button type="button" role="tab" data-wave="W1" aria-selected="true"><span class="e">🌙</span> 야간</button>
-          <button type="button" role="tab" data-wave="W2" aria-selected="false"><span class="e">☀️</span> 주간</button>
+          <button type="button" role="tab" data-wave="W1" aria-selected="true"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 10.1A5.6 5.6 0 0 1 5.9 2.8a5.6 5.6 0 1 0 7.3 7.3z" fill="currentColor"/></svg>야간</button>
+          <button type="button" role="tab" data-wave="W2" aria-selected="false"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="currentColor"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>주간</button>
         </div>
         <div class="seg date" id="dateSeg" role="tablist" aria-label="업무일 선택"></div>
         <div class="seg view" id="viewSeg" role="tablist" aria-label="화면 선택">
-          <button type="button" role="tab" data-view="rank" aria-selected="false"><span class="e">🏆</span> 랭킹</button>
-          <button type="button" role="tab" data-view="settle" aria-selected="false"><span class="e">💰</span> 정산</button>
-          <button type="button" role="tab" data-view="sched" aria-selected="false"><span class="e">📅</span> 스케줄</button>
-          <button type="button" role="tab" data-view="teams" aria-selected="false"><span class="e">🔒</span> 팀즈</button>
+          <button type="button" role="tab" data-view="rank" aria-selected="false">랭킹</button>
+          <button type="button" role="tab" data-view="settle" aria-selected="false">정산</button>
+          <button type="button" role="tab" data-view="sched" aria-selected="false">스케줄</button>
+          <button type="button" role="tab" data-view="teams" aria-selected="false">팀즈</button>
         </div>
       </div>
     </div>
@@ -825,7 +991,7 @@
 
     <div class="view-pane" id="rankView" hidden>
       <div class="section-head">
-        <h2>🏅 등급 랭킹</h2>
+        <h2>등급 랭킹</h2>
         <span class="hint" id="rankHint">정산 기간 누적 배송 건수</span>
       </div>
       <section class="tier-rank" id="rankWrap" aria-label="등급 랭킹"></section>
@@ -850,14 +1016,14 @@
     <div class="view-pane" id="schedView" hidden>
     <section class="sched" id="sched" aria-label="4주 근무 스케줄">
       <div class="sched-head">
-        <h2>📅 4주 근무 스케줄</h2>
+        <h2>4주 근무 스케줄</h2>
         <span class="chip load" id="schedSrc"><i></i><span id="schedSrcText">시트 연동 중…</span></span>
         <span class="stamp" id="schedStamp"></span>
       </div>
       <div class="sched-body">
         <div class="sched-top">
           <div class="seg week" id="weekSeg" role="tablist" aria-label="주차 선택"></div>
-          <button type="button" class="btn-dl" id="xlsBtn" title="선택한 주차의 부산1 야간(류우준·이재종) + 김해1 야간(안준상·김대원·김영근·정성민·김준표) + 야간 WAVE1 23명 + 주간 WAVE2 부산2 5명 전체를 퀵플렉스 어드민 스케줄 업로드용 .xlsx 한 파일로 내려받습니다">📥 엑셀 다운로드</button>
+          <button type="button" class="btn-dl" id="xlsBtn" title="선택한 주차의 부산1 야간(류우준·이재종) + 김해1 야간(안준상·김대원·김영근·정성민·김준표) + 야간 WAVE1 23명 + 주간 WAVE2 부산2 5명 전체를 퀵플렉스 어드민 스케줄 업로드용 .xlsx 한 파일로 내려받습니다">엑셀 다운로드</button>
         </div>
         <div class="pick2">
           <div class="pick2-camps" id="schedCamps" role="tablist" aria-label="캠프·구분 선택"></div>
@@ -871,14 +1037,14 @@
     <div class="view-pane" id="teamsView" hidden>
       <section class="teams" aria-label="팀즈 메시지">
         <div class="sched-head">
-          <h2>🔒 팀즈 메시지</h2>
+          <h2>팀즈 메시지</h2>
           <span class="chip load" id="teamsStatus"><i></i><span id="teamsStatusText">암호화 스냅샷 · 암호 필요</span></span>
           <span class="stamp" id="teamsStamp"></span>
         </div>
 
         <div class="lock-wrap" id="teamsLock">
           <form class="lock-card" id="lockForm" autocomplete="off">
-            <div class="lock-ico">🔒</div>
+            <div class="lock-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg></div>
             <h3>팀즈 메시지</h3>
             <p class="lock-sub">캠프 대화·채널 스냅샷이 AES-256-GCM 으로 암호화되어 있습니다.<br>비밀번호를 입력하면 이 브라우저에서만 복호화됩니다.</p>
             <input type="password" inputmode="numeric" id="lockPass" placeholder="비밀번호 입력" aria-label="비밀번호" autocomplete="off">
@@ -3776,11 +3942,11 @@ let SETTLEMENT = {
 const WEEKLY_SCHEDULE = {"sheet_id":"129ec65bAujB9H6wm5GUgtiCWwAmexHiQBr8IltHWOOo","title":"지엠로지스틱스 부산3캠프(W1)_4주 근무스케줄","updated":"11-30 09:49 KST","days":["2026-11-29","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26"],"weeks":[{"no":1,"start":"2026-11-29","end":"2026-12-05"},{"no":2,"start":"2026-12-06","end":"2026-12-12"},{"no":3,"start":"2026-12-13","end":"2026-12-19"},{"no":4,"start":"2026-12-20","end":"2026-12-26"}],"drivers":[{"name":"손민혁","counts":[4,5,5,5],"cells":["미입차","418","미입차","미입차","418","418","418","미입차","418","418","미입차","418","418","418","미입차","418","418","미입차","418","418","418","미입차","418","418","미입차","418","418","418"]},{"name":"박한주","counts":[5,5,5,5],"cells":["420","미입차","420","420","미입차","420","420","420","미입차","420","420","미입차","420","420","420","미입차","420","420","미입차","420","420","420","미입차","420","420","미입차","420","420"]},{"name":"김범주","counts":[5,5,5,5],"cells":["미입차","816CD","816CD","816CD","미입차","816CD","816CD","미입차","816CD","816CD","816CD","미입차","816CD","816CD","미입차","미입차","816CD","816CD","816CD","816CD","816CD","미입차","미입차","816CD","816CD","816CD","816CD","816CD"]},{"name":"박규남","counts":[3,5,3,3],"cells":["미입차","미입차","418","미입차","804","804","미입차","미입차","816AB","816AB","816AB","804","804","미입차","미입차","816AB","미입차","미입차","804","804","미입차","미입차","816AB","미입차","미입차","804","804","미입차"]},{"name":"박현주","counts":[1,1,1,1],"cells":["미입차","미입차","미입차","미입차","미입차","미입차","816AB","미입차","미입차","미입차","미입차","미입차","미입차","816AB","미입차","미입차","미입차","미입차","미입차","미입차","816AB","미입차","미입차","미입차","미입차","미입차","미입차","816AB"]},{"name":"윤성희","counts":[5,3,3,3],"cells":["816AB","816AB","816AB","미입차","816AB","816AB","미입차","816AB","미입차","미입차","미입차","816AB","816AB","미입차","816AB","미입차","미입차","미입차","816AB","816AB","미입차","816AB","미입차","미입차","미입차","816AB","816AB","미입차"]},{"name":"하상부","counts":[5,5,5,5],"cells":["815","미입차","815","815","815","미입차","815","815","미입차","815","815","815","미입차","815","815","미입차","815","815","815","미입차","815","815","미입차","815","815","815","미입차","815"]},{"name":"이성진","counts":[5,5,5,5],"cells":["916","916","916","916","미입차","미입차","916","916","916","916","916","미입차","미입차","916","916","916","916","916","미입차","미입차","916","916","916","916","916","미입차","미입차","916"]},{"name":"최정희","counts":[5,5,5,5],"cells":["724C","724C","724C","미입차","미입차","724C","724C","724C","724C","724C","미입차","미입차","724C","724C","724C","724C","724C","미입차","미입차","724C","724C","724C","724C","724C","미입차","미입차","724C","724C"]},{"name":"이상민","counts":[5,5,5,5],"cells":["미입차","미입차","405AB","405AB","405AB","405AB","405AB","미입차","미입차","405AB","405AB","405AB","405AB","405AB","미입차","미입차","405AB","405AB","405AB","405AB","405AB","미입차","미입차","405AB","405AB","405AB","405AB","405AB"]},{"name":"박경미","counts":[5,5,5,5],"cells":["405CD","405CD","미입차","724C","724C","미입차","405CD","405CD","405CD","미입차","724C","724C","미입차","405CD","405CD","405CD","미입차","724C","724C","미입차","405CD","405CD","405CD","미입차","724C","724C","미입차","405CD"]},{"name":"오동건","counts":[5,4,4,4],"cells":["미입차","002","002","002","미입차","002AB","002","미입차","미입차","002","002","미입차","002","002","미입차","미입차","002","002","미입차","002","002","미입차","미입차","002","002","미입차","002","002"]},{"name":"이현탁","counts":[5,5,6,6],"cells":["미입차","미입차","603","603","603","603","603","미입차","미입차","603","603","603","603","603","603","미입차","603","603","603","603","603","603","미입차","603","603","603","603","603"]},{"name":"천각동","counts":[5,6,5,6],"cells":["미입차","234","234","234","234","234","미입차","234","234","234","234","234","234","미입차","미입차","234","234","234","234","234","미입차","234","234","234","234","234","234","미입차"]},{"name":"박성화","counts":[5,5,5,5],"cells":["235","235","235","235","235","미입차","미입차","235","235","235","235","235","미입차","미입차","235","235","235","235","235","미입차","미입차","235","235","235","235","235","미입차","미입차"]},{"name":"유연주","counts":[4,4,7,7],"cells":["816CD","815","미입차","미입차","816CD","815","미입차","816CD","815","미입차","미입차","816CD","815","미입차","816CD","815","816AB","","","","","816CD","815","816AB","","","",""]},{"name":"박범진","counts":[5,4,5,5],"cells":["603","603","미입차","418","미입차","235","235","603","603","미입차","418","미입차","미입차","235","미입차","603","미입차","","","","","미입차","603","미입차","","","",""]},{"name":"서효빈","counts":[5,5,6,6],"cells":["002","420","미입차","미입차","002","102","102","002","002","미입차","미입차","002","102ABCD","102ABCD","002","002","미입차","","","102ABD","102ABCD","002","002","미입차","","","102ABCD","102ABCD"]},{"name":"유주호","counts":[3,4,6,6],"cells":["418","미입차","미입차","816AB","420","미입차","미입차","418","420","미입차","미입차","420","235","미입차","418","420","미입차","","","","","418","420","미입차","","","",""]},{"name":"이정민","counts":[2,1,5,5],"cells":["미입차","미입차","405CD","미입차","미입차","405CD","미입차","미입차","미입차","405CD","미입차","미입차","미입차","미입차","미입차","미입차","405CD","","","","","미입차","미입차","405CD","","","",""]},{"name":"김민수","counts":[6,5,6,6],"cells":["234","311D","311D","405CD","405CD","002CD","미입차","미입차","311D","311D","405CD","405CD","405CD","미입차","미입차","311D","311D","","","","","미입차","311D","311D","","","",""]},{"name":"채주예","counts":[5,5,7,7],"cells":["804","804","804","804","미입차","미입차","804","804","804","804","804","미입차","미입차","804","804","804","804","","","","","804","804","804","","","",""]},{"name":"오동혁","counts":[5,5,5,5],"cells":["405AB","405AB","미입차","미입차","916","916","234","405AB","405AB","미입차","미입차","916","916","234","405AB","405AB","미입차","미입차","","","","405AB","405AB","미입차","미입차","","",""]}]};
 /* ---------- helpers ---------- */
 const CAMPS = [
-  { name:"부산1", dot:"#ff9f0a", short:"1", sub:"102" },
-  { name:"부산2", dot:"#0071e3", short:"2" },
-  { name:"부산3", dot:"#af52de", short:"3" },
-  { name:"부산4", dot:"#ff3b30", short:"4" },
-  { name:"김해1", dot:"#30b0c7", short:"김", sub:"418·420·311D" }
+  { name:"부산1", dot:"#d9731a", short:"1", sub:"102" },
+  { name:"부산2", dot:"#2557b5", short:"2" },
+  { name:"부산3", dot:"#16876b", short:"3" },
+  { name:"부산4", dot:"#c43d3d", short:"4" },
+  { name:"김해1", dot:"#5d6b80", short:"김", sub:"418·420·311D" }
 ];
 const CAMP_MAP = Object.fromEntries(CAMPS.map(c => [c.name, c]));
 /* 날짜(YYYY-MM-DD) 키만 탭 목록으로 쓰고 최근 3일치만 노출한다.
@@ -3987,10 +4153,11 @@ function renderCampCards(){
             <div class="badge">${c.short}</div>
             <h3>${c.name}</h3>
           </div>
-          <div class="ring">${ringSvg(has ? rt : 0, c.dot)}<div class="ring-txt">${has ? pct(rt) : "–"}</div></div>
+          <div class="camp-rate">${has ? `${rt.toFixed(1)}<span>%</span>` : "–"}</div>
         </div>
+        <div class="camp-bar" aria-hidden="true"><i style="width:${has ? Math.max(0, Math.min(100, rt)) : 0}%"></i></div>
         <dl class="camp-stats${w2 ? " w2" : ""}">${stats}</dl>
-        <span class="camp-more"><span class="ico">👆</span>${open ? "접기" : "기사별 내역 보기"}${CAMP_CHEV}</span>
+        <span class="camp-more">${open ? "접기" : "기사별 내역 보기"}${CAMP_CHEV}</span>
       </div>
       <div class="camp-detail" id="campDetail-${c.short}" role="region" aria-label="${c.name} 기사 내역"${open ? "" : " hidden"}>${campDetail(c.name)}</div>
     </div>`;
@@ -4267,7 +4434,7 @@ function renderSettleResult(){
   const rc = Number(d.return_completed) || 0;
   const dw = Number(d.days_worked) || 0;
   const isDay = (d.wave === "W2" || !!d.exclude_from_ranking);
-  const wv = isDay ? "☀️ 주간" : "🌙 야간";
+  const wv = isDay ? "주간" : "야간";
   const off = settleOffDays(d);
   const avg = dw > 0 ? Math.round(dc / dw) : 0;
   box.innerHTML = `
@@ -4300,7 +4467,7 @@ function renderSettleResult(){
     </div>
     ${rateBoxHtml(d)}
     <div class="settle-actions">
-      <button type="button" class="btn-dl" id="settleXlsBtn" title="${d.name} 님의 일자별 정산 내역(날짜·캠프·라우트·배송 완료·프레시백${isDay ? "·반품" : ""} + 합계)을 엑셀(.xlsx)로 내려받습니다">📥 전체 내용 내려받기</button>
+      <button type="button" class="btn-dl" id="settleXlsBtn" title="${d.name} 님의 일자별 정산 내역(날짜·캠프·라우트·배송 완료·프레시백${isDay ? "·반품" : ""} + 합계)을 엑셀(.xlsx)로 내려받습니다">전체 내용 내려받기</button>
       <span class="hint">${IS_KAKAO ? "카톡 브라우저에서는 크롬·삼성 인터넷으로 열려 내려받습니다" : "일자별 내역 + 합계 행이 담긴 .xlsx"}</span>
     </div>
     ${settleCalendarHtml(d)}`;
@@ -4412,7 +4579,7 @@ function rateBoxHtml(d){
   const notes = (day ? `<li>주간 단가는 정해져 있어서 입력 없이 바로 계산돼요. 반품도 같은 라우트 단가예요.</li>` : "")
     + (G.mixed ? `<li>여러 라우트를 섞어 탄 날은 「섞여 탄 날」에 라우트별 건수를 적으면 정확하게 계산돼요. 안 적으면 라우트 수대로 나눠서 조금 다를 수 있어요.</li>` : "");
   return `<div class="rate-box" id="rateBox" data-name="${rateEsc(d.name)}">
-    <div class="rate-h"><h3>💵 예상 수익</h3><span class="sub">라우트마다 단가를 적으면 바로 계산돼요</span></div>
+    <div class="rate-h"><h3>예상 수익</h3><span class="sub">라우트마다 단가를 적으면 바로 계산돼요</span></div>
     <div class="rate-kpis">
       <div class="skpi" style="--ac:#34c759"><div class="lb"><i></i>현재 누적 매출</div><div class="vl" id="rateSum">–</div></div>
       <div class="skpi" style="--ac:#0071e3"><div class="lb"><i></i>평균 매출 (근무일당)</div><div class="vl" id="rateAvg">–</div></div>
@@ -4871,7 +5038,7 @@ function settleLabel(btn, txt, hold){
   if (!btn) return;
   clearTimeout(settleLabelTimer);
   btn.textContent = txt;
-  settleLabelTimer = setTimeout(() => { btn.textContent = "📥 전체 내용 내려받기"; }, hold || 2400);
+  settleLabelTimer = setTimeout(() => { btn.textContent = "전체 내용 내려받기"; }, hold || 2400);
 }
 async function settleDownload(btn){
   const d = settleDrivers().find(x => x.name === settleState.name);
@@ -6319,7 +6486,7 @@ function renderSchedWeek() {
   const today = isoTodayFor(drv.wave);   /* 야간은 07:00 이후 다음 날 기준 */
   person.innerHTML = `
     <span class="nm">${drv.name}</span>
-    <span class="wk">${drv.wave === "WAVE2" ? "☀️ 주간 · 부산2" : drv.camp === B1_CAMP ? "🚌 야간 · 부산1(102)" : drv.camp === GH1_CAMP ? "🚚 야간 · 김해1(311·410)" : "🌙 야간"} · ${wk.no}주차 · ${shortMD(wk.start)} ~ ${shortMD(wk.end)}</span>
+    <span class="wk">${drv.wave === "WAVE2" ? "주간 · 부산2" : drv.camp === B1_CAMP ? "야간 · 부산1(102)" : drv.camp === GH1_CAMP ? "야간 · 김해1(311·410)" : "야간"} · ${wk.no}주차 · ${shortMD(wk.start)} ~ ${shortMD(wk.end)}</span>
     <span class="wd">이 주 <b>${weekDays}</b>일 출근</span>
     ${all4 ? `<span class="tot">4주 합계 <b>${all4}일</b></span>` : ""}`;
   const rows = days.slice(start, start + 7).map((iso, i) => {
@@ -6597,7 +6764,7 @@ function xlsLabel(btn, txt, hold) {
   if (!btn) return;
   clearTimeout(xlsLabelTimer);
   btn.textContent = txt;
-  xlsLabelTimer = setTimeout(() => { btn.textContent = "📥 엑셀 다운로드"; }, hold || 2400);
+  xlsLabelTimer = setTimeout(() => { btn.textContent = "엑셀 다운로드"; }, hold || 2400);
 }
 
 async function qfDownload() {
@@ -6906,10 +7073,10 @@ function tmMsgHtml(m, i, showRoom, isReply){
   const kind = tmMsgKind(author);
   const subj = kind === "wf" ? ((author.match(/주체\s*[:：]\s*([^)]+)\)/) || [])[1] || "") : "";
   const badge = kind === "wf"
-    ? `<span class="tmsg-badge">⚙️ 워크플로</span>`
+    ? `<span class="tmsg-badge">워크플로</span>`
     : kind === "me"
       ? `<span class="tmsg-badge">나</span>`
-      : `<span class="tmsg-badge">💬 관리자</span>`;
+      : `<span class="tmsg-badge">관리자</span>`;
   const who = kind === "wf"
     ? (subj ? `<span class="tmsg-subj">주체 ${tmEsc(subj)}</span>` : "")
     : `<span class="tmsg-who">${tmEsc(author)}</span>`;
