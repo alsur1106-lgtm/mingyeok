@@ -125,18 +125,17 @@
   const VH = 360, GROUND = 300;            /* 가상 좌표: 높이 360, 도로 위 y=300 */
   const MIN_VW = 620;                      /* 앞이 최소 이만큼은 보이게 (세로 화면 대비) */
   let S = 1, VW = 640, dpr = 1, OY = 0;
-  const touch = matchMedia("(pointer: coarse)").matches;
-  let wantRot = (() => { try { return localStorage.getItem("gmdRunnerRot") !== "0"; } catch (e) { return true; } })();
+  let wantRot = (() => { try { return localStorage.getItem("gmdRunnerRot2") !== "0"; } catch (e) { return true; } })();
   function resize(){
     dpr = Math.min(2, window.devicePixelRatio || 1);
-    const portrait = touch && innerHeight > innerWidth, rot = portrait && wantRot;
+    const portrait = innerHeight > innerWidth, rot = portrait && wantRot;   /* 세로 화면이면 무조건 90도 돌림 */
     document.body.classList.toggle("rot", rot);
     const st = document.getElementById("stage");
     st.style.setProperty("--vw", innerWidth + "px");
     st.style.width = (rot ? innerHeight : innerWidth) + "px"; st.style.height = (rot ? innerWidth : innerHeight) + "px";
     const W = rot ? innerHeight : innerWidth, H = rot ? innerWidth : innerHeight;
     const rb = document.getElementById("rotBtn");
-    if (rb) { rb.hidden = !portrait; rb.textContent = rot ? "🔄 세로로" : "🔄 가로로"; }
+    if (rb) { rb.hidden = !portrait; rb.textContent = rot ? "↺ 원래대로" : "↻ 90도 돌리기"; }
     cv.width = W * dpr; cv.height = H * dpr;
     document.body.classList.toggle("short", H < 520);
     S = Math.min(cv.height / VH, cv.width / MIN_VW); VW = cv.width / S;
@@ -147,7 +146,7 @@
   addEventListener("resize", resize); resize();
   document.getElementById("rotBtn").addEventListener("click", e => {
     e.stopPropagation(); wantRot = !wantRot;
-    try { localStorage.setItem("gmdRunnerRot", wantRot ? "1" : "0"); } catch (err) {}
+    try { localStorage.setItem("gmdRunnerRot2", wantRot ? "1" : "0"); } catch (err) {}
     resize();
   });
   document.getElementById("rotBtn").addEventListener("pointerdown", e => e.stopPropagation());
