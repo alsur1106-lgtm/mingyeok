@@ -944,6 +944,221 @@
     .bar-row .seg.date button{flex-direction:column;gap:0;line-height:1.2;padding:6px 4px}
     .bar-row .seg.date button small{margin-left:0;font-size:10.5px}
   }
+
+  /* GM-MOTION-CSS-START */
+  /* =====================================================================
+     ✨ 모션·디테일 레이어 (2026-12) — 이 블록과 아래 "모션 레이어" 스크립트를 지우면 원래대로.
+     ===================================================================== */
+  /* 상단 남색 바: 옅은 그라데이션 + 빛 번짐 */
+  .bar-row{position:relative;background:
+      radial-gradient(640px 140px at 10% -50%, rgba(120,160,255,.24), transparent 70%),
+      radial-gradient(560px 140px at 92% 150%, rgba(70,200,255,.13), transparent 70%),
+      linear-gradient(100deg, #10213f 0%, #183262 55%, #14284b 100%)}
+  .bar-row::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;pointer-events:none;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent)}
+
+  /* 탭: 흰 배경이 미끄러지듯 이동 */
+  .bar-row .seg{position:relative}
+  .bar-row .seg button{position:relative;z-index:1;transition:color .25s ease,background .2s}
+  .bar-row .seg.has-ind button[aria-selected="true"]{background:transparent}
+  .seg-ind{position:absolute;z-index:0;left:0;top:0;width:0;height:0;border-radius:6px;background:#fff;opacity:0;pointer-events:none;
+    box-shadow:0 2px 10px rgba(0,0,0,.22);
+    transition:left .42s cubic-bezier(.3,.9,.25,1),top .42s cubic-bezier(.3,.9,.25,1),width .42s cubic-bezier(.3,.9,.25,1),height .42s,opacity .2s}
+
+  /* LIVE: 퍼지는 링 / 지연 */
+  .live .dot{position:relative}
+  .live:not(.closed):not(.gm-stale) .dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--green);
+    opacity:0;animation:gmPing 2.2s cubic-bezier(0,0,.2,1) infinite}
+  @keyframes gmPing{0%{transform:scale(.5);opacity:.7}100%{transform:scale(1.8);opacity:0}}
+  .live.gm-stale{background:#fff7ec;border-color:#f1d3a8;color:#a65a10}
+  .live.gm-stale .dot{background:#e0892a;animation:none}
+
+  /* 카드: 떠오름 + 지역색 빛 */
+  .kpi,.camp-wrap{transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease,border-color .28s ease}
+  .kpi{position:relative;overflow:hidden}
+  .kpi::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;pointer-events:none;
+    background:linear-gradient(90deg,var(--accent,var(--blue)),transparent 75%);opacity:.75}
+  .camp-wrap{position:relative}
+  .camp-wrap::after{content:"";position:absolute;left:0;right:0;top:0;height:72px;pointer-events:none;border-radius:inherit;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--c) 8%,transparent),transparent)}
+  @media (hover:hover){
+    .kpi:hover{transform:translateY(-2px);box-shadow:0 12px 28px -14px rgba(20,40,75,.22)}
+    .camp-wrap:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--c) 38%,var(--line));
+      box-shadow:0 14px 32px -16px color-mix(in srgb,var(--c) 55%,transparent)}
+  }
+
+  /* 진행 바: 차오름 + 살짝 흐르는 빛 */
+  .camp-bar{position:relative}
+  .camp-bar i{position:relative;overflow:hidden;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+  .camp-bar i::after{content:"";position:absolute;inset:0;width:40%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:gmSheen 3.2s ease-in-out infinite}
+  @keyframes gmSheen{0%{transform:translateX(-120%)}60%,100%{transform:translateX(320%)}}
+
+  /* 완료율 경고색 */
+  .camp-rate.gm-warn{color:var(--orange)}
+  .camp-rate.gm-bad{color:var(--red)}
+  .camp-rate.gm-warn span,.camp-rate.gm-bad span{color:inherit;opacity:.7}
+
+  /* 처음 열 때: 카드가 차례로 떠오름 */
+  .gm-intro .kpi,.gm-intro .camp-wrap{animation:gmRise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--gi,0) * 70ms)}
+  @keyframes gmRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  /* 숫자 갱신: 잠깐 빛남 + 변화량 */
+  .gm-flash{animation:gmFlash 1.8s ease}
+  @keyframes gmFlash{0%{color:var(--blue);text-shadow:0 0 14px rgba(37,87,181,.35)}100%{text-shadow:none}}
+  .gm-delta{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:0;
+    vertical-align:middle;line-height:1.35;animation:gmDeltaIn .45s cubic-bezier(.2,.8,.2,1) both;transition:opacity .6s}
+  .gm-delta.up{color:#1f8a4c;background:rgba(31,138,76,.11)}
+  .gm-delta.down{color:#c43d3d;background:rgba(196,61,61,.10)}
+  .gm-delta.still{animation:none}
+  .gm-delta.out{opacity:0}
+  .camp-rate .gm-delta{font-size:11px;margin-left:6px;vertical-align:4px}
+  @keyframes gmDeltaIn{from{opacity:0;transform:translateY(5px) scale(.9)}to{opacity:1;transform:none}}
+
+  /* 기사별 내역: 부드럽게 펼치기 / 화살표 회전 */
+  .camp-detail.gm-anim{overflow:hidden;transition:height .32s cubic-bezier(.2,.8,.2,1),opacity .32s ease,padding .32s ease}
+  .camp-wrap.gm-opened .camp-more svg{animation:gmChevOpen .32s ease}
+  .camp-wrap.gm-closed .camp-more svg{animation:gmChevClose .32s ease}
+  @keyframes gmChevOpen{from{transform:rotate(0)}to{transform:rotate(180deg)}}
+  @keyframes gmChevClose{from{transform:rotate(180deg)}to{transform:rotate(0)}}
+
+  /* 다크 모드 버튼 */
+  .theme-btn{border:0;background:transparent;cursor:pointer;font:inherit;padding:0 10px}
+  .theme-btn svg{width:17px;height:17px;display:block;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+  .theme-btn:hover svg{transform:rotate(-20deg)}
+  .theme-btn .sun{display:none}
+  html[data-theme="dark"] .theme-btn .sun{display:block}
+  html[data-theme="dark"] .theme-btn .moon{display:none}
+  html.gm-theming, html.gm-theming *{transition:background-color .35s ease,color .35s ease,border-color .35s ease!important}
+
+  @media (prefers-reduced-motion: reduce){
+    .gm-intro .kpi,.gm-intro .camp-wrap,.camp-bar i::after,.live .dot::after,.gm-flash,.gm-delta{animation:none!important}
+    .seg-ind,.camp-bar i,.camp-detail.gm-anim,.kpi,.camp-wrap{transition:none!important}
+  }
+
+  /* ---------- 다크 모드 (아래는 patch.py 가 원본 규칙에서 자동 생성) ---------- */
+  html[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#0e1014; --panel:#181b21; --line:#2a2e36; --line-2:#22262d;
+    --txt:#e9ebee; --txt-2:#c7cbd1; --muted:#9ca2ab; --muted-2:#7f858e;
+    --navy:#14284b; --navy-2:#1f3a68;
+    --blue:#6f9bff; --blue-deep:#5b8af0;
+    --green:#3fbf72; --orange:#f0973f; --red:#ef6a6a; --fresh:#3fbf72; --slate:#3a404a;
+    --fresh-grad:linear-gradient(90deg,#3ddc84 0%,#2fae63 100%);
+    --amber:#f0a04b; --gold:#d6b27a;
+    --card-shadow:none;
+  }
+  html[data-theme="dark"] body{background:var(--bg);color:var(--txt)}
+  html[data-theme="dark"] .brand h1 .brand-name{color:#8fb0ff}
+  html[data-theme="dark"] .logo.logo-home img{box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+  html[data-theme="dark"] .bar-row{border-top-color:#060c18}
+  html[data-theme="dark"] .seg-ind{background:#eef2fb}
+  html[data-theme="dark"] .live.gm-stale{background:#2a2015;border-color:#5a4123;color:#f0a04b}
+  html[data-theme="dark"] .gm-delta.up{color:#5fd896;background:rgba(63,191,114,.14)}
+  html[data-theme="dark"] .gm-delta.down{color:#ff8a8a;background:rgba(239,106,106,.14)}
+  html[data-theme="dark"] .camp-bar i::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent)}
+  html[data-theme="dark"] .kpi:hover{box-shadow:0 12px 28px -14px rgba(0,0,0,.6)}
+  html[data-theme="dark"] img:not(.logo img){filter:brightness(.92)}
+  html[data-theme="dark"] .lock-ico{color:#8fb0ff;background:#232838}
+  html[data-theme="dark"] .lock-btn{background:#2b4c8c}
+  html[data-theme="dark"] ::selection{background:rgba(111,155,255,.3);color:#fff}
+
+  html[data-theme="dark"] .live{background:#181b21}
+  html[data-theme="dark"] .live.closed{background:#26262a}
+  html[data-theme="dark"] .seg{background:#26262a}
+  html[data-theme="dark"] .camp-more{background:color-mix(in srgb, var(--c) 10%, #181b21)}
+  html[data-theme="dark"] .camp-wrap.open .camp-more{background:#181b21}
+  html[data-theme="dark"] .camp-detail{background:#1c1c21}
+  html[data-theme="dark"] .camp-name .badge{color:color-mix(in srgb, var(--c) 72%, #dddddf);background:color-mix(in srgb, var(--c) 9%, #181b21)}
+  html[data-theme="dark"] .pill{color:color-mix(in srgb, var(--c) 62%, #dddddf);background:color-mix(in srgb, var(--c) 7%, #181b21)}
+  html[data-theme="dark"] .med-badge.r2{background:linear-gradient(155deg,#393940,#b9b9c0);color:#d0d0d2}
+  html[data-theme="dark"] .settle-head{background:#181b21}
+  html[data-theme="dark"] .settle-head .cycle{background:#26262a}
+  html[data-theme="dark"] .pick2-camps button{background:#181b21}
+  html[data-theme="dark"] .pick2-camps button:hover{border-color:#505053}
+  html[data-theme="dark"] .pick2-drivers button{background:#26262a}
+  html[data-theme="dark"] .pick2-drivers button:hover{background:#313136;border-color:#505053}
+  html[data-theme="dark"] .settle-pick select{border:1px solid #505053;background:#181b21}
+  html[data-theme="dark"] .skpi{background:#1b1b24}
+  html[data-theme="dark"] .rate-box{background:#181b21}
+  html[data-theme="dark"] .rate-fill{background:#26262a}
+  html[data-theme="dark"] .rin{background:#181b21}
+  html[data-theme="dark"] .rate-btn{background:#181b21}
+  html[data-theme="dark"] .cal{background:#181b21}
+  html[data-theme="dark"] .cal-head{background:#1b1b24}
+  html[data-theme="dark"] .cal-wd{background:#181b21}
+  html[data-theme="dark"] .cal-wd.sun{color:#ff5263}
+  html[data-theme="dark"] .cal-cell{background:#181b21}
+  html[data-theme="dark"] .cal-cell.empty{background:#1b1b24}
+  html[data-theme="dark"] .cal-cell.sun .d b{color:#ff5263}
+  html[data-theme="dark"] .cal-cell .rt{background:#2e2e31}
+  html[data-theme="dark"] .cal-cell.off .off-lb{color:#e17670}
+  html[data-theme="dark"] .cal-cell.plan{border-top-color:#505053}
+  html[data-theme="dark"] .cal-cell.plan .rt{background:#29292f;color:#acacb0}
+  html[data-theme="dark"] .cal-foot{background:#1b1b24}
+  html[data-theme="dark"] .tr-lg{background:#181b21}
+  html[data-theme="dark"] .tr-search input{background:#181b21}
+  html[data-theme="dark"] .tr-tier ol{background:#181b21}
+  html[data-theme="dark"] .tr-row:hover,html[data-theme="dark"] .tr-row:focus-visible{background:#232328}
+  html[data-theme="dark"] .tr-row .tag{background:#2d2d31}
+  html[data-theme="dark"] .tr-row .tag.up{background:#3f181a;color:#ef6268}
+  html[data-theme="dark"] .tr-row .tag.dn{background:#192842}
+  html[data-theme="dark"] .tr-row .chg.up{color:#ef6268}
+  html[data-theme="dark"] .tr-row .chg.new{color:#ef6268}
+  html[data-theme="dark"] .pod.r2 .pod-step{color:#d0d0d2;background:linear-gradient(180deg,#26262c 0%,#49494e 100%)}
+  html[data-theme="dark"] .pod.r3 .pod-step{color:#d7a47a;background:linear-gradient(180deg,#594935 0%,#dcbf9b 100%)}
+  html[data-theme="dark"] .sched-head{background:#181b21}
+  html[data-theme="dark"] .sched-head .chip{background:#26262a}
+  html[data-theme="dark"] .sched-person .wd{background:#26262a}
+  html[data-theme="dark"] .day-row{background:#1b1b24}
+  html[data-theme="dark"] .day-row.today{background:#122130}
+  html[data-theme="dark"] .day-row .dw{background:#2e2e31}
+  html[data-theme="dark"] .day-row .dw.sun{color:#ff5263}
+  html[data-theme="dark"] .rt-badge{background:#181b21}
+  html[data-theme="dark"] .rt-badge.off{background:#26262a;border-color:#3d3d41}
+  html[data-theme="dark"] .rt-badge.tbd{background:#181b21;border-color:#505054}
+  html[data-theme="dark"] .sched-note{border:1px dashed #505053;background:#1b1b24}
+  @media (max-width:860px){
+  html[data-theme="dark"] header.top{background:#181b21}
+}
+  html[data-theme="dark"] .lock-ico{background:#26262a}
+  html[data-theme="dark"] .lock-card input{background:#1b1b24}
+  html[data-theme="dark"] .lock-card input:focus{background:#181b21}
+  html[data-theme="dark"] .chips button{background:#181b21}
+  html[data-theme="dark"] .tmsg-subj{color:#a6aeb8}
+  html[data-theme="dark"] .tmsg.wf{background:#22262e;border:1px solid #40464d}
+  html[data-theme="dark"] .tmsg.wf .tmsg-badge{background:#333842;color:#b4bbc5;border:1px solid #4b5058}
+  html[data-theme="dark"] .tmsg.wf .tmsg-who{color:#b9c1cb}
+  html[data-theme="dark"] .tmsg.wf .tmsg-txt{color:#c1c8d1}
+  html[data-theme="dark"] .tmsg.human{background:#181b21;border:1px solid #4d5056}
+  html[data-theme="dark"] .tmsg.human .tmsg-badge{color:#5bf6c7}
+  html[data-theme="dark"] .tmsg.me .tmsg-badge{color:#52a8ff}
+  html[data-theme="dark"] .tmsg-pics img{background:#26262a}
+  html[data-theme="dark"] .thread-cap{color:#52a8ff}
+  html[data-theme="dark"] .tmsg.reply,html[data-theme="dark"] .tmsg.reply.human,html[data-theme="dark"] .tmsg.reply.wf,html[data-theme="dark"] .tmsg.reply.me{background:#1c232d}
+  html[data-theme="dark"] .tmsg.reply .tmsg-who{color:#c5d0db}
+  html[data-theme="dark"] .tmsg.reply .tmsg-txt{color:#c2cdd7}
+  html[data-theme="dark"] .pic-modal img{background:#181b21}
+  html[data-theme="dark"] header.top{background:#181b21}
+  html[data-theme="dark"] .top-link:hover{background:#383732}
+  html[data-theme="dark"] .live{background:#181b21}
+  html[data-theme="dark"] .live.closed{background:#2f2d28}
+  html[data-theme="dark"] .camp-wrap.open{border-color:#55534f}
+  html[data-theme="dark"] .camp-wrap:hover .camp-more{background:#282621}
+  html[data-theme="dark"] .camp-detail{background:#27241f}
+  html[data-theme="dark"] .settle-head .cycle,html[data-theme="dark"] .sched-head .chip,html[data-theme="dark"] .sched-person .wd{background:#2f2d28}
+  html[data-theme="dark"] .pick2-drivers button{background:#181b21}
+  html[data-theme="dark"] .pick2-drivers button:hover{background:#2f2d28}
+  html[data-theme="dark"] .seg.week{background:#2f2d28}
+  html[data-theme="dark"] .lock-ico{background:#2f2d28}
+  html[data-theme="dark"] .tr-row:hover,html[data-theme="dark"] .tr-row:focus-visible{background:#2c2a24}
+  html[data-theme="dark"] .day-row{background:#181b21}
+  html[data-theme="dark"] .day-row.today{background:#19212f}
+  html[data-theme="dark"] .cal-cell.work{background:#222e26}
+  html[data-theme="dark"] .cal-cell.off{background:#301e1c}
+  html[data-theme="dark"] .cal-cell.plan{background:#181b21}
+  html[data-theme="dark"] .skpi{background:#181b21}
+  /* GM-MOTION-CSS-END */
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 </head>
@@ -961,6 +1176,7 @@
       <div class="top-meta">
         <div class="live" id="liveBadge"><span class="dot"></span><span id="liveText">LIVE</span><span class="stamp" id="stamp"></span></div>
         <a class="top-link" id="liveShortcut" href="./" hidden>실시간 배송</a>
+        <!-- GM-THEME-BTN-START --><button type="button" class="top-link theme-btn" id="themeBtn" aria-label="화면 밝기 전환" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button><!-- GM-THEME-BTN-END -->
         <a class="top-link" href="./arena.html">모의투자 <span aria-hidden="true">↗</span></a>
       </div>
     </div>
@@ -7254,5 +7470,256 @@ try { if (state.view === "teams") teamsEnter(); } catch (e) {}
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
 })();
 </script>
+<!-- GM-MOTION-JS-START -->
+<script>
+/* =========================================================================
+   ✨ 모션 레이어 (2026-12) — 기존 함수(renderKpis·renderCampCards·toggleCamp·renderHeader)를
+   감싸서 효과만 더한다. 이 <script> 블록과 위 "모션·디테일 레이어" CSS 를 지우면 원래대로.
+   ========================================================================= */
+(function(){
+  const RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const DELTA_MS = 90 * 1000;                 /* 변화량(+12) 표시 유지 시간 */
+  const prev = {}, deltas = {}, lastCtx = {};
+  const ctxKey = () => state.wave + "|" + state.date;
+  /* 첫 data.json 반영 전까지는 '부팅 중': 페이지에 내장된 옛 값 → 최신 값 차이는 변화량으로 치지 않음 */
+  let booting = true;
+  setTimeout(() => { booting = false; }, 15000);
+  if (typeof mergeRemote === "function") {
+    const _mergeRemote = mergeRemote;
+    mergeRemote = async function(){ try { return await _mergeRemote.apply(this, arguments); } finally { booting = false; } };
+  }
+
+  const parseNum = s => { const m = String(s).replace(/,/g, "").match(/-?\d+(\.\d+)?/); return m ? parseFloat(m[0]) : null; };
+  const decOf = s => { const m = String(s).match(/\.(\d+)/); return m ? m[1].length : 0; };
+  const fmtN = (v, dec) => dec ? v.toFixed(dec) : Math.round(v).toLocaleString("ko-KR");
+
+  function rollNode(tn, from, to, dec, ms){
+    if (RM || from === to) { tn.nodeValue = fmtN(to, dec); return; }
+    const t0 = performance.now(); ms = ms || 900;
+    (function step(now){
+      const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+      tn.nodeValue = fmtN(from + (to - from) * e, dec);
+      if (k < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+  function showDelta(el, d, dec, fresh){
+    const s = document.createElement("span");
+    s.className = "gm-delta " + (d > 0 ? "up" : "down") + (fresh ? "" : " still");
+    s.textContent = (d > 0 ? "+" : "−") + fmtN(Math.abs(d), dec);
+    el.appendChild(s);
+  }
+  /* 숫자 하나 추적: 화면이 새로 열렸으면 0부터, 값이 바뀌었으면 이전 값에서 굴리고 반짝 + 변화량 */
+  function track(el, key, fresh, opt){
+    opt = opt || {};
+    const tn = el && el.firstChild;
+    if (!tn || tn.nodeType !== 3) return;
+    const raw = tn.nodeValue.trim(), v = parseNum(raw);
+    if (v === null) return;
+    const dec = decOf(raw), p = prev[key];
+    prev[key] = v;
+    if (fresh) { if (opt.count !== false) rollNode(tn, 0, v, dec, opt.ms); return; }
+    if (p === undefined || p === v) {
+      const dd = deltas[key];
+      if (dd && dd.until > Date.now() && !opt.noDelta) showDelta(el, dd.d, dec, false);
+      return;
+    }
+    rollNode(tn, p, v, dec, opt.ms);
+    if (booting) return;
+    if (!RM) { el.classList.remove("gm-flash"); void el.offsetWidth; el.classList.add("gm-flash"); }
+    if (!opt.noDelta) { deltas[key] = { d: v - p, until: Date.now() + DELTA_MS }; showDelta(el, v - p, dec, true); }
+  }
+  setInterval(() => {   /* 유지 시간이 지난 변화량은 흐리게 사라짐 */
+    const now = Date.now();
+    Object.keys(deltas).forEach(k => { if (deltas[k].until <= now) delete deltas[k]; });
+    document.querySelectorAll(".gm-delta").forEach(s => {
+      const host = s.parentElement; if (!host || !host.dataset.gmKey) return;
+      if (!deltas[host.dataset.gmKey]) { s.classList.add("out"); setTimeout(() => s.remove(), 700); }
+    });
+  }, 5000);
+
+  let introDone = false;
+  function intro(){
+    if (introDone || RM) { introDone = true; return; }
+    introDone = true;
+    document.querySelectorAll(".kpi").forEach((k, i) => k.style.setProperty("--gi", i));
+    document.querySelectorAll(".camp-wrap").forEach((c, i) => c.style.setProperty("--gi", i + 3));
+    document.body.classList.add("gm-intro");
+    setTimeout(() => document.body.classList.remove("gm-intro"), 1600);
+  }
+
+  /* ---------- KPI ---------- */
+  const _renderKpis = renderKpis;
+  renderKpis = function(){
+    _renderKpis.apply(this, arguments);
+    const fresh = lastCtx.kpi !== ctxKey(); lastCtx.kpi = ctxKey();
+    document.querySelectorAll("#kpis .kpi").forEach(k => {
+      const lab = (k.querySelector(".k-label") || {}).textContent || "";
+      const val = k.querySelector(".k-value");
+      if (!val) return;
+      val.dataset.gmKey = "kpi|" + state.wave + "|" + lab.trim();
+      track(val, val.dataset.gmKey, fresh, { ms: 1000 });
+    });
+    intro();
+  };
+
+  /* ---------- 캠프 카드: 숫자·막대·경고색 ---------- */
+  const prevBar = {};
+  function campWarn(){
+    const day = (typeof dayFor === "function" && dayFor(state.wave, state.date)) || {};
+    const rows = [...document.querySelectorAll("#camps .camp-wrap")].map(w => {
+      const r = w.querySelector(".camp-rate"); return { r, v: r ? parseNum(r.firstChild && r.firstChild.nodeValue) : null };
+    }).filter(x => x.v !== null);
+    if (!rows.length) return;
+    const avg = rows.reduce((a, x) => a + x.v, 0) / rows.length;
+    rows.forEach(x => {
+      let cls = "", why = "";
+      if (!day.live) {                       /* 마감된 날: 절대 기준 */
+        if (x.v < 75) { cls = "gm-bad"; why = "마감 완료율 75% 미만"; }
+        else if (x.v < 85) { cls = "gm-warn"; why = "마감 완료율 85% 미만"; }
+      } else if (rows.length > 1) {          /* 진행 중: 다른 캠프 평균과 비교 */
+        if (x.v < avg - 10) { cls = "gm-bad"; why = "진행 중 · 평균보다 10%p 이상 낮음"; }
+        else if (x.v < avg - 5) { cls = "gm-warn"; why = "진행 중 · 평균보다 5%p 이상 낮음"; }
+      }
+      x.r.classList.remove("gm-warn", "gm-bad");
+      if (cls) { x.r.classList.add(cls); x.r.title = why; } else x.r.removeAttribute("title");
+    });
+  }
+  const _renderCampCards = renderCampCards;
+  renderCampCards = function(){
+    _renderCampCards.apply(this, arguments);
+    const fresh = lastCtx.camp !== ctxKey(); lastCtx.camp = ctxKey();
+    document.querySelectorAll("#camps .camp-wrap").forEach(w => {
+      const tap = w.querySelector(".camp-tap"); if (!tap) return;
+      const name = tap.dataset.camp, base = state.wave + "|" + name;
+      const rt = w.querySelector(".camp-rate");
+      if (rt) { rt.dataset.gmKey = "rate|" + base; track(rt, rt.dataset.gmKey, fresh, { ms: 1000 }); }
+      w.querySelectorAll(".camp-stats dd").forEach(dd => {
+        const lab = (dd.previousElementSibling || {}).textContent || "";
+        track(dd, "dd|" + base + "|" + lab, fresh, { noDelta: true, ms: 800 });
+      });
+      const bar = w.querySelector(".camp-bar i");
+      if (bar && !RM) {
+        const target = bar.style.width, from = fresh ? "0%" : prevBar[base];
+        prevBar[base] = target;
+        if (from !== undefined && from !== target) {
+          bar.style.transition = "none"; bar.style.width = from; void bar.offsetWidth;
+          bar.style.transition = ""; requestAnimationFrame(() => { bar.style.width = target; });
+        }
+      }
+    });
+    campWarn();
+    intro();
+  };
+
+  /* ---------- 기사별 내역 부드럽게 펼치기/접기 ---------- */
+  function expand(name){
+    const tap = document.querySelector('#camps .camp-tap[data-camp="' + name + '"]');
+    const wrap = tap && tap.closest(".camp-wrap"); if (!wrap) return;
+    const det = wrap.querySelector(".camp-detail");
+    wrap.classList.add("gm-opened");
+    if (!det || det.hidden) return;
+    const cs = getComputedStyle(det), pt = cs.paddingTop, pb = cs.paddingBottom;
+    const h = det.scrollHeight;
+    det.classList.add("gm-anim");
+    Object.assign(det.style, { height: "0px", opacity: "0", paddingTop: "0px", paddingBottom: "0px", animation: "none" });
+    void det.offsetHeight;
+    Object.assign(det.style, { height: h + "px", opacity: "1", paddingTop: pt, paddingBottom: pb });
+    setTimeout(() => { det.classList.remove("gm-anim"); Object.assign(det.style, { height: "", opacity: "", paddingTop: "", paddingBottom: "" }); }, 360);
+  }
+  function markClosed(name){
+    const tap = document.querySelector('#camps .camp-tap[data-camp="' + name + '"]');
+    const wrap = tap && tap.closest(".camp-wrap"); if (wrap) wrap.classList.add("gm-closed");
+  }
+  const _toggleCamp = toggleCamp;
+  toggleCamp = function(name){
+    if (RM) return _toggleCamp(name);
+    const wasOpen = state.openCamp;
+    const openDet = document.querySelector("#camps .camp-wrap.open .camp-detail:not([hidden])");
+    const run = () => {
+      _toggleCamp(name);
+      if (wasOpen) markClosed(wasOpen);
+      if (state.openCamp) expand(state.openCamp);
+    };
+    if (!openDet) return run();
+    openDet.classList.add("gm-anim");
+    openDet.style.height = openDet.scrollHeight + "px"; void openDet.offsetHeight;
+    Object.assign(openDet.style, { height: "0px", opacity: "0", paddingTop: "0px", paddingBottom: "0px" });
+    setTimeout(run, 280);
+  };
+
+  /* ---------- 탭: 흰 배경 미끄럼 ---------- */
+  const segPos = {};
+  function syncSegs(){
+    document.querySelectorAll(".bar-row .seg").forEach((seg, i) => {
+      const id = seg.id || ("seg" + i);
+      let ind = seg.querySelector(":scope > .seg-ind");
+      if (!ind) { ind = document.createElement("span"); ind.className = "seg-ind"; ind.setAttribute("aria-hidden", "true"); seg.prepend(ind); }
+      seg.classList.add("has-ind");
+      const sel = seg.querySelector('button[aria-selected="true"]');
+      if (!sel || !seg.offsetParent) { ind.style.opacity = "0"; delete segPos[id]; return; }
+      const r = { left: sel.offsetLeft, top: sel.offsetTop, width: sel.offsetWidth, height: sel.offsetHeight };
+      const p = segPos[id];
+      if (!p || RM) { ind.style.transition = "none"; }
+      else if (!ind.dataset.placed) {    /* 탭이 다시 그려져 새로 만든 표시: 이전 위치에서 출발 */
+        ind.style.transition = "none";
+        Object.assign(ind.style, { left: p.left + "px", top: p.top + "px", width: p.width + "px", height: p.height + "px", opacity: "1" });
+        void ind.offsetWidth; ind.style.transition = "";
+      }
+      Object.assign(ind.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", opacity: "1" });
+      if (!p || RM) { void ind.offsetWidth; ind.style.transition = ""; }
+      ind.dataset.placed = "1";
+      segPos[id] = r;
+    });
+  }
+  let segQueued = false;
+  const queueSegs = () => { if (segQueued) return; segQueued = true; requestAnimationFrame(() => { segQueued = false; syncSegs(); }); };
+  const barRow = document.querySelector(".bar-row");
+  if (barRow) new MutationObserver(queueSegs).observe(barRow, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-selected", "hidden"] });
+  addEventListener("resize", queueSegs);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueSegs);
+
+  /* ---------- LIVE 지연 표시 (마지막 갱신이 25분 넘게 없으면) ---------- */
+  function staleCheck(){
+    const day = (typeof dayFor === "function" && dayFor(state.wave, state.date)) || {};
+    const badge = document.getElementById("liveBadge"), txt = document.getElementById("liveText");
+    if (!badge || !txt) return;
+    let stale = false;
+    const m = day.live && String(day.updated || "").match(/(\d{1,2})-(\d{1,2})\s+(\d{1,2}):(\d{2})/);
+    if (m) {
+      const nowK = new Date(Date.now() + 9 * 3600e3);
+      let y = nowK.getUTCFullYear();
+      let ts = Date.UTC(y, +m[1] - 1, +m[2], +m[3], +m[4]) - 9 * 3600e3;
+      if (ts - Date.now() > 86400e3) ts = Date.UTC(y - 1, +m[1] - 1, +m[2], +m[3], +m[4]) - 9 * 3600e3;
+      stale = Date.now() - ts > 25 * 60e3;
+    }
+    badge.classList.toggle("gm-stale", stale);
+    if (stale) { txt.textContent = "지연"; badge.title = "마지막 갱신 후 25분이 넘었어요 (수집 PC·네트워크 확인)"; }
+    else if (day.live) { txt.textContent = "LIVE"; badge.removeAttribute("title"); }
+  }
+  const _renderHeader = renderHeader;
+  renderHeader = function(){ _renderHeader.apply(this, arguments); staleCheck(); };
+  setInterval(staleCheck, 60e3);
+
+  /* ---------- 다크 모드 ---------- */
+  const btn = document.getElementById("themeBtn");
+  function setTheme(t, animate){
+    const html = document.documentElement;
+    if (animate && !RM) { html.classList.add("gm-theming"); setTimeout(() => html.classList.remove("gm-theming"), 450); }
+    if (t === "dark") html.dataset.theme = "dark"; else delete html.dataset.theme;
+    try { localStorage.setItem("gmdTheme", t); } catch (e) {}
+    if (btn) { btn.setAttribute("aria-pressed", t === "dark"); btn.title = t === "dark" ? "밝은 화면으로" : "어두운 화면으로"; }
+    const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = t === "dark" ? "#0e1014" : "#ffffff";
+    queueSegs();
+  }
+  if (btn) {
+    setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light", false);
+    btn.addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true));
+  }
+
+  /* 이미 그려진 첫 화면에도 적용 */
+  renderKpis(); renderCampCards(); staleCheck(); queueSegs();
+})();
+</script>
+<!-- GM-MOTION-JS-END -->
 </body>
 </html>
