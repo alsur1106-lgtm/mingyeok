@@ -961,6 +961,8 @@
 
   
 
+  
+
   /* GM-MOTION-CSS-START */
   /* =====================================================================
      ✨ 모션·디테일 레이어 (2026-12) — 이 블록과 아래 "모션 레이어" 스크립트를 지우면 원래대로.
@@ -1245,6 +1247,17 @@
   /* GM-MOTION-CSS-END */
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!-- GM-THEME-HEAD-START -->
+<script>try{if(localStorage.getItem("gmdTheme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="GMD 어드민">
+<!-- GM-THEME-HEAD-END -->
 </head>
 <body>
 <div class="wrap">
@@ -1260,6 +1273,7 @@
       <div class="top-meta">
         <div class="live" id="liveBadge"><span class="dot"></span><span id="liveText">LIVE</span><span class="stamp" id="stamp"></span></div>
         <a class="top-link" id="liveShortcut" href="./" hidden>실시간 배송</a>
+        
         
         
         
@@ -7570,6 +7584,7 @@ try { if (state.view === "teams") teamsEnter(); } catch (e) {}
 
 
 
+
 <!-- GM-MOTION-JS-START -->
 <script>
 /* =========================================================================
@@ -7861,7 +7876,11 @@ try { if (state.view === "teams") teamsEnter(); } catch (e) {}
     var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     var inApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
     var deferred = null;
-    addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; btn.hidden = false; });
+    addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault(); deferred = e; btn.hidden = false;
+      var open = document.querySelector(".gm-inst"); if (open) { open.remove(); install(); }   /* 안내 보는 중에 설치 가능해지면 바로 설치 창 */
+    });
+    function install() { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; }); }
     addEventListener("appinstalled", function () { btn.hidden = true; deferred = null; });
     if (ios || inApp || matchMedia("(pointer: coarse)").matches) btn.hidden = false;
     function guide() {
@@ -7869,7 +7888,7 @@ try { if (state.view === "teams") teamsEnter(); } catch (e) {}
         ? ["오른쪽 아래(또는 위) <b>⋮ / 공유</b> 버튼", "<b>다른 브라우저로 열기</b> (" + (ios ? "Safari" : "Chrome") + ")", "열린 화면에서 <b>앱 설치</b> 버튼을 다시 눌러 주세요"]
         : ios
           ? ["Safari 아래쪽 <b>공유 버튼</b> <span class='gi'>⬆︎</span>", "목록을 내려서 <b>홈 화면에 추가</b>", "오른쪽 위 <b>추가</b> → 홈 화면에 GMD 아이콘 생성!"]
-          : ["브라우저 오른쪽 위 <b>⋮ 메뉴</b>", "<b>앱 설치</b> 또는 <b>홈 화면에 추가</b>", "<b>설치</b> → 홈 화면에 GMD 아이콘 생성!"];
+          : ["크롬 오른쪽 위 <b>⋮ 메뉴</b>", "<b>앱 설치</b> (또는 <b>홈 화면에 추가 → 설치</b>)", "<b>설치</b> → 홈 화면에 GMD 아이콘 생성!"];
       var m = document.createElement("div"); m.className = "gm-inst";
       m.innerHTML = '<div class="gm-inst-card" role="dialog" aria-label="앱 설치 방법"><img src="./icon-192.png" alt=""><h3>GMD 어드민 앱 설치</h3>'
         + '<p>' + (inApp ? "카톡·네이버 안 브라우저에서는 설치가 안 돼요." : "홈 화면에 추가하면 앱처럼 전체 화면으로 열려요.") + '</p><ol>'
@@ -7878,7 +7897,7 @@ try { if (state.view === "teams") teamsEnter(); } catch (e) {}
       document.body.appendChild(m);
     }
     btn.addEventListener("click", function () {
-      if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; }); return; }
+      if (deferred) return install();
       guide();
     });
   })();
