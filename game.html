@@ -11,7 +11,12 @@
   [hidden]{display:none!important}
   html,body{height:100%;background:#0a1328;overflow:hidden;font-family:"Pretendard Variable","Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
     color:#fff;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-  canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+  #stage{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;overflow:hidden;transform:translateZ(0)}
+  /* 세로로 든 휴대폰: 게임을 90도 돌려서 '가로 화면'처럼 보여줌 (화면 회전 잠금이 켜져 있어도 됨) */
+  body.rot #stage{transform-origin:0 0;transform:translateX(var(--vw)) rotate(90deg)}
+  .hud{z-index:5}
+  .rotbtn{pointer-events:auto;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:13px;font-weight:600;padding:7px 11px;border-radius:999px;cursor:pointer}
   .hud{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px 0;pointer-events:none}
   .chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(10,19,40,.55);
     border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
@@ -45,15 +50,34 @@
   .back{display:inline-block;margin-top:12px;font-size:13px;color:#fff;opacity:.6;text-decoration:none}
   .hint{margin-top:10px;font-size:11.5px;opacity:.5}
   .hint.rot{margin:0 0 10px;color:#ffd166}
+  /* 낮은 화면(가로 휴대폰): 카드를 넓고 납작하게, 넘치면 스크롤 */
+  .overlay{overflow-y:auto;align-items:safe center}
+  body.short .overlay{padding:56px 16px 12px}
+  body.short .card{max-width:640px;padding:12px 18px}
+  body.short #ovStart .card{max-width:560px}
+  body.short #ovOver .card{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-items:center}
+  body.short #ovOver .card > *{grid-column:1}
+  body.short #ovOver #oBoard{grid-column:2;grid-row:1 / span 9;align-self:center}
+  body.short #ovOver .card.noboard{grid-template-columns:1fr;max-width:400px}
+  body.short .big-emoji{font-size:28px}
+  body.short .card h1{font-size:19px;margin:2px 0}
+  body.short .card .sub{font-size:12px}
+  body.short .how{margin:8px 0}
+  body.short .how div{padding:8px 4px}
+  body.short .stats{margin:8px 0 4px}
+  body.short #oBoard .gmd-sb{margin:0}
+  body.short .play{padding:11px}
 </style>
 </head>
 <body>
+<div id="stage">
 <canvas id="cv"></canvas>
 <div class="hud">
   <span class="chip">📦 <span id="hBox">0</span><small>건</small></span>
   <span class="chip">🛣 <span id="hDist">0.0</span><small>km</small></span>
   <span class="chip shield" id="hShield" hidden>🛡 보호</span>
   <span class="sp"></span>
+  <button class="rotbtn" id="rotBtn" type="button" hidden>🔄 세로로</button>
   <a class="btn-x" href="./play.html">← 엔터테인먼트</a>
 </div>
 
@@ -67,7 +91,7 @@
       <div><b>👆👆</b>공중에서 한 번 더<br>2단 점프</div>
       <div><b>🟢</b>프레시백<br>+5건 · 보호막</div>
     </div>
-    <p class="hint rot" id="rotTip" hidden>📱 폰을 <b>가로로 돌리면</b> 더 크게 보여요</p>
+    <p class="hint rot" id="rotTip" hidden>📱 폰을 <b>옆으로 눕혀서</b> 하세요</p>
     <button class="play" id="btnStart" type="button">출발하기</button>
     <p class="hint" id="bestLine"></p>
     <a class="back" href="./play.html">엔터테인먼트로 돌아가기</a>
@@ -92,6 +116,7 @@
   </div>
 </div>
 
+</div><!-- /stage -->
 <script src="./gmd-player.js"></script>
 <script>
 (() => {
@@ -100,15 +125,32 @@
   const VH = 360, GROUND = 300;            /* 가상 좌표: 높이 360, 도로 위 y=300 */
   const MIN_VW = 620;                      /* 앞이 최소 이만큼은 보이게 (세로 화면 대비) */
   let S = 1, VW = 640, dpr = 1, OY = 0;
+  const touch = matchMedia("(pointer: coarse)").matches;
+  let wantRot = (() => { try { return localStorage.getItem("gmdRunnerRot") !== "0"; } catch (e) { return true; } })();
   function resize(){
     dpr = Math.min(2, window.devicePixelRatio || 1);
-    cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+    const portrait = touch && innerHeight > innerWidth, rot = portrait && wantRot;
+    document.body.classList.toggle("rot", rot);
+    const st = document.getElementById("stage");
+    st.style.setProperty("--vw", innerWidth + "px");
+    st.style.width = (rot ? innerHeight : innerWidth) + "px"; st.style.height = (rot ? innerWidth : innerHeight) + "px";
+    const W = rot ? innerHeight : innerWidth, H = rot ? innerWidth : innerHeight;
+    const rb = document.getElementById("rotBtn");
+    if (rb) { rb.hidden = !portrait; rb.textContent = rot ? "🔄 세로로" : "🔄 가로로"; }
+    cv.width = W * dpr; cv.height = H * dpr;
+    document.body.classList.toggle("short", H < 520);
     S = Math.min(cv.height / VH, cv.width / MIN_VW); VW = cv.width / S;
     OY = Math.max(0, (cv.height - VH * S) * .55);    /* 세로 화면: 게임 화면을 가운데 조금 아래에 */
     const tip = document.getElementById("rotTip");
-    if (tip) tip.hidden = !(innerHeight > innerWidth && matchMedia("(pointer: coarse)").matches);
+    if (tip) tip.hidden = !rot;
   }
   addEventListener("resize", resize); resize();
+  document.getElementById("rotBtn").addEventListener("click", e => {
+    e.stopPropagation(); wantRot = !wantRot;
+    try { localStorage.setItem("gmdRunnerRot", wantRot ? "1" : "0"); } catch (err) {}
+    resize();
+  });
+  document.getElementById("rotBtn").addEventListener("pointerdown", e => e.stopPropagation());
 
   const rnd = (a, b) => a + Math.random() * (b - a);
   const BEST_KEY = "gmdRunnerBest";
@@ -309,24 +351,11 @@
     document.getElementById("oRank").textContent = "이 기기 최고 점수 " + best.toLocaleString("ko-KR");
     const ob = document.getElementById("oBoard"); ob.textContent = "";
     if (window.GMD && score > 0) ob.append(GMD.scoreBox("runner", score, { boxes: state.boxes, km: +km.toFixed(2) }));
+    ob.closest(".card").classList.toggle("noboard", !ob.childElementCount);
     document.getElementById("ovOver").classList.remove("hide");
     setTimeout(() => document.getElementById("btnRetry").focus(), 50);
   }
-  /* 휴대폰: 출발할 때 전체화면 + 가로 고정 시도 (안드로이드 크롬 지원, 아이폰은 직접 돌리기) */
-  let triedLand = false;
-  function goLandscape(){
-    if (triedLand || !matchMedia("(pointer: coarse)").matches || innerWidth > innerHeight) return;
-    triedLand = true;
-    const el = document.documentElement, fs = el.requestFullscreen || el.webkitRequestFullscreen;
-    if (!fs) return;
-    try {
-      Promise.resolve(fs.call(el, { navigationUI: "hide" }))
-        .then(() => screen.orientation && screen.orientation.lock ? screen.orientation.lock("landscape") : null)
-        .catch(() => {});
-    } catch (e) {}
-  }
   function start(){
-    goLandscape();
     document.getElementById("ovStart").classList.add("hide");
     document.getElementById("ovOver").classList.add("hide");
     reset();
