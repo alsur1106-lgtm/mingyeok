@@ -955,6 +955,8 @@
 
   
 
+  
+
   /* GM-MOTION-CSS-START */
   /* =====================================================================
      ✨ 모션·디테일 레이어 (2026-12) — 이 블록과 아래 "모션 레이어" 스크립트를 지우면 원래대로.
@@ -1086,6 +1088,28 @@
     background:linear-gradient(120deg,#22407a 0%,#3a5fc0 55%,#7d62f0 100%);background-size:160% 100%}
   @media (prefers-reduced-motion: reduce){ .ent-link .ent-ic,.ent-link::after{animation:none!important} }
   .top-link.ent-link span{font-size:13px;color:#fff;letter-spacing:-.01em}
+
+  /* 📲 앱 설치 버튼 + 안내 */
+  .top-link.inst-btn{gap:6px;color:#0f7a4a;background:#e8f8ef;border:1px solid #bfe9d0;font-weight:700;cursor:pointer;font:inherit;font-size:13px}
+  .top-link.inst-btn:hover{background:#d6f3e3;color:#0b6a3f}
+  .inst-btn svg{width:17px;height:17px}
+  html[data-theme="dark"] .top-link.inst-btn{color:#7be0a8;background:rgba(60,200,130,.12);border-color:rgba(60,200,130,.35)}
+  @media (max-width:560px){ .inst-btn span{display:none} .top-link.inst-btn{padding:0 9px} }
+  .gm-inst{position:fixed;inset:0;z-index:9999;display:grid;place-items:end center;padding:16px;background:rgba(10,16,30,.5);backdrop-filter:blur(3px);animation:gmFade .2s ease}
+  .gm-inst-card{width:100%;max-width:380px;padding:22px 20px 16px;border-radius:20px;background:#fff;color:#1b2333;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);animation:gmUp .3s cubic-bezier(.2,.8,.2,1)}
+  .gm-inst-card img{width:64px;height:64px;border-radius:16px;box-shadow:0 6px 16px rgba(19,56,100,.35)}
+  .gm-inst-card h3{margin:10px 0 4px;font-size:18px}
+  .gm-inst-card p{margin:0 0 12px;font-size:13px;color:#5b6475}
+  .gm-inst-card ol{margin:0 0 14px;padding:0;list-style:none;counter-reset:s;text-align:left;display:grid;gap:8px}
+  .gm-inst-card li{counter-increment:s;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#f3f5f9;font-size:14px}
+  .gm-inst-card li::before{content:counter(s);flex:0 0 24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#133864;color:#fff;font-weight:800;font-size:12px}
+  .gm-inst-card .gi{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#e3e8f2;color:#2a6df4;font-weight:800}
+  .gm-inst-card button{width:100%;padding:13px;border:0;border-radius:12px;background:#133864;color:#fff;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+  html[data-theme="dark"] .gm-inst-card{background:#1c1f26;color:#eef1f6}
+  html[data-theme="dark"] .gm-inst-card p{color:#a4abba}
+  html[data-theme="dark"] .gm-inst-card li{background:#262a33}
+  @keyframes gmFade{from{opacity:0}}
+  @keyframes gmUp{from{transform:translateY(30px);opacity:0}}
 
   /* ---------- 다크 모드 (아래는 patch.py 가 원본 규칙에서 자동 생성) ---------- */
   html[data-theme="dark"]{
@@ -1232,7 +1256,8 @@
         
         
         
-        <!-- GM-THEME-BTN-START --><button type="button" class="top-link theme-btn" id="themeBtn" aria-label="화면 밝기 전환" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button><!-- GM-THEME-BTN-END -->
+        
+        <!-- GM-THEME-BTN-START --><button type="button" class="top-link inst-btn" id="instBtn" hidden aria-label="앱 설치"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.8l3 3 3-3"/></svg><span>앱 설치</span></button><button type="button" class="top-link theme-btn" id="themeBtn" aria-label="화면 밝기 전환" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button><!-- GM-THEME-BTN-END -->
         <!-- GM-ENT-LINK-START --><a class="top-link ent-link" href="./play.html" aria-label="엔터테인먼트: 게임과 모의투자"><svg class="ent-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 7h9a4.5 4.5 0 0 1 4.4 5.4l-.9 4.4a2.6 2.6 0 0 1-4.5 1.2L14 16.3h-4l-1.5 1.7A2.6 2.6 0 0 1 4 16.8l-.9-4.4A4.5 4.5 0 0 1 7.5 7z"/><path d="M8 10.3v3M6.5 11.8h3"/><circle cx="15.6" cy="10.6" r=".9" fill="currentColor" stroke="none"/><circle cx="17.4" cy="12.6" r=".9" fill="currentColor" stroke="none"/></svg><span class="ent-full">엔터테인먼트</span><span class="ent-short">엔터</span></a><!-- GM-ENT-LINK-END -->
       </div>
     </div>
@@ -7531,6 +7556,7 @@ try { if (state.view === "teams") teamsEnter(); } catch (e) {}
 
 
 
+
 <!-- GM-MOTION-JS-START -->
 <script>
 /* =========================================================================
@@ -7810,6 +7836,39 @@ try { if (state.view === "teams") teamsEnter(); } catch (e) {}
 
   /* 이미 그려진 첫 화면에도 적용 */
   renderKpis(); renderCampCards(); staleCheck(); queueSegs();
+
+  /* 📲 홈 화면 앱 (PWA): 서비스워커 등록 + 설치 버튼 */
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "127.0.0.1")) {
+    addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); });
+  }
+  (function () {
+    var btn = document.getElementById("instBtn"); if (!btn) return;
+    var standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    if (standalone) return;                                    /* 이미 앱으로 열었으면 버튼 숨김 */
+    var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    var inApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
+    var deferred = null;
+    addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; btn.hidden = false; });
+    addEventListener("appinstalled", function () { btn.hidden = true; deferred = null; });
+    if (ios || inApp || matchMedia("(pointer: coarse)").matches) btn.hidden = false;
+    function guide() {
+      var steps = inApp
+        ? ["오른쪽 아래(또는 위) <b>⋮ / 공유</b> 버튼", "<b>다른 브라우저로 열기</b> (" + (ios ? "Safari" : "Chrome") + ")", "열린 화면에서 <b>앱 설치</b> 버튼을 다시 눌러 주세요"]
+        : ios
+          ? ["Safari 아래쪽 <b>공유 버튼</b> <span class='gi'>⬆︎</span>", "목록을 내려서 <b>홈 화면에 추가</b>", "오른쪽 위 <b>추가</b> → 홈 화면에 GMD 아이콘 생성!"]
+          : ["브라우저 오른쪽 위 <b>⋮ 메뉴</b>", "<b>앱 설치</b> 또는 <b>홈 화면에 추가</b>", "<b>설치</b> → 홈 화면에 GMD 아이콘 생성!"];
+      var m = document.createElement("div"); m.className = "gm-inst";
+      m.innerHTML = '<div class="gm-inst-card" role="dialog" aria-label="앱 설치 방법"><img src="./icon-192.png" alt=""><h3>GMD 어드민 앱 설치</h3>'
+        + '<p>' + (inApp ? "카톡·네이버 안 브라우저에서는 설치가 안 돼요." : "홈 화면에 추가하면 앱처럼 전체 화면으로 열려요.") + '</p><ol>'
+        + steps.map(function (x) { return "<li><span>" + x + "</span></li>"; }).join("") + '</ol><button type="button">알겠어요</button></div>';
+      m.addEventListener("click", function (e) { if (e.target === m || e.target.tagName === "BUTTON") m.remove(); });
+      document.body.appendChild(m);
+    }
+    btn.addEventListener("click", function () {
+      if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; }); return; }
+      guide();
+    });
+  })();
 })();
 </script>
 <!-- GM-MOTION-JS-END -->
