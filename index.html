@@ -949,6 +949,8 @@
 
   
 
+  
+
   /* GM-MOTION-CSS-START */
   /* =====================================================================
      ✨ 모션·디테일 레이어 (2026-12) — 이 블록과 아래 "모션 레이어" 스크립트를 지우면 원래대로.
@@ -1060,6 +1062,26 @@
   .gm-egg-card button{margin-top:12px;border:0;background:transparent;color:#c9d3ea;font:inherit;font-size:13px;cursor:pointer;opacity:.7}
   .gm-egg-tip{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:998;padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:700;
     color:#fff;background:rgba(20,40,75,.92);animation:gmFade .2s ease;pointer-events:none}
+
+  /* 🎮 엔터테인먼트 버튼: 눈에 띄게 */
+  .top-link.ent-link{position:relative;overflow:hidden;gap:7px;height:34px;padding:0 14px 0 11px;border-radius:9px;color:#fff;font-weight:700;
+    background:linear-gradient(120deg,#14284b 0%,#2a4a8f 55%,#6a4fd8 100%);background-size:160% 100%;
+    box-shadow:0 4px 14px -4px rgba(74,80,200,.55),inset 0 1px 0 rgba(255,255,255,.18);
+    transition:background-position .5s ease,transform .2s ease,box-shadow .25s ease}
+  .top-link.ent-link:hover{color:#fff;background:linear-gradient(120deg,#14284b 0%,#2a4a8f 55%,#6a4fd8 100%);background-size:160% 100%;background-position:100% 0;
+    transform:translateY(-1px);box-shadow:0 8px 20px -6px rgba(106,79,216,.65),inset 0 1px 0 rgba(255,255,255,.22)}
+  .top-link.ent-link:active{transform:none}
+  .ent-link .ent-ic{width:19px;height:19px;flex:0 0 auto;transform-origin:50% 60%;animation:entWiggle 5s ease-in-out infinite}
+  @keyframes entWiggle{0%,86%,100%{transform:rotate(0)}89%{transform:rotate(-12deg) scale(1.08)}92%{transform:rotate(10deg) scale(1.08)}95%{transform:rotate(-5deg)}}
+  .ent-link::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;pointer-events:none;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:entShine 4.5s ease-in-out infinite}
+  @keyframes entShine{0%,70%{left:-60%}100%{left:130%}}
+  .ent-link .ent-short{display:none}
+  @media (max-width:560px){ .ent-link .ent-full{display:none} .ent-link .ent-short{display:inline} .top-link.ent-link{padding:0 12px 0 10px} }
+  html[data-theme="dark"] .top-link.ent-link,html[data-theme="dark"] .top-link.ent-link:hover{color:#fff;
+    background:linear-gradient(120deg,#22407a 0%,#3a5fc0 55%,#7d62f0 100%);background-size:160% 100%}
+  @media (prefers-reduced-motion: reduce){ .ent-link .ent-ic,.ent-link::after{animation:none!important} }
+  .top-link.ent-link span{font-size:13px;color:#fff;letter-spacing:-.01em}
 
   /* ---------- 다크 모드 (아래는 patch.py 가 원본 규칙에서 자동 생성) ---------- */
   html[data-theme="dark"]{
@@ -1203,8 +1225,9 @@
         <a class="top-link" id="liveShortcut" href="./" hidden>실시간 배송</a>
         
         
+        
         <!-- GM-THEME-BTN-START --><button type="button" class="top-link theme-btn" id="themeBtn" aria-label="화면 밝기 전환" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button><!-- GM-THEME-BTN-END -->
-        <!-- GM-ENT-LINK-START --><a class="top-link" href="./play.html">엔터테인먼트 <span aria-hidden="true">↗</span></a><!-- GM-ENT-LINK-END -->
+        <!-- GM-ENT-LINK-START --><a class="top-link ent-link" href="./play.html" aria-label="엔터테인먼트: 게임과 모의투자"><svg class="ent-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 7h9a4.5 4.5 0 0 1 4.4 5.4l-.9 4.4a2.6 2.6 0 0 1-4.5 1.2L14 16.3h-4l-1.5 1.7A2.6 2.6 0 0 1 4 16.8l-.9-4.4A4.5 4.5 0 0 1 7.5 7z"/><path d="M8 10.3v3M6.5 11.8h3"/><circle cx="15.6" cy="10.6" r=".9" fill="currentColor" stroke="none"/><circle cx="17.4" cy="12.6" r=".9" fill="currentColor" stroke="none"/></svg><span class="ent-full">엔터테인먼트</span><span class="ent-short">엔터</span></a><!-- GM-ENT-LINK-END -->
       </div>
     </div>
     <div class="bar-row">
@@ -7497,6 +7520,7 @@ try { if (state.view === "teams") teamsEnter(); } catch (e) {}
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
 })();
 </script>
+
 
 
 <!-- GM-MOTION-JS-START -->
