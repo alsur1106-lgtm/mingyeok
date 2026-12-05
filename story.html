@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1530">
+<title>퀵플렉스 신입의 첫날 밤 · GMD</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:#0b1530;color:#eef2fb;
+    font-family:"Pretendard Variable","Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+  body{background:radial-gradient(900px 500px at 80% -10%,rgba(120,150,255,.18),transparent 60%),
+                  radial-gradient(700px 400px at 0% 110%,rgba(255,190,90,.10),transparent 60%),#0b1530;min-height:100vh}
+  .wrap{max-width:560px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 40px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .top a,.top button{color:#c9d3ea;text-decoration:none;font-size:13px;font-weight:600;background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:7px 12px;font-family:inherit;cursor:pointer}
+  .ttl{font-size:13px;font-weight:700;opacity:.75}
+  /* 상태 */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;position:sticky;top:0;z-index:3;padding-top:4px;
+    background:linear-gradient(#0b1530 75%,rgba(11,21,48,0))}
+  .st{padding:10px 11px 9px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09)}
+  .st .k{font-size:11px;opacity:.65;display:flex;justify-content:space-between}
+  .st .v{font-size:19px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .bar{height:5px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:7px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:3px;transition:width .7s cubic-bezier(.2,.8,.2,1),background .5s}
+  .bump{animation:bump .6s ease}
+  @keyframes bump{30%{transform:scale(1.06)}}
+  .st.hurt{animation:hurt .5s ease}
+  @keyframes hurt{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+  /* 장면 */
+  .scene{border-radius:22px;padding:22px 20px 20px;background:linear-gradient(165deg,rgba(32,52,98,.85),rgba(14,24,52,.92));
+    border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 60px -24px rgba(0,0,0,.7);animation:in .5s cubic-bezier(.2,.8,.2,1)}
+  @keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .art{font-size:54px;line-height:1;text-align:center;margin:4px 0 12px;animation:float 3.5s ease-in-out infinite;filter:drop-shadow(0 8px 16px rgba(0,0,0,.45))}
+  @keyframes float{50%{transform:translateY(-6px)}}
+  .clock{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(255,209,102,.14);color:#ffd166;margin-bottom:8px}
+  .scene h2{margin:0 0 10px;font-size:21px;letter-spacing:-.03em}
+  .txt{font-size:15.5px;line-height:1.75;white-space:pre-line;min-height:3em;color:#dfe6f6}
+  .txt .cur{display:inline-block;width:2px;height:1em;background:#ffd166;vertical-align:-2px;margin-left:2px;animation:blink 1s steps(2) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .choices{display:grid;gap:9px;margin-top:18px}
+  .ch{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:14px 15px;border-radius:14px;cursor:pointer;font:inherit;font-size:15px;
+    color:#eef2fb;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);transition:transform .15s,background .2s,border-color .2s;
+    opacity:0;animation:in .4s cubic-bezier(.2,.8,.2,1) forwards}
+  .ch:hover{background:rgba(255,255,255,.11);border-color:rgba(255,209,102,.5)}
+  .ch:active{transform:scale(.98)}
+  .ch .n{flex:0 0 26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:800;background:rgba(255,209,102,.16);color:#ffd166}
+  .ch small{display:block;font-size:11.5px;opacity:.55;margin-top:2px}
+  .res{margin-top:16px;padding:14px 15px;border-radius:14px;background:rgba(0,0,0,.22);border:1px dashed rgba(255,255,255,.16);font-size:14.5px;line-height:1.7;animation:in .4s ease}
+  .fx{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .fx span{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+  .fx .p{color:#5ff0a8;background:rgba(95,240,168,.12)} .fx .m{color:#ff8a8a;background:rgba(255,120,120,.12)} .fx .z{color:#c9d3ea;background:rgba(255,255,255,.08)}
+  .next{display:block;width:100%;margin-top:14px;padding:14px;border:0;border-radius:14px;cursor:pointer;font:inherit;font-weight:800;font-size:15.5px;
+    color:#0b1530;background:linear-gradient(120deg,#ffd166,#ffb347);box-shadow:0 10px 24px -10px rgba(255,190,80,.6)}
+  /* 엔딩 */
+  .end{text-align:center}
+  .end .art{font-size:72px}
+  .end .grade{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;padding:4px 10px;border-radius:999px;margin-bottom:8px}
+  .end .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+  .end .sum div{padding:10px 4px;border-radius:12px;background:rgba(255,255,255,.07)}
+  .end .sum b{display:block;font-size:19px}
+  .end .sum span{font-size:11px;opacity:.6}
+  .dex{margin-top:18px;text-align:left}
+  .dex h3{font-size:13px;opacity:.75;margin:0 0 8px}
+  .dex ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+  .dex li{font-size:12.5px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+  .dex li.lock{opacity:.4}
+  .dex li.new{border-color:rgba(255,209,102,.7);box-shadow:0 0 14px -4px rgba(255,209,102,.6)}
+  .intro p{font-size:14.5px;line-height:1.75;opacity:.85}
+  .muted{opacity:.6;font-size:12px}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}.ch{opacity:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a href="./">← 어드민</a>
+    <span class="ttl">📖 퀵플렉스 신입의 첫날 밤</span>
+    <button type="button" id="skipBtn" title="글자 바로 보기">⏩</button>
+  </div>
+  <div class="stats" id="stats" hidden>
+    <div class="st" id="stHp"><div class="k"><span>❤ 체력</span></div><div class="v" id="vHp"></div><div class="bar"><i id="bHp"></i></div></div>
+    <div class="st" id="stTm"><div class="k"><span>⏰ 시각</span></div><div class="v" id="vTm"></div><div class="bar"><i id="bTm"></i></div></div>
+    <div class="st" id="stDn"><div class="k"><span>📦 완료율</span></div><div class="v" id="vDn"></div><div class="bar"><i id="bDn"></i></div></div>
+  </div>
+  <div id="stage"></div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const TOTAL = 200;                  /* 오늘 내 물량 */
+  const START = 20 * 60 + 30;         /* 20:30 출근 */
+  const END = 7 * 60 + 24 * 60;       /* 다음날 07:00 마감 */
+  const DEX_KEY = "gmdStoryEndings";
+  const $ = id => document.getElementById(id);
+  const rnd = (a, b) => Math.floor(a + Math.random() * (b - a + 1));
+
+  let S;   /* 상태 */
+  function fresh(){ return { hp: 100, time: START, done: 0, claim: 0, food: 0, cat: false, tidy: false, messy: false, drink: false, step: 0 }; }
+
+  /* ------------------------------------------------------------------
+     장면: 순서대로 진행. 각 선택지 fx = 즉시 변화, roll = 확률 분기
+     deliver = 이 구간에서 기본으로 끝내는 건수 (체력이 낮으면 줄어듦)
+     ------------------------------------------------------------------ */
+  const SCENES = [
+    { art: "🏭", title: "캠프 도착, 상차 시작", deliver: 0,
+      text: "20시 30분. 캠프 안은 컨베이어 소리로 가득하다.\n내 라우트 박스가 산처럼 쌓여 있다. 오늘 물량은 200개.\n선배가 지나가며 한마디 한다. \"상차가 반이야, 반.\"",
+      choices: [
+        { t: "동·호수 순서대로 꼼꼼하게 싣는다", s: "시간은 걸리지만 나중이 편하다", fx: { time: 35, hp: -5 }, set: { tidy: true },
+          msg: "박스를 층별로 쌓고 큰 건 안쪽에 넣었다. 트럭 문을 열면 순서대로 보인다. 왠지 뿌듯하다." },
+        { t: "일단 빨리 다 싣고 출발한다", s: "시작은 빠르다", fx: { time: 15 }, set: { messy: true },
+          msg: "테트리스하듯 밀어 넣었다. 문이 닫히긴 했다… 닫히긴." },
+        { t: "선배에게 상차 요령을 물어본다", s: "운이 좋으면 꿀팁을 얻는다", fx: { time: 25 },
+          roll: { p: .6, ok: { msg: "\"자주 가는 단지는 한 판에 몰아.\" 선배가 직접 몇 판 정리해 줬다!", fx: { hp: 5 }, set: { tidy: true } },
+                          no: { msg: "선배도 자기 상차 하느라 바쁘다. \"…알아서 잘 해봐!\"", fx: {}, set: { messy: true } } } }
+      ] },
+    { art: "🏢", title: "첫 단지, 엘리베이터 점검 중", deliver: 26,
+      text: "첫 아파트 단지. 105동 엘리베이터에 붙은 종이 한 장.\n\"점검 중\"\n105동에만 박스가 6개. 그중 3개가 15층이다.",
+      choices: [
+        { t: "계단으로 간다. 다리는 원래 두 개다", s: "체력 소모 큼", fx: { hp: -18, time: 12 }, msg: "15층에 도착했을 때 숨이 턱까지 찼다. 그래도 해냈다. 허벅지가 비명을 지른다." },
+        { t: "다른 동 먼저 돌고 나중에 온다", s: "점검이 끝나 있을 수도?", fx: { time: 8 },
+          roll: { p: .55, ok: { msg: "다른 동을 다 돌고 오니 점검 끝! 엘리베이터가 반갑게 열린다.", fx: { hp: 2 } },
+                          no: { msg: "돌아와 보니 아직 점검 중… 결국 계단행.", fx: { hp: -15, time: 10 } } } },
+        { t: "경비실에 맡기고 간다", s: "편하지만 문앞 배송이 원칙", fx: { time: 4 }, add: { claim: 1 }, msg: "경비 아저씨가 떨떠름한 표정이다. 왠지 내일 고객 문의가 올 것 같은 예감." }
+      ] },
+    { art: "🙀", title: "박스 위의 고양이", deliver: 12,
+      text: "빌라 앞에 내려놓은 박스 위에 치즈 고양이 한 마리가 올라앉았다.\n비켜줄 생각이 전혀 없어 보인다.\n\"냐아.\" (이건 내 거야)",
+      choices: [
+        { t: "츄르가 있었나? 주머니를 뒤진다", s: "왜 있지?", fx: { time: 6 }, set: { cat: true }, msg: "어제 산 츄르가 주머니에 있었다. 고양이가 순순히 내려왔다. 그리고 계속 따라온다. 이름을 지어줘야 하나." },
+        { t: "다른 박스부터 처리하고 기다린다", fx: { time: 9 }, msg: "다른 집 3곳을 돌고 오니 고양이는 사라지고 박스만 따뜻하다." },
+        { t: "조심스럽게 박스를 빼낸다", s: "모 아니면 도", fx: { time: 3 },
+          roll: { p: .5, ok: { msg: "성공! 고양이는 귀찮다는 듯 하품만 했다.", fx: {} },
+                          no: { msg: "냥펀치를 맞았다. 손등에 기념품이 생겼다.", fx: { hp: -6 } } } }
+      ] },
+    { art: "🍙", title: "편의점 불빛", deliver: 22,
+      text: "편의점 간판이 눈에 들어온다. 배에서 꼬르륵 소리가 난다.\n아직 갈 길이 멀다.",
+      choices: [
+        { t: "삼각김밥 하나 들고 차에서 먹는다", s: "+체력 조금, 시간 조금", fx: { hp: 14, time: 7 }, add: { food: 1 }, msg: "참치마요는 배신하지 않는다." },
+        { t: "컵라면에 계란까지 제대로 먹는다", s: "+체력 많이, 시간 많이", fx: { hp: 28, time: 20 }, add: { food: 1 }, msg: "국물 한 모금에 영혼이 돌아왔다. 다시 태어난 기분." },
+        { t: "참는다. 배고픔은 사치다", s: "시간 아낌, 나중에 탈 날 수도", fx: { hp: -8 }, msg: "꼬르륵 소리를 BGM 삼아 달린다." }
+      ] },
+    { art: "🔐", title: "공동현관 비밀번호", deliver: 20,
+      text: "신축 오피스텔. 공동현관 앞인데 배송 메모에 비밀번호가 없다.\n박스는 5개. 시간은 자꾸 간다.",
+      choices: [
+        { t: "고객에게 전화한다", s: "밤이라 받을지…", fx: { time: 6 },
+          roll: { p: .5, ok: { msg: "\"아 #1234요! 감사합니다~\" 친절한 고객님 덕분에 5개 한 번에 끝.", fx: {} },
+                          no: { msg: "신호만 가고 안 받는다. 다음 기회에…", fx: { time: 4 }, add: { claim: 1 }, miss: 5 } } },
+        { t: "주민이 나올 때까지 잠깐 기다린다", fx: { time: 12 }, msg: "10분 만에 배달 라이더가 나와 문을 잡아줬다. 동지애가 느껴진다." },
+        { t: "다음 단지 먼저 가고 나중에 다시 온다", fx: { time: 5 }, miss: 2, msg: "돌아올 때 마침 주민이 나와서 대부분 넣었다. 2개는 못 넣었다." }
+      ] },
+    { art: "🧺", title: "프레시백 회수", deliver: 18,
+      text: "문앞에 회수할 프레시백이 3개 놓여 있다.\n그런데 하나가… 묵직하다. 안에서 뭔가 출렁인다.",
+      choices: [
+        { t: "열어서 확인한다", s: "용기가 필요하다", fx: { time: 4 },
+          roll: { p: .5, ok: { msg: "그냥 아이스팩이었다. 휴. 다 회수 완료!", fx: { hp: 2 } },
+                          no: { msg: "먹다 남은 김치찌개였다. …오늘 밤 최대의 위기.", fx: { hp: -8, time: 6 } } } },
+        { t: "그냥 들고 간다", fx: { time: 2 }, msg: "트럭 안에 은은하게 퍼지는 수상한 냄새. 창문을 연다." },
+        { t: "회수 불가로 사진 찍고 메모 남긴다", fx: { time: 5 }, msg: "원칙대로 처리했다. 사진 각도는 꽤 예술적이었다." }
+      ] },
+    { art: "🌧️", title: "갑자기 비", deliver: 20,
+      text: "갑자기 빗방울이 굵어진다.\n박스 겉면이 젖기 시작한다.",
+      choices: [
+        { t: "우비 입고 박스마다 비닐을 씌운다", s: "시간 들지만 클레임 방지", fx: { time: 18, hp: -4 }, msg: "꼼꼼하게 비닐을 씌웠다. 젖은 건 나뿐이다." },
+        { t: "빨리 뛰어서 젖기 전에 넣는다", fx: { hp: -10, time: 4 },
+          roll: { p: .6, ok: { msg: "빗속을 달리는 내 모습, 영화 같았다. 박스는 무사!", fx: {} },
+                          no: { msg: "박스 하나가 흠뻑 젖었다. 내일 사진 문의가 올 것 같다.", fx: {}, add: { claim: 1 } } } },
+        { t: "비가 그칠 때까지 차에서 기다린다", s: "그칠지는 하늘만 안다", fx: { time: 25, hp: 10 }, add: { food: 1 }, msg: "초코바 하나 까먹으며 기다렸더니 15분 뒤 비가 그쳤다. 당 충전 완료!" }
+      ] },
+    { art: "😪", title: "졸음이 몰려온다", deliver: 18,
+      text: "눈꺼풀이 천근만근이다. 신호 대기 중에 깜빡 졸 뻔했다.",
+      choices: [
+        { t: "편의점 앞에서 15분 눈 붙인다", s: "안전이 먼저", fx: { hp: 22, time: 18 }, msg: "알람 소리에 깼다. 개운하다! 역시 잠깐 자는 게 답이다." },
+        { t: "에너지 드링크 원샷", s: "지금은 쌩쌩, 나중엔…?", fx: { hp: 16, time: 3 }, set: { drink: true }, add: { food: 1 }, msg: "심장이 콩닥콩닥. 갑자기 모든 게 빨라 보인다." },
+        { t: "창문 열고 노래 부르며 버틴다", fx: { hp: -10 }, msg: "한밤의 트로트 메들리. 옆 차선 택시 기사님이 엄지를 들어줬다." }
+      ] },
+    { art: "🗺️", title: "내비가 막다른 골목으로", deliver: 16,
+      text: "\"목적지 부근입니다.\"\n…앞은 계단이다. 트럭은 계단을 못 오른다.",
+      choices: [
+        { t: "박스를 들고 걸어서 간다", fx: { hp: -10, time: 10 }, msg: "골목 끝 3층 주택. 계단은 또 있었다." },
+        { t: "동네 지도를 다시 보고 돌아간다", fx: { time: 14 }, msg: "한 바퀴 돌아 뒷길을 찾았다. 이 동네는 이제 내 거다." },
+        { t: "지나가던 주민에게 길을 묻는다", s: "이 시간에 주민이?", fx: { time: 6 },
+          roll: { p: .45, ok: { msg: "산책하던 할아버지가 지름길을 알려주셨다. \"고생 많아요 총각/아가씨!\"", fx: { hp: 6 } },
+                          no: { msg: "아무도 없다. 고양이만 쳐다본다. 결국 걸어갔다.", fx: { hp: -8, time: 10 } } } }
+      ] },
+    { art: "🌅", title: "마지막 스퍼트", deliver: 0, final: true,
+      text: "동쪽 하늘이 조금씩 밝아진다. 트럭에 남은 박스를 세어 본다.\n마감은 7시. 마지막 전략을 정해야 한다.",
+      choices: [
+        { t: "남은 거 전부 뛰어서 끝낸다", s: "체력을 갈아 넣는다", fx: { hp: -22, time: 50 }, finalPush: 1.0, msg: "뛰고, 또 뛰었다. 다리가 내 것이 아닌 것 같다." },
+        { t: "가까운 곳부터 효율적으로 돈다", s: "무리하지 않기", fx: { hp: -10, time: 60 }, finalPush: .8, msg: "동선을 다시 짜서 차분하게 돌았다." },
+        { t: "선배에게 도움을 요청한다", s: "자존심 vs 완료율", fx: { time: 40 },
+          roll: { p: .6, ok: { msg: "\"신입이 첫날에 이 정도면 잘했지!\" 선배가 근처 물량을 같이 처리해 줬다.", fx: { hp: 5 }, finalPush: 1.0 },
+                          no: { msg: "선배도 자기 물량이 한가득이다. 혼자 최선을 다했다.", fx: { hp: -12 }, finalPush: .7 } } }
+      ] }
+  ];
+
+  const ENDINGS = [
+    { id: "faint",  emoji: "😵", name: "체력 방전", grade: "BAD",    col: "#ff8a8a", test: s => s.hp <= 0,
+      text: "눈을 떠 보니 트럭 운전석이다. 선배가 남은 물량을 대신 돌고 있다.\n\"첫날엔 다 그래. 내일은 밥부터 먹고 와.\"" },
+    { id: "legend", emoji: "🏆", name: "전설의 신입",  grade: "LEGEND", col: "#ffd166", test: s => rate(s) >= 99 && s.claim === 0,
+      text: "완료율 99% 이상, 클레임 0건.\n다음날 아침 단톡방에 내 이름이 올라왔다. \"이번 신입 뭐야??\"\n등급 랭킹에 새로운 별이 떴다." },
+    { id: "claim",  emoji: "📞", name: "클레임 폭탄",  grade: "OOPS",   col: "#ff9f6b", test: s => s.claim >= 3,
+      text: "아침 9시부터 전화가 울린다. \"박스가 젖었어요\", \"경비실에 있대요\"…\n배송은 했는데, 마음이 무겁다. 내일은 하나씩 원칙대로!" },
+    { id: "sunrise",emoji: "☀️", name: "해가 떴다",    grade: "LATE",   col: "#ffb347", test: s => rate(s) < 90,
+      text: "7시. 트럭엔 아직 박스가 남아 있다.\n해는 떴고, 출근하는 사람들이 나를 지나간다.\n…괜찮아. 첫날이잖아. 내일은 상차부터 다시." },
+    { id: "cat",    emoji: "🐱", name: "고양이 집사",  grade: "SECRET", col: "#f2a65a", test: s => s.cat && rate(s) >= 90,
+      text: "배송을 마치고 트럭 문을 여니, 치즈 고양이가 조수석에 앉아 있다.\n\"냐.\" (내일도 같이 가자)\n오늘부터 내 트럭엔 부기사가 있다." },
+    { id: "food",   emoji: "🍜", name: "야식 마스터",  grade: "SECRET", col: "#7fe0a8", test: s => s.food >= 3 && rate(s) >= 90,
+      text: "삼각김밥, 컵라면, 에너지 드링크. 오늘 밤 편의점 3곳을 정복했다.\n배송도 끝냈다. 먹은 만큼 달렸다. 이게 바로 야간의 맛." },
+    { id: "good",   emoji: "💪", name: "무난한 첫날",  grade: "CLEAR",  col: "#5fd0ff", test: () => true,
+      text: "완료율 90% 이상으로 첫날 마감!\n완벽하진 않았지만, 트럭 문을 닫는 손이 가볍다.\n내일은 더 빠를 거다." }
+  ];
+
+  const rate = s => Math.min(100, s.done / TOTAL * 100);
+  const hhmm = m => { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
+  function dex(){ try { return JSON.parse(localStorage.getItem(DEX_KEY) || "[]"); } catch (e) { return []; } }
+
+  /* ---------------- 화면 ---------------- */
+  const stage = $("stage");
+  let typing = null;
+  function typeText(el, text, done){
+    if (typing) typing.finish();
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = text; done && done(); return; }
+    let i = 0; el.textContent = "";
+    const cur = document.createElement("span"); cur.className = "cur";
+    const node = document.createTextNode(""); el.append(node, cur);
+    const iv = setInterval(() => { i += 2; node.nodeValue = text.slice(0, i); if (i >= text.length) finish(); }, 22);
+    function finish(){ clearInterval(iv); node.nodeValue = text; cur.remove(); typing = null; done && done(); }
+    typing = { finish };
+  }
+  $("skipBtn").addEventListener("click", () => typing && typing.finish());
+
+  function drawStats(hit){
+    $("stats").hidden = false;
+    const hp = Math.max(0, S.hp), r = rate(S), tp = Math.min(100, (S.time - START) / (END - START) * 100);
+    $("vHp").textContent = hp; $("bHp").style.width = hp + "%";
+    $("bHp").style.background = hp > 50 ? "linear-gradient(90deg,#5ff0a8,#3fbf72)" : hp > 25 ? "linear-gradient(90deg,#ffd166,#ffb347)" : "linear-gradient(90deg,#ff8a8a,#ef5a5a)";
+    $("vTm").textContent = hhmm(S.time); $("bTm").style.width = tp + "%";
+    $("bTm").style.background = tp < 75 ? "linear-gradient(90deg,#7fb0ff,#5f8dff)" : "linear-gradient(90deg,#ffb347,#ff7a5a)";
+    $("vDn").textContent = r.toFixed(0) + "%"; $("bDn").style.width = r + "%";
+    $("bDn").style.background = "linear-gradient(90deg,#ffd166,#5ff0a8)";
+    if (hit) for (const [id, bad] of hit) { const e = $(id); e.classList.remove("bump", "hurt"); void e.offsetWidth; e.classList.add(bad ? "hurt" : "bump"); }
+  }
+
+  function el(tag, cls, txt){ const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+  function showIntro(){
+    $("stats").hidden = true;
+    stage.innerHTML = "";
+    const sc = el("div", "scene intro");
+    sc.append(el("div", "art", "🚚"), el("h2", null, "퀵플렉스 신입의 첫날 밤"));
+    const p1 = el("p", null, "오늘은 야간 배송 첫 출근날. 물량은 200개, 마감은 아침 7시.");
+    const p2 = el("p", null, "선택에 따라 ❤ 체력, ⏰ 시각, 📦 완료율이 바뀌어요. 체력이 0이 되면 끝! 엔딩은 숨은 엔딩까지 7개예요.");
+    const got = dex();
+    const p3 = el("p", "muted", "모은 엔딩 " + got.length + " / " + ENDINGS.length);
+    const b = el("button", "next", "출근하기"); b.type = "button";
+    b.addEventListener("click", () => { S = fresh(); drawStats(); showScene(); });
+    sc.append(p1, p2, p3, b);
+    stage.append(sc);
+  }
+
+  function showScene(){
+    const sc = SCENES[S.step];
+    stage.innerHTML = "";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    const box = el("div", "scene");
+    box.append(el("div", "art", sc.art), el("span", "clock", "⏰ " + hhmm(S.time) + " · " + (S.step + 1) + "/" + SCENES.length), el("h2", null, sc.title));
+    const txt = el("div", "txt"); box.append(txt);
+    const chs = el("div", "choices"); box.append(chs);
+    stage.append(box);
+    typeText(txt, sc.text, () => {
+      sc.choices.forEach((c, i) => {
+        const b = el("button", "ch"); b.type = "button"; b.style.animationDelay = (i * 80) + "ms";
+        const n = el("span", "n", String(i + 1)); const t = el("span", null, c.t);
+        if (c.s) t.append(el("small", null, c.s));
+        b.append(n, t);
+        b.addEventListener("click", () => choose(sc, c, box, chs));
+        chs.append(b);
+      });
+    });
+  }
+
+  function apply(fx, out){
+    if (!fx) return;
+    for (const k of ["hp", "time"]) if (fx[k]) { S[k] += fx[k]; out.push([k, fx[k]]); }
+    if (S.hp > 100) S.hp = 100;
+  }
+
+  function choose(sc, c, box, chs){
+    chs.querySelectorAll("button").forEach(b => b.disabled = true);
+    chs.remove();
+    const out = [];
+    let msg = c.msg || "", miss = c.miss || 0, push = c.finalPush;
+    apply(c.fx, out);
+    if (c.set) Object.assign(S, c.set);
+    if (c.add) for (const k in c.add) { S[k] += c.add[k]; if (k === "claim") out.push(["claim", c.add[k]]); }
+    if (c.roll) {
+      const r = Math.random() < c.roll.p ? c.roll.ok : c.roll.no;
+      msg = r.msg; apply(r.fx, out);
+      if (r.set) Object.assign(S, r.set);
+      if (r.add) for (const k in r.add) { S[k] += r.add[k]; if (k === "claim") out.push(["claim", r.add[k]]); }
+      if (r.miss) miss += r.miss;
+      if (r.finalPush != null) push = r.finalPush;
+    }
+    /* 이 구간 배송: 체력이 낮으면 덜, 상차를 꼼꼼히 했으면 더. 에너지드링크는 나중에 반동 */
+    let gain = sc.deliver;
+    if (gain) {
+      if (S.tidy) gain += 3;
+      if (S.messy) { gain -= 3; if (S.step === 2) msg += "\n(트럭에서 박스 찾느라 시간이 샌다… 상차를 대충 한 대가!)"; if (S.step === 2) { S.time += 8; out.push(["time", 8]); } }
+      if (S.hp < 30) gain = Math.round(gain * .75);
+      gain = Math.max(0, gain - miss);
+      S.done = Math.min(TOTAL, S.done + gain);
+      S.time += Math.round(gain * 2.2);
+      out.push(["done", gain]);
+    }
+    if (S.drink && S.step === 8) { S.hp -= 14; out.push(["hp", -14]); msg += "\n(에너지 드링크 효과가 끝났다. 몸이 두 배로 무겁다…)"; }
+    if (sc.final) {
+      const left = TOTAL - S.done;
+      let canDo = Math.round(left * (push || .8));
+      if (S.hp < 20) canDo = Math.round(canDo * .6);
+      const mins = END - S.time;                 /* 남은 시간으로 처리 가능한 양 */
+      canDo = Math.max(0, Math.min(canDo, Math.floor(mins / 1.1) + 4));
+      S.done = Math.min(TOTAL, S.done + canDo);
+      out.push(["done", canDo]);
+      if (S.time > END) S.time = END;
+    }
+    const hit = [];
+    out.forEach(([k, v]) => { if (k === "hp") hit.push(["stHp", v < 0]); if (k === "time") hit.push(["stTm", false]); if (k === "done") hit.push(["stDn", false]); });
+    drawStats(hit);
+
+    const res = el("div", "res");
+    res.append(document.createTextNode(msg));
+    const fx = el("div", "fx");
+    const merged = {};
+    out.forEach(([k, v]) => merged[k] = (merged[k] || 0) + v);
+    const label = { hp: "체력", time: "시간", done: "배송", claim: "클레임" };
+    for (const k in merged) {
+      const v = merged[k]; if (!v) continue;
+      let cls = "z", txt;
+      if (k === "hp") { cls = v > 0 ? "p" : "m"; txt = "❤ " + (v > 0 ? "+" : "") + v; }
+      else if (k === "time") { txt = "⏰ +" + v + "분"; }
+      else if (k === "done") { cls = "p"; txt = "📦 +" + v + "건"; }
+      else if (k === "claim") { cls = "m"; txt = "📞 클레임 +" + v; }
+      fx.append(el("span", cls, txt || (label[k] + " " + v)));
+    }
+    if (fx.childNodes.length) res.append(fx);
+    box.append(res);
+    const nb = el("button", "next"); nb.type = "button";
+    const dead = S.hp <= 0;
+    S.step++;
+    const finished = dead || S.step >= SCENES.length || S.time >= END;
+    nb.textContent = finished ? "결과 보기" : "다음으로 →";
+    nb.addEventListener("click", () => finished ? showEnding() : showScene());
+    box.append(nb);
+    setTimeout(() => nb.scrollIntoView({ behavior: "smooth", block: "nearest" }), 120);
+  }
+
+  function showEnding(){
+    const e = ENDINGS.find(x => x.test(S));
+    const got = dex(), isNew = !got.includes(e.id);
+    if (isNew) { got.push(e.id); try { localStorage.setItem(DEX_KEY, JSON.stringify(got)); } catch (er) {} }
+    stage.innerHTML = "";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    const box = el("div", "scene end");
+    const gr = el("span", "grade", e.grade); gr.style.color = "#0b1530"; gr.style.background = e.col;
+    box.append(el("div", "art", e.emoji), gr, el("h2", null, e.name + (isNew ? " · NEW!" : "")));
+    const txt = el("div", "txt"); box.append(txt);
+    const sum = el("div", "sum");
+    [[rate(S).toFixed(1) + "%", "완료율"], [Math.max(0, S.hp), "남은 체력"], [S.claim, "클레임"]].forEach(([v, k]) => { const d = el("div"); d.append(el("b", null, String(v)), el("span", null, k)); sum.append(d); });
+    const dx = el("div", "dex"); dx.append(el("h3", null, "엔딩 도감 " + got.length + " / " + ENDINGS.length));
+    const ul = el("ul");
+    ENDINGS.forEach(x => { const has = got.includes(x.id); const li = el("li", (has ? "" : "lock") + (x.id === e.id && isNew ? " new" : ""), has ? x.emoji + " " + x.name : "🔒 ???"); ul.append(li); });
+    dx.append(ul);
+    const again = el("button", "next", "다시 출근하기"); again.type = "button";
+    again.addEventListener("click", () => { S = fresh(); drawStats(); showScene(); });
+    typeText(txt, e.text, () => { box.append(sum, again, dx); });
+    stage.append(box);
+  }
+
+  showIntro();
+})();
+</script>
+</body>
+</html>

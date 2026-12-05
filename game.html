@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a1328">
+<title>배송 러너 · GMD</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html,body{height:100%;background:#0a1328;overflow:hidden;font-family:"Pretendard Variable","Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    color:#fff;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none}
+  .hud{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px 0;pointer-events:none}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(10,19,40,.55);
+    border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+  .chip small{font-weight:500;opacity:.6;font-size:11px}
+  .sp{flex:1}
+  .btn-x{pointer-events:auto;text-decoration:none;color:#fff;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15)}
+  .shield{color:#5ff0a8}
+  .overlay{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:rgba(5,10,24,.45);backdrop-filter:blur(3px);transition:opacity .3s}
+  .overlay.hide{opacity:0;pointer-events:none}
+  .card{width:100%;max-width:360px;text-align:center;padding:26px 22px 22px;border-radius:20px;
+    background:linear-gradient(160deg,rgba(28,44,82,.92),rgba(12,20,42,.94));border:1px solid rgba(255,255,255,.12);
+    box-shadow:0 30px 80px -20px rgba(0,0,0,.7);animation:pop .45s cubic-bezier(.2,.9,.3,1.2)}
+  @keyframes pop{from{transform:scale(.88);opacity:0}to{transform:none;opacity:1}}
+  .card h1{font-size:26px;letter-spacing:-.03em;margin:6px 0 4px}
+  .card .sub{font-size:13px;opacity:.7;line-height:1.55}
+  .big-emoji{font-size:44px;line-height:1;filter:drop-shadow(0 6px 14px rgba(0,0,0,.4))}
+  .how{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}
+  .how div{padding:10px 4px;border-radius:12px;background:rgba(255,255,255,.06);font-size:11.5px;line-height:1.4}
+  .how b{display:block;font-size:20px;margin-bottom:2px}
+  .play{display:block;width:100%;margin-top:6px;padding:14px;border:0;border-radius:14px;cursor:pointer;font:inherit;font-weight:800;font-size:16px;
+    color:#0a1328;background:linear-gradient(120deg,#ffd166,#ffb347);box-shadow:0 10px 24px -8px rgba(255,190,80,.6)}
+  .play:active{transform:scale(.98)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 8px}
+  .stats div{padding:10px 4px;border-radius:12px;background:rgba(255,255,255,.07)}
+  .stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+  .stats span{font-size:11px;opacity:.65}
+  .newbest{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;color:#0a1328;
+    background:linear-gradient(120deg,#5ff0a8,#5fd0ff);animation:pop .5s .2s both}
+  .rank{font-size:13px;margin-top:6px;opacity:.85}
+  .back{display:inline-block;margin-top:12px;font-size:13px;color:#fff;opacity:.6;text-decoration:none}
+  .hint{margin-top:10px;font-size:11.5px;opacity:.5}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud">
+  <span class="chip">📦 <span id="hBox">0</span><small>건</small></span>
+  <span class="chip">🛣 <span id="hDist">0.0</span><small>km</small></span>
+  <span class="chip shield" id="hShield" hidden>🛡 보호</span>
+  <span class="sp"></span>
+  <a class="btn-x" href="./">← 어드민</a>
+</div>
+
+<div class="overlay" id="ovStart">
+  <div class="card">
+    <div class="big-emoji">🚚</div>
+    <h1>배송 러너</h1>
+    <p class="sub">야간 배송 트럭을 몰고 박스를 모으세요.<br>장애물에 부딪히면 배송 중단!</p>
+    <div class="how">
+      <div><b>👆</b>탭 / 스페이스<br>점프</div>
+      <div><b>👆👆</b>공중에서 한 번 더<br>2단 점프</div>
+      <div><b>🟢</b>프레시백<br>+5건 · 보호막</div>
+    </div>
+    <button class="play" id="btnStart" type="button">출발하기</button>
+    <p class="hint" id="bestLine"></p>
+    <a class="back" href="./">어드민으로 돌아가기</a>
+  </div>
+</div>
+
+<div class="overlay hide" id="ovOver">
+  <div class="card">
+    <div class="big-emoji" id="overEmoji">💥</div>
+    <h1 id="overTitle">배송 중단!</h1>
+    <p class="sub" id="overMsg"></p>
+    <div class="stats">
+      <div><b id="oBox">0</b><span>배송 건수</span></div>
+      <div><b id="oDist">0</b><span>주행 km</span></div>
+      <div><b id="oScore">0</b><span>점수</span></div>
+    </div>
+    <div id="oNew"></div>
+    <p class="rank" id="oRank"></p>
+    <button class="play" id="btnRetry" type="button">다시 출발</button>
+    <a class="back" href="./">어드민으로 돌아가기</a>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const cv = document.getElementById("cv"), g = cv.getContext("2d");
+  const VH = 360, GROUND = 300;            /* 가상 좌표: 높이 360, 도로 위 y=300 */
+  let S = 1, VW = 640, dpr = 1;
+  function resize(){
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+    S = cv.height / VH; VW = cv.width / S;
+  }
+  addEventListener("resize", resize); resize();
+
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const BEST_KEY = "gmdRunnerBest";
+  let best = +(localStorage.getItem(BEST_KEY) || 0);
+
+  /* ---------------- 배경: 하늘 · 별 · 달 · 건물 3겹 · 가로등 ---------------- */
+  const stars = Array.from({ length: 70 }, () => ({ x: rnd(0, 2000), y: rnd(10, 190), r: rnd(.4, 1.5), p: rnd(0, 6.28) }));
+  function makeLayer(minW, maxW, minH, maxH, gap){
+    const arr = []; let x = 0;
+    while (x < 2600) {
+      const w = rnd(minW, maxW), h = rnd(minH, maxH);
+      const win = [];
+      for (let wy = 10; wy < h - 12; wy += 14) for (let wx = 8; wx < w - 8; wx += 12) if (Math.random() < .32) win.push([wx, wy, Math.random() < .25]);
+      arr.push({ x, w, h, win }); x += w + rnd(0, gap);
+    }
+    return { arr, len: x };
+  }
+  const far = makeLayer(40, 90, 60, 150, 10), near = makeLayer(50, 110, 90, 200, 30);
+
+  function drawBg(t, off){
+    const sky = g.createLinearGradient(0, 0, 0, GROUND);
+    sky.addColorStop(0, "#071027"); sky.addColorStop(.6, "#142a55"); sky.addColorStop(1, "#2a3f72");
+    g.fillStyle = sky; g.fillRect(0, 0, VW, GROUND);
+    stars.forEach(s => {
+      const x = ((s.x - off * .05) % 2000 + 2000) % 2000;
+      if (x > VW) return;
+      g.globalAlpha = .4 + .5 * Math.sin(t * 2 + s.p);
+      g.fillStyle = "#fff"; g.beginPath(); g.arc(x, s.y, s.r, 0, 6.283); g.fill();
+    });
+    g.globalAlpha = 1;
+    const mx = VW - 90, my = 62;                                       /* 달 */
+    const halo = g.createRadialGradient(mx, my, 10, mx, my, 70);
+    halo.addColorStop(0, "rgba(255,240,200,.35)"); halo.addColorStop(1, "rgba(255,240,200,0)");
+    g.fillStyle = halo; g.beginPath(); g.arc(mx, my, 70, 0, 6.283); g.fill();
+    g.fillStyle = "#fff4d6"; g.beginPath(); g.arc(mx, my, 22, 0, 6.283); g.fill();
+    g.fillStyle = "rgba(220,200,160,.35)"; g.beginPath(); g.arc(mx - 6, my - 5, 5, 0, 6.283); g.arc(mx + 7, my + 6, 3.5, 0, 6.283); g.fill();
+    layer(far, off * .18, "#1b2c55", "rgba(255,214,120,.35)", 0);
+    layer(near, off * .42, "#14213f", "rgba(255,206,110,.75)", 1);
+  }
+  function layer(L, off, col, lit, glow){
+    const o = ((off % L.len) + L.len) % L.len;
+    for (let rep = 0; rep < 2; rep++) for (const b of L.arr) {
+      const x = b.x - o + rep * L.len;
+      if (x > VW || x + b.w < 0) continue;
+      const y = GROUND - b.h;
+      g.fillStyle = col; g.fillRect(x, y, b.w, b.h);
+      for (const [wx, wy, on] of b.win) {
+        g.fillStyle = on ? lit : "rgba(120,150,210,.10)";
+        g.fillRect(x + wx, y + wy, 6, 7);
+      }
+      if (glow) { g.fillStyle = "rgba(255,255,255,.05)"; g.fillRect(x, y, b.w, 2); }
+    }
+  }
+  function drawRoad(off){
+    g.fillStyle = "#1a1f2c"; g.fillRect(0, GROUND, VW, VH - GROUND);
+    g.fillStyle = "#2b3346"; g.fillRect(0, GROUND, VW, 4);
+    g.fillStyle = "rgba(255,210,90,.75)";
+    const o = off % 60;
+    for (let x = -o; x < VW; x += 60) g.fillRect(x, GROUND + 30, 30, 3);
+    const lo = off % 260;                                               /* 가로등 */
+    for (let x = -lo; x < VW + 260; x += 260) {
+      g.fillStyle = "#3b4560"; g.fillRect(x, GROUND - 120, 4, 120); g.fillRect(x, GROUND - 120, 22, 3);
+      const lg = g.createRadialGradient(x + 22, GROUND - 114, 2, x + 22, GROUND - 114, 70);
+      lg.addColorStop(0, "rgba(255,220,140,.55)"); lg.addColorStop(1, "rgba(255,220,140,0)");
+      g.fillStyle = lg; g.beginPath(); g.arc(x + 22, GROUND - 114, 70, 0, 6.283); g.fill();
+      g.fillStyle = "#ffe6a8"; g.fillRect(x + 18, GROUND - 117, 8, 4);
+    }
+  }
+
+  /* ---------------- 트럭 ---------------- */
+  const truck = { x: 70, y: GROUND, w: 78, h: 42, vy: 0, jumps: 0, tilt: 0 };
+  function drawTruck(t, crashed){
+    const x = truck.x, y = truck.y - truck.h, w = truck.w, h = truck.h;
+    g.save();
+    g.translate(x + w / 2, y + h);
+    g.rotate(truck.tilt);
+    g.translate(-w / 2, -h);
+    if (state.shield > 0) {
+      const a = .35 + .25 * Math.sin(t * 12);
+      g.fillStyle = `rgba(95,240,168,${a})`; g.beginPath(); g.ellipse(w / 2, h / 2, w * .68, h * .9, 0, 0, 6.283); g.fill();
+    }
+    g.fillStyle = "rgba(0,0,0,.3)"; g.beginPath(); g.ellipse(w / 2, h + 2 + (GROUND - truck.y) * .0, w * .48, 4, 0, 0, 6.283); g.fill();
+    g.fillStyle = "#f4f6fb"; rr(0, 0, w * .66, h - 8, 4);              /* 짐칸 */
+    g.fillStyle = "#14284b"; g.fillRect(0, h * .42, w * .66, 7);        /* 남색 띠 */
+    g.fillStyle = "#14284b"; g.font = "bold 11px sans-serif"; g.fillText("GM", 8, h * .36);
+    g.fillStyle = "#e9edf5"; rr(w * .66 + 1, h * .3, w * .34 - 1, h * .7 - 8, 5);   /* 운전석 */
+    g.fillStyle = "#7fc8ff"; rr(w * .7, h * .36, w * .22, h * .24, 3);  /* 창문 */
+    g.fillStyle = "#ffd166"; g.fillRect(w - 4, h - 16, 4, 5);           /* 헤드라이트 */
+    const beam = g.createLinearGradient(w, 0, w + 90, 0);
+    beam.addColorStop(0, "rgba(255,225,140,.45)"); beam.addColorStop(1, "rgba(255,225,140,0)");
+    g.fillStyle = beam; g.beginPath(); g.moveTo(w, h - 16); g.lineTo(w + 90, h - 30); g.lineTo(w + 90, h + 2); g.lineTo(w, h - 11); g.fill();
+    const spin = crashed ? 0 : t * 18;
+    wheel(w * .2, h - 6, spin); wheel(w * .8, h - 6, spin);
+    g.restore();
+  }
+  function wheel(cx, cy, a){
+    g.fillStyle = "#11141c"; g.beginPath(); g.arc(cx, cy, 8, 0, 6.283); g.fill();
+    g.strokeStyle = "#8a93a8"; g.lineWidth = 2; g.beginPath();
+    g.moveTo(cx + Math.cos(a) * 5, cy + Math.sin(a) * 5); g.lineTo(cx - Math.cos(a) * 5, cy - Math.sin(a) * 5); g.stroke();
+  }
+  function rr(x, y, w, h, r){ g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); g.fill(); }
+
+  /* ---------------- 장애물 · 아이템 ---------------- */
+  const KINDS = {
+    bump: { w: 46, h: 12, draw(o){ g.fillStyle = "#e8b53a"; g.beginPath(); g.ellipse(o.x + o.w / 2, GROUND, o.w / 2, o.h, 0, Math.PI, 0); g.fill();
+            g.fillStyle = "#1a1f2c"; for (let i = 0; i < 3; i++) g.fillRect(o.x + 9 + i * 11, GROUND - 8, 5, 8); } },
+    cone: { w: 22, h: 36, draw(o){ g.fillStyle = "#ff7a2f"; g.beginPath(); g.moveTo(o.x + o.w / 2, GROUND - o.h); g.lineTo(o.x + o.w, GROUND - 4); g.lineTo(o.x, GROUND - 4); g.fill();
+            g.fillStyle = "#fff"; g.fillRect(o.x + 6, GROUND - 22, 10, 5); g.fillStyle = "#333"; g.fillRect(o.x - 3, GROUND - 4, o.w + 6, 4); } },
+    cat:  { w: 34, h: 24, draw(o, t){ const by = GROUND - 16 + Math.abs(Math.sin(t * 10)) * -3;
+            g.fillStyle = "#f2a65a"; rr(o.x + 4, by, 24, 14, 6); g.beginPath(); g.arc(o.x + 6, by + 1, 8, 0, 6.283); g.fill();
+            g.beginPath(); g.moveTo(o.x, by - 4); g.lineTo(o.x + 2, by - 12); g.lineTo(o.x + 6, by - 6); g.moveTo(o.x + 6, by - 6); g.lineTo(o.x + 10, by - 12); g.lineTo(o.x + 12, by - 4); g.fill();
+            g.strokeStyle = "#f2a65a"; g.lineWidth = 4; g.lineCap = "round"; g.beginPath(); g.moveTo(o.x + 28, by + 6);
+            g.quadraticCurveTo(o.x + 38, by - 4 + Math.sin(t * 8) * 5, o.x + 34, by - 12); g.stroke();
+            g.fillStyle = "#222"; g.fillRect(o.x + 2, by - 1, 2, 2); g.fillRect(o.x + 8, by - 1, 2, 2); } },
+    car:  { w: 100, h: 44, draw(o){ g.fillStyle = "#8f2d3c"; rr(o.x, GROUND - 30, o.w, 24, 7); rr(o.x + 18, GROUND - o.h, 58, 18, 8);
+            g.fillStyle = "#9cc9ff"; rr(o.x + 24, GROUND - o.h + 4, 22, 11, 3); rr(o.x + 50, GROUND - o.h + 4, 20, 11, 3);
+            g.fillStyle = "#ff5a5a"; g.fillRect(o.x + o.w - 4, GROUND - 26, 4, 6);
+            wheel(o.x + 22, GROUND - 6, 0); wheel(o.x + o.w - 22, GROUND - 6, 0); } }
+  };
+  function drawBox(it, t){
+    const y = it.y + Math.sin(t * 4 + it.x * .05) * 3;
+    if (it.fresh) {
+      g.fillStyle = "rgba(95,240,168,.25)"; g.beginPath(); g.arc(it.x + 11, y + 10, 18, 0, 6.283); g.fill();
+      g.fillStyle = "#2fbf71"; rr(it.x, y, 22, 20, 4); g.fillStyle = "#1f8a4c"; g.fillRect(it.x, y + 5, 22, 3);
+      g.strokeStyle = "#1f8a4c"; g.lineWidth = 2; g.beginPath(); g.arc(it.x + 11, y, 6, Math.PI, 0); g.stroke();
+    } else {
+      g.fillStyle = "#c89157"; g.fillRect(it.x, y, 20, 18);
+      g.fillStyle = "#a8743f"; g.fillRect(it.x, y, 20, 4); g.fillStyle = "#e9d3a8"; g.fillRect(it.x + 8, y, 4, 18);
+    }
+  }
+
+  /* ---------------- 상태 ---------------- */
+  const state = { run: false, over: false, t: 0, off: 0, speed: 300, obs: [], items: [], parts: [], pops: [], boxes: 0, dist: 0,
+                  nextObs: 0, nextItem: 0, shield: 0, shake: 0, flash: 0 };
+  function reset(){
+    Object.assign(state, { run: true, over: false, t: 0, off: 0, speed: 300, obs: [], items: [], parts: [], pops: [], boxes: 0, dist: 0,
+                           nextObs: 600, nextItem: 260, shield: 0, shake: 0, flash: 0 });
+    Object.assign(truck, { y: GROUND, vy: 0, jumps: 0, tilt: 0 });
+  }
+
+  function spawn(){
+    const sx = state.off + VW + 40;
+    if (state.off >= state.nextObs) {
+      const tt = state.t;
+      const pool = tt < 12 ? ["bump", "cone", "bump", "cat"] : tt < 25 ? ["bump", "cone", "cat", "car"] : ["cone", "cat", "car", "car", "bump"];
+      const k = pool[Math.floor(Math.random() * pool.length)];
+      const K = KINDS[k];
+      state.obs.push({ k, x: sx, w: K.w, h: K.h, vx: k === "cat" ? rnd(-40, 60) : 0 });
+      const gap = rnd(340, 640) * Math.pow(state.speed / 300, .55) + (k === "car" ? 120 : 0);
+      state.nextObs = state.off + gap;
+    }
+    if (state.off >= state.nextItem) {
+      const fresh = state.t > 8 && Math.random() < .09;
+      const n = fresh ? 1 : Math.floor(rnd(1, 5));
+      const baseY = GROUND - rnd(30, 150);
+      for (let i = 0; i < n; i++) state.items.push({ x: sx + i * 30, y: baseY - Math.sin(i / Math.max(1, n - 1) * Math.PI) * 26, fresh });
+      state.nextItem = state.off + rnd(220, 480);
+    }
+  }
+  function hit(a, b, pad){ return a.x + pad < b.x + b.w && a.x + a.w - pad > b.x && a.y + pad < b.y + b.h && a.y + a.h - pad > b.y; }
+
+  function jump(){
+    if (!state.run) return;
+    if (truck.jumps < 2) {
+      truck.vy = truck.jumps === 0 ? -760 : -640;
+      truck.jumps++;
+      for (let i = 0; i < 6; i++) state.parts.push({ x: truck.x + 10, y: truck.y, vx: rnd(-120, -30), vy: rnd(-80, -10), life: .5, c: "rgba(200,210,230,.6)", r: rnd(2, 4) });
+    }
+  }
+
+  function crash(){
+    state.run = false; state.over = true; state.shake = .5; state.flash = .25;
+    if (navigator.vibrate) navigator.vibrate([60, 40, 90]);
+    for (let i = 0; i < 26; i++) state.parts.push({ x: truck.x + 40, y: truck.y - 20, vx: rnd(-260, 260), vy: rnd(-420, -80), life: 1.4,
+      c: i % 3 ? "#c89157" : "#f4f6fb", r: rnd(3, 6), box: i % 3 !== 0 });
+    const km = state.dist / 1000, score = Math.round(state.boxes * 10 + state.dist / 10);
+    const isBest = score > best;
+    if (isBest) { best = score; try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {} }
+    setTimeout(() => showOver(km, score, isBest), 900);
+  }
+
+  const MSGS = [
+    [0, "🚧", "출발하자마자 사고…", "괜찮아요, 첫 라우트는 원래 어려워요."],
+    [150, "😅", "아쉬운 배송 중단", "조금만 더 가면 단지 하나 끝인데!"],
+    [400, "💪", "꽤 달렸어요!", "이 정도면 신입 딱지는 뗐어요."],
+    [800, "🔥", "베테랑의 주행", "부산 밤길은 당신 손바닥 안."],
+    [1500, "🏆", "전설의 야간 기사", "완료율 100%의 기운이 느껴집니다."]
+  ];
+  function showOver(km, score, isBest){
+    let m = MSGS[0]; for (const x of MSGS) if (score >= x[0]) m = x;
+    document.getElementById("overEmoji").textContent = m[1];
+    document.getElementById("overTitle").textContent = m[2];
+    document.getElementById("overMsg").textContent = m[3];
+    document.getElementById("oBox").textContent = state.boxes;
+    document.getElementById("oDist").textContent = km.toFixed(2);
+    document.getElementById("oScore").textContent = score.toLocaleString("ko-KR");
+    document.getElementById("oNew").innerHTML = isBest ? '<span class="newbest">✨ 최고 기록 갱신!</span>' : "";
+    document.getElementById("oRank").textContent = "내 최고 점수 " + best.toLocaleString("ko-KR");
+    document.getElementById("ovOver").classList.remove("hide");
+    setTimeout(() => document.getElementById("btnRetry").focus(), 50);
+  }
+  function start(){
+    document.getElementById("ovStart").classList.add("hide");
+    document.getElementById("ovOver").classList.add("hide");
+    reset();
+  }
+  document.getElementById("btnStart").addEventListener("click", start);
+  document.getElementById("btnRetry").addEventListener("click", start);
+  document.getElementById("bestLine").textContent = best ? "내 최고 점수 " + best.toLocaleString("ko-KR") : "점수 = 배송 건수×10 + 주행 거리";
+
+  cv.addEventListener("pointerdown", e => { e.preventDefault(); jump(); });
+  addEventListener("keydown", e => {
+    if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+      e.preventDefault();
+      if (!state.run) { if (!document.getElementById("ovStart").classList.contains("hide") || !document.getElementById("ovOver").classList.contains("hide")) start(); return; }
+      jump();
+    }
+  });
+
+  /* ---------------- 루프 ---------------- */
+  const hB = document.getElementById("hBox"), hD = document.getElementById("hDist"), hS = document.getElementById("hShield");
+  let last = performance.now();
+  function frame(now){
+    let dt = Math.min(.033, (now - last) / 1000); last = now;
+    if (document.hidden) dt = 0;
+    const t = now / 1000;
+
+    if (state.run) {
+      state.t += dt;
+      state.speed = Math.min(820, 300 + state.t * 9);
+      state.off += state.speed * dt;
+      state.dist += state.speed * dt * .6;
+      truck.vy += 2300 * dt; truck.y += truck.vy * dt;
+      if (truck.y >= GROUND) { truck.y = GROUND; truck.vy = 0; truck.jumps = 0; }
+      truck.tilt = truck.y < GROUND ? Math.max(-.18, Math.min(.12, truck.vy / 4000)) : 0;
+      if (state.shield > 0) state.shield -= dt;
+      spawn();
+      const tb = { x: truck.x, y: truck.y - truck.h, w: truck.w, h: truck.h };
+      for (const o of state.obs) {
+        o.x -= (state.speed + o.vx) * dt;
+        const ob = { x: o.x, y: GROUND - o.h, w: o.w, h: o.h };
+        if (!o.passed && hit(tb, ob, 7)) {
+          if (state.shield > 0) { o.passed = true; o.smash = 1; state.shake = .2;
+            for (let i = 0; i < 10; i++) state.parts.push({ x: o.x + o.w / 2, y: GROUND - o.h / 2, vx: rnd(60, 300), vy: rnd(-300, -60), life: .8, c: "#5ff0a8", r: rnd(2, 4) }); }
+          else { crash(); break; }
+        }
+      }
+      for (const it of state.items) {
+        it.x -= state.speed * dt;
+        if (!it.got && hit(tb, { x: it.x, y: it.y, w: 22, h: 20 }, 0)) {
+          it.got = true;
+          const n = it.fresh ? 5 : 1;
+          state.boxes += n;
+          if (it.fresh) state.shield = 3;
+          state.pops.push({ x: it.x, y: it.y, life: .8, txt: it.fresh ? "+5 🛡" : "+1" });
+          for (let i = 0; i < 6; i++) state.parts.push({ x: it.x + 10, y: it.y + 8, vx: rnd(-80, 80), vy: rnd(-160, -40), life: .5, c: it.fresh ? "#5ff0a8" : "#ffd166", r: rnd(1.5, 3) });
+        }
+      }
+      state.obs = state.obs.filter(o => o.x + o.w > -40 && !o.smash);
+      state.items = state.items.filter(i => i.x > -40 && !i.got);
+    } else if (state.over) {
+      truck.tilt += dt * 2.5 * (truck.tilt < .5 ? 1 : 0);
+    }
+
+    for (const p of state.parts) { p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; }
+    state.parts = state.parts.filter(p => p.life > 0);
+    for (const p of state.pops) { p.y -= 40 * dt; p.life -= dt; }
+    state.pops = state.pops.filter(p => p.life > 0);
+    if (state.shake > 0) state.shake -= dt;
+    if (state.flash > 0) state.flash -= dt;
+
+    /* 그리기 */
+    g.setTransform(S, 0, 0, S, 0, 0);
+    if (state.shake > 0) g.translate(rnd(-4, 4) * state.shake * 4, rnd(-3, 3) * state.shake * 4);
+    const off = state.off + (state.run || state.over ? 0 : t * 60);   /* 시작 화면에서도 배경은 천천히 흐름 */
+    drawBg(t, off); drawRoad(off);
+    for (const it of state.items) drawBox(it, t);
+    for (const o of state.obs) KINDS[o.k].draw(o, t);
+    drawTruck(t, state.over);
+    for (const p of state.parts) {
+      g.globalAlpha = Math.max(0, Math.min(1, p.life * 2)); g.fillStyle = p.c;
+      if (p.box) g.fillRect(p.x, p.y, p.r * 2, p.r * 1.7); else { g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.283); g.fill(); }
+    }
+    g.globalAlpha = 1;
+    for (const p of state.pops) {
+      g.globalAlpha = Math.max(0, p.life / .8); g.fillStyle = "#fff"; g.font = "bold 14px sans-serif"; g.fillText(p.txt, p.x, p.y);
+    }
+    g.globalAlpha = 1;
+    if (state.flash > 0) { g.fillStyle = `rgba(255,80,80,${state.flash * 1.2})`; g.fillRect(0, 0, VW, VH); }
+
+    hB.textContent = state.boxes;
+    hD.textContent = (state.dist / 1000).toFixed(1);
+    hS.hidden = !(state.shield > 0);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
