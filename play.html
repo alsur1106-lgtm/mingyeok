@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1530">
+<title>엔터테인먼트 · GMD</title>
+<style>
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;min-height:100%;color:#eef2fb;background:#0b1530;
+    font-family:"Pretendard Variable","Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+  body{min-height:100vh;background:
+    radial-gradient(900px 520px at 85% -10%,rgba(120,150,255,.20),transparent 60%),
+    radial-gradient(700px 420px at -10% 105%,rgba(255,190,90,.12),transparent 60%),#0b1530}
+  .wrap{max-width:980px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 18px 48px}
+  .top{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+  .top a.back{color:#c9d3ea;text-decoration:none;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+  .sp{flex:1}
+  .me{display:inline-flex;align-items:center;gap:8px;font-size:13px;padding:6px 6px 6px 12px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+  .me b{font-weight:800}
+  .me button,.btn{border:0;cursor:pointer;font:inherit;font-weight:700;font-size:12.5px;border-radius:999px;padding:6px 11px;color:#0b1530;background:linear-gradient(120deg,#ffd166,#ffb347)}
+  h1{margin:0 0 4px;font-size:28px;letter-spacing:-.03em}
+  .lead{margin:0 0 20px;opacity:.65;font-size:14px}
+  /* 카드 */
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .card{position:relative;display:flex;flex-direction:column;padding:18px 18px 16px;border-radius:20px;text-decoration:none;color:inherit;overflow:hidden;
+    background:linear-gradient(165deg,rgba(32,52,98,.9),rgba(14,24,52,.95));border:1px solid rgba(255,255,255,.1);
+    transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s;animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+  .card:nth-child(2){animation-delay:.07s}.card:nth-child(3){animation-delay:.14s}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .card::before{content:"";position:absolute;inset:auto -40px -60px auto;width:180px;height:180px;border-radius:50%;background:var(--glow);filter:blur(40px);opacity:.35;pointer-events:none}
+  .card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.22);box-shadow:0 20px 44px -20px var(--glow)}
+  .card .ic{font-size:40px;line-height:1;margin-bottom:10px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
+  .card h2{margin:0;font-size:18px;letter-spacing:-.02em}
+  .card p{margin:4px 0 12px;font-size:12.5px;opacity:.65;line-height:1.5}
+  .card .mini{margin-top:auto;font-size:12px;border-top:1px dashed rgba(255,255,255,.14);padding-top:10px;display:grid;gap:4px}
+  .card .mini div{display:flex;justify-content:space-between;gap:8px;opacity:.9}
+  .card .mini span{opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .card .go{position:absolute;top:16px;right:16px;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.1)}
+  /* 순위표 */
+  .board{margin-top:22px;padding:18px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}
+  .bh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .bh h3{margin:0;font-size:16px}
+  .tabs{display:inline-flex;gap:4px;padding:3px;border-radius:12px;background:rgba(255,255,255,.06);position:relative}
+  .tabs button{position:relative;z-index:1;border:0;background:transparent;color:#c9d3ea;font:inherit;font-size:13px;font-weight:600;padding:7px 12px;border-radius:9px;cursor:pointer}
+  .tabs button[aria-selected="true"]{color:#0b1530;background:#eef2fb}
+  .note{font-size:12px;opacity:.6}
+  .list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .row{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);
+    animation:rise .4s cubic-bezier(.2,.8,.2,1) both}
+  .row.meRow{background:linear-gradient(90deg,rgba(255,209,102,.16),rgba(255,255,255,.04));border:1px solid rgba(255,209,102,.4)}
+  .rk{font-weight:800;font-size:15px;text-align:center}
+  .nm b{font-size:14.5px}
+  .nm small{display:block;font-size:11.5px;opacity:.55;margin-top:1px}
+  .sc{font-weight:800;font-variant-numeric:tabular-nums;font-size:15px;text-align:right}
+  .sc.up{color:#5ff0a8}.sc.dn{color:#ff8a8a}
+  .empty{padding:26px 10px;text-align:center;opacity:.6;font-size:13px}
+  /* 닉네임 */
+  .modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(5,10,24,.6);backdrop-filter:blur(4px)}
+  .mcard{width:100%;max-width:340px;padding:22px 18px 18px;border-radius:18px;background:linear-gradient(160deg,#1f3a68,#101d38);border:1px solid rgba(255,255,255,.14);text-align:center}
+  .mcard h3{margin:0 0 4px}
+  .mcard p{margin:0 0 14px;font-size:12.5px;opacity:.7;line-height:1.5}
+  .mcard input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:#fff;font:inherit;font-size:16px;text-align:center}
+  .mcard .btn{display:block;width:100%;margin-top:10px;padding:12px;font-size:15px;border-radius:12px}
+  .mcard .x{margin-top:8px;border:0;background:transparent;color:#c9d3ea;font:inherit;font-size:13px;opacity:.7;cursor:pointer}
+  .err{min-height:18px;margin-top:8px;font-size:12.5px;color:#ff9a9a}
+  @media (max-width:760px){ .cards{grid-template-columns:1fr} h1{font-size:24px} }
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="./">← 어드민</a>
+    <span class="sp"></span>
+    <span class="me" id="me"></span>
+  </div>
+  <h1>🎪 엔터테인먼트</h1>
+  <p class="lead">잠깐 쉬어 가는 곳. 기록은 닉네임으로 순위표에 올라가요.</p>
+
+  <div class="cards">
+    <a class="card" href="./game.html" style="--glow:#ffb347">
+      <span class="go">플레이 →</span>
+      <div class="ic">🚚</div><h2>배송 러너</h2>
+      <p>야간 트럭을 몰고 박스를 모으세요. 탭으로 점프, 2단 점프까지.</p>
+      <div class="mini" id="top-runner"></div>
+    </a>
+    <a class="card" href="./story.html" style="--glow:#7f9bff">
+      <span class="go">플레이 →</span>
+      <div class="ic">📖</div><h2>퀵플렉스 신입의 첫날 밤</h2>
+      <p>체력·시간·완료율을 지키며 첫 야간을 버티는 선택지 게임. 엔딩 7개.</p>
+      <div class="mini" id="top-story"></div>
+    </a>
+    <a class="card" href="./arena.html" style="--glow:#5ff0a8">
+      <span class="go">입장 →</span>
+      <div class="ic">📈</div><h2>모의투자 아레나</h2>
+      <p>가상 자금으로 코인 선물 모의투자. 수익률로 순위 경쟁.</p>
+      <div class="mini" id="top-arena"></div>
+    </a>
+  </div>
+
+  <section class="board">
+    <div class="bh">
+      <h3>🏆 순위표</h3>
+      <div class="tabs" role="tablist" id="tabs">
+        <button type="button" role="tab" data-g="runner" aria-selected="true">🚚 러너</button>
+        <button type="button" role="tab" data-g="story" aria-selected="false">📖 첫날 밤</button>
+        <button type="button" role="tab" data-g="arena" aria-selected="false">📈 아레나</button>
+      </div>
+      <span class="sp"></span>
+      <span class="note" id="note"></span>
+    </div>
+    <ol class="list" id="list"></ol>
+  </section>
+</div>
+
+<div class="modal" id="nickModal" hidden>
+  <div class="mcard">
+    <div style="font-size:32px">🏷️</div>
+    <h3>닉네임 정하기</h3>
+    <p>순위표에 보일 이름이에요 (2~12자).<br>이 기기에 저장되고, 모의투자 아레나와 같이 써요.</p>
+    <input id="nickIn" maxlength="12" placeholder="예: 부산야간왕" autocomplete="off">
+    <div class="err" id="nickErr"></div>
+    <button class="btn" type="button" id="nickOk">정하기</button>
+    <button class="x" type="button" id="nickX">나중에</button>
+  </div>
+</div>
+
+<script src="./gmd-player.js"></script>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const medal = i => ["🥇", "🥈", "🥉"][i] || String(i + 1);
+  const cache = {};
+  let cur = new URLSearchParams(location.search).get("rank") || "runner";
+
+  function fmtScore(g, r){
+    if (g === "arena") return (r.score >= 0 ? "+" : "") + (r.score * 100).toFixed(2) + "%";
+    return Number(r.score).toLocaleString("ko-KR") + "점";
+  }
+  function subText(g, r){
+    const m = r.meta || {};
+    if (g === "runner") return "📦 " + (m.boxes || 0) + "건 · 🛣 " + (m.km != null ? m.km : "-") + "km" + (r.plays ? " · " + r.plays + "판" : "");
+    if (g === "story") return (m.ending ? m.ending + " · " : "") + "완료율 " + (m.rate != null ? m.rate + "%" : "-") + (m.dex ? " · 엔딩 " + m.dex + "/7" : "");
+    if (g === "arena") return "총자산 " + (m.equity != null ? Math.round(m.equity).toLocaleString("ko-KR") + "원" : "-") + (m.liq ? " · 청산 " + m.liq + "회" : "");
+    return "";
+  }
+
+  function renderMe(){
+    const box = $("me"); box.textContent = "";
+    const p = GMD.player();
+    if (p) { box.append("👤 ", el("b", null, p.nick)); }
+    else { const b = el("button", null, "닉네임 정하기"); b.type = "button"; b.addEventListener("click", openNick); box.append(el("span", null, "닉네임 없음"), b); }
+  }
+
+  async function load(g){
+    if (!cache[g]) cache[g] = GMD.rank(g);
+    return cache[g];
+  }
+  async function renderList(){
+    const list = $("list"); list.textContent = "";
+    document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.g === cur));
+    $("note").textContent = "불러오는 중…";
+    const r = await load(cur);
+    if (!r.ok) { $("note").textContent = ""; list.append(el("li", "empty", GMD.errText(r.error))); return; }
+    const me = GMD.player();
+    $("note").textContent = r.rows.length + "명";
+    if (!r.rows.length) { list.append(el("li", "empty", "아직 기록이 없어요. 첫 1등이 되어 보세요!")); return; }
+    r.rows.slice(0, 50).forEach((x, i) => {
+      const li = el("li", "row" + (me && String(x.nick).toLowerCase() === me.nick.toLowerCase() ? " meRow" : ""));
+      li.style.animationDelay = Math.min(i, 15) * 30 + "ms";
+      const nm = el("div", "nm"); nm.append(el("b", null, x.nick), el("small", null, subText(cur, x)));
+      const sc = el("div", "sc" + (cur === "arena" ? (x.score > 0 ? " up" : x.score < 0 ? " dn" : "") : ""), fmtScore(cur, x));
+      li.append(el("div", "rk", medal(i)), nm, sc);
+      list.append(li);
+    });
+    const myIdx = me ? r.rows.findIndex(x => String(x.nick).toLowerCase() === me.nick.toLowerCase()) : -1;
+    if (myIdx >= 50) {
+      const x = r.rows[myIdx], li = el("li", "row meRow");
+      const nm = el("div", "nm"); nm.append(el("b", null, x.nick), el("small", null, subText(cur, x)));
+      li.append(el("div", "rk", String(myIdx + 1)), nm, el("div", "sc", fmtScore(cur, x)));
+      list.append(li);
+    }
+  }
+  async function renderTops(){
+    for (const g of ["runner", "story", "arena"]) {
+      const box = $("top-" + g); box.textContent = "";
+      const r = await load(g);
+      if (!r.ok) { box.append(el("div", null, GMD.errText(r.error))); continue; }
+      if (!r.rows.length) { box.append(el("div", null, "아직 기록 없음 · 첫 1등 도전!")); continue; }
+      r.rows.slice(0, 3).forEach((x, i) => { const d = el("div"); d.append(el("span", null, medal(i) + " " + x.nick), el("b", null, fmtScore(g, x))); box.append(d); });
+    }
+  }
+  $("tabs").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    cur = b.dataset.g; history.replaceState(null, "", "?rank=" + cur); renderList();
+  });
+
+  /* 닉네임: 허브에서 정할 때는 러너 0점으로 등록 (0점은 순위표에 안 보임) */
+  function openNick(){ $("nickModal").hidden = false; $("nickErr").textContent = ""; setTimeout(() => $("nickIn").focus(), 30); }
+  $("nickX").addEventListener("click", () => { $("nickModal").hidden = true; });
+  $("nickOk").addEventListener("click", async () => {
+    const btn = $("nickOk"); btn.disabled = true; btn.textContent = "확인 중…";
+    const r = await GMD.register($("nickIn").value, "runner", 0, {});
+    btn.disabled = false; btn.textContent = "정하기";
+    if (!r.ok) { $("nickErr").textContent = GMD.errText(r.error); return; }
+    $("nickModal").hidden = true; renderMe(); delete cache[cur]; renderList();
+  });
+  $("nickIn").addEventListener("keydown", e => { if (e.key === "Enter") $("nickOk").click(); });
+
+  renderMe(); renderList(); renderTops();
+})();
+</script>
+</body>
+</html>

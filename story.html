@@ -76,7 +76,7 @@
 <body>
 <div class="wrap">
   <div class="top">
-    <a href="./">← 어드민</a>
+    <a href="./play.html">← 엔터테인먼트</a>
     <span class="ttl">📖 퀵플렉스 신입의 첫날 밤</span>
     <button type="button" id="skipBtn" title="글자 바로 보기">⏩</button>
   </div>
@@ -88,6 +88,7 @@
   <div id="stage"></div>
 </div>
 
+<script src="./gmd-player.js"></script>
 <script>
 (() => {
   "use strict";
@@ -375,7 +376,11 @@
     dx.append(ul);
     const again = el("button", "next", "다시 출근하기"); again.type = "button";
     again.addEventListener("click", () => { S = fresh(); drawStats(); showScene(); });
-    typeText(txt, e.text, () => { box.append(sum, again, dx); });
+    const score = Math.max(0, Math.round(rate(S) * 10) + Math.max(0, S.hp) - S.claim * 50);
+    const sline = el("div", "muted", "이번 점수 " + score.toLocaleString("ko-KR") + "점 (완료율×10 + 남은 체력 − 클레임×50)");
+    sline.style.marginTop = "4px";
+    const board = window.GMD ? GMD.scoreBox("story", score, { ending: e.name, rate: +rate(S).toFixed(1), dex: got.length }) : null;
+    typeText(txt, e.text, () => { box.append(sum, sline); if (board) box.append(board); box.append(again, dx); });
     stage.append(box);
   }
 

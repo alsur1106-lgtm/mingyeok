@@ -53,7 +53,7 @@
   <span class="chip">🛣 <span id="hDist">0.0</span><small>km</small></span>
   <span class="chip shield" id="hShield" hidden>🛡 보호</span>
   <span class="sp"></span>
-  <a class="btn-x" href="./">← 어드민</a>
+  <a class="btn-x" href="./play.html">← 엔터테인먼트</a>
 </div>
 
 <div class="overlay" id="ovStart">
@@ -68,7 +68,7 @@
     </div>
     <button class="play" id="btnStart" type="button">출발하기</button>
     <p class="hint" id="bestLine"></p>
-    <a class="back" href="./">어드민으로 돌아가기</a>
+    <a class="back" href="./play.html">엔터테인먼트로 돌아가기</a>
   </div>
 </div>
 
@@ -84,11 +84,13 @@
     </div>
     <div id="oNew"></div>
     <p class="rank" id="oRank"></p>
+    <div id="oBoard"></div>
     <button class="play" id="btnRetry" type="button">다시 출발</button>
-    <a class="back" href="./">어드민으로 돌아가기</a>
+    <a class="back" href="./play.html">엔터테인먼트로 돌아가기</a>
   </div>
 </div>
 
+<script src="./gmd-player.js"></script>
 <script>
 (() => {
   "use strict";
@@ -298,7 +300,9 @@
     document.getElementById("oDist").textContent = km.toFixed(2);
     document.getElementById("oScore").textContent = score.toLocaleString("ko-KR");
     document.getElementById("oNew").innerHTML = isBest ? '<span class="newbest">✨ 최고 기록 갱신!</span>' : "";
-    document.getElementById("oRank").textContent = "내 최고 점수 " + best.toLocaleString("ko-KR");
+    document.getElementById("oRank").textContent = "이 기기 최고 점수 " + best.toLocaleString("ko-KR");
+    const ob = document.getElementById("oBoard"); ob.textContent = "";
+    if (window.GMD && score > 0) ob.append(GMD.scoreBox("runner", score, { boxes: state.boxes, km: +km.toFixed(2) }));
     document.getElementById("ovOver").classList.remove("hide");
     setTimeout(() => document.getElementById("btnRetry").focus(), 50);
   }
@@ -313,6 +317,7 @@
 
   cv.addEventListener("pointerdown", e => { e.preventDefault(); jump(); });
   addEventListener("keydown", e => {
+    if (e.target && e.target.tagName === "INPUT") return;
     if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
       e.preventDefault();
       if (!state.run) { if (!document.getElementById("ovStart").classList.contains("hide") || !document.getElementById("ovOver").classList.contains("hide")) start(); return; }
