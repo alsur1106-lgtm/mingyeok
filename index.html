@@ -4844,25 +4844,33 @@ const rateWon = n => Math.round(n).toLocaleString("ko-KR") + "원";
 const rateEsc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const rateIsDay = d => (d.wave === "W2" || !!d.exclude_from_ranking);
 function rateLogs(d){ return (Array.isArray(d.daily_logs) ? d.daily_logs.slice() : []).sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.route).localeCompare(String(b.route), "ko")); }
-/* 라우트 표기 '816B·C·D' / '724C·901C' / '815' → [[번호, 글자], …] */
+/* 라우트 표기 '816B·C·D' / '724C·901C' / '815' / '418A~D' / '405AB' → [[번호, 글자], …] */
+function rateLetters(s){
+  s = String(s || "").toUpperCase().replace(/\s/g, "");
+  const m = /^([A-D])[~\-]([A-D])$/.exec(s);
+  if (m) { const a = m[1].charCodeAt(0), b = m[2].charCodeAt(0), o = []; for (let c = Math.min(a, b); c <= Math.max(a, b); c++) o.push(String.fromCharCode(c)); return o; }
+  return /^[A-D]*$/.test(s) ? s.split("") : null;
+}
 function rateUnits(route){
   const out = []; let cur = "";
-  String(route || "").split("·").forEach(t => {
-    t = t.trim(); let m;
-    if ((m = /^(\d{3})([A-Da-d]?)$/.exec(t))) { cur = m[1]; out.push([cur, m[2].toUpperCase()]); }
-    else if (cur && (m = /^([A-Da-d])$/.exec(t))) out.push([cur, m[1].toUpperCase()]);
+  String(route || "").split(/[·,\/]/).forEach(t => {
+    t = t.trim(); let m, L;
+    if ((m = /^(\d{3})(.*)$/.exec(t)) && (L = rateLetters(m[2]))) { cur = m[1]; if (L.length) L.forEach(x => out.push([cur, x])); else out.push([cur, ""]); }
+    else if (cur && (L = rateLetters(t)) && L.length) L.forEach(x => out.push([cur, x]));
     else if (t) out.push(["", t]);
   });
   return out.length ? out : [["", ""]];
 }
-/* 단가가 같은 묶음 이름 (야간 816은 A·B / C·D, 주간 816은 A·B / C / D, 나머지는 번호 하나가 한 묶음) */
+/* 단가가 같은 묶음 이름 — 번호 하나가 한 묶음 (603·603A~D·410A·D 전부 '603'·'410')
+   · 405·816(야간)은 A·B / C·D 단가가 달라 따로 · 주간 816은 A·B / C / D · 주간 815는 글자별 */
+const RATE_SPLIT_AB_CD = ["405", "816"];
 function rateGroup(day, num, ltr){
   if (!num) return ltr || "라우트";
   if (num === "815" && day) return ltr ? "815 " + ltr : "815";
-  if (num === "816") {
-    if (!ltr) return "816";
-    if (ltr === "A" || ltr === "B") return "816 A·B";
-    return day ? "816 " + ltr : "816 C·D";
+  if (RATE_SPLIT_AB_CD.includes(num)) {
+    if (!ltr) return num;
+    if (ltr === "A" || ltr === "B") return num + " A·B";
+    return (day && num === "816") ? "816 " + ltr : num + " C·D";
   }
   return num;
 }
@@ -4896,7 +4904,7 @@ function rateSplit(d, l, st){
 /* 주간(WAVE2) 라우트 기본 단가 (공개 단가) */
 const RATE_DEFAULT_DAY = { "815 C": 630, "815 D": 615, "816 A·B": 590, "816 C": 580, "816 D": 580 };
 const rateDefault = (d, key) => (rateIsDay(d) && String(key).split("|")[0] === "부산2") ? (RATE_DEFAULT_DAY[String(key).split("|")[1]] || 0) : 0;
-const ratePrice = (d, pr, key) => (+pr[key] || rateDefault(d, key));
+const ratePrice = (d, pr, key) => (+pr[key] || (rateIsDay(d) ? 0 : +pr[String(key).replace(/^(.*\|405) [A-D](·[A-D])?$/, "$1")] || 0) || rateDefault(d, key));   /* 405 를 나누기 전에 적어둔 단가는 그대로 이어받음 */
 const RATE_ADD = 25, RATE_FB = 100;   /* 프레시백 회수 인센: 단가에 건당 +25원 · 프레시백 개당 100원 */
 /* 단가에 붙는 회수 인센: 주간 = 항상 +25 자동, 야간 = 라우트별로 직접 적은 금액 */
 const rateAddFor = (d, st, key, l) => rateIsDay(d) ? rateAddOf(l) : (+((st && st.ai) || {})[key] || 0);
@@ -7295,7 +7303,7 @@ if (location.protocol === "http:" || location.protocol === "https:") {
 
 /* ---------- 5분 자동 새로고침 (data.json 만 다시 읽음 · 바뀐 값이 있을 때만 화면 갱신) ----------
    · 탭이 보일 때만 동작, 백그라운드 탭은 건너뜀 (다시 보이면 마지막 확인 후 5분 지났을 때 즉시 갱신)
-   · 팀즈(teams-data.json)·구글 시트는 다시 읽지 않는다 (용량·호출 절약) */
+   · 팀즈(teams-data.json)는 잠금을 푼 뒤에만 같이 다시 읽음 (바뀌었을 때만 화면 갱신) · 구글 시트는 다시 읽지 않는다 */
 const AUTO_REFRESH_MS = 5 * 60 * 1000;
 let lastAutoRefresh = Date.now();
 let autoRefreshBusy = false;
@@ -7305,6 +7313,7 @@ async function autoRefresh(){
   autoRefreshBusy = true;
   try { await mergeRemote(); lastAutoRefresh = Date.now(); }
   finally { autoRefreshBusy = false; }
+  try { await tmRefresh(); } catch (e) {}   /* 잠금 푼 팀즈도 새 메시지가 있으면 다시 읽음 */
 }
 if (location.protocol === "http:" || location.protocol === "https:") {
   setInterval(autoRefresh, AUTO_REFRESH_MS);
@@ -7319,6 +7328,22 @@ if (location.protocol === "http:" || location.protocol === "https:") {
 const TEAMS_FILE = "teams-data.json";
 const TEAMS_SS = "gmd_teams_key";
 let TEAMS_DATA = null;
+let TEAMS_PW = "", TEAMS_AT = 0, TEAMS_BUSY = false;
+/* 잠금을 푼 상태면 teams-data.json 을 다시 읽어서, 갱신 시각이 바뀌었을 때만 화면을 다시 그린다 */
+async function tmRefresh(force){
+  if (!TEAMS_DATA || !TEAMS_PW || TEAMS_BUSY) return;
+  if (!force && Date.now() - TEAMS_AT < 60e3) return;
+  TEAMS_BUSY = true;
+  try {
+    const d = await tmLoad(TEAMS_PW);
+    TEAMS_AT = Date.now();
+    if (d && d.updated !== TEAMS_DATA.updated) {
+      TEAMS_DATA = d;
+      if (state.view === "teams" && !document.getElementById("teamsBody").hidden) tmUnlocked();
+    }
+  } catch (e) { /* 네트워크 오류는 다음 번에 다시 */ }
+  finally { TEAMS_BUSY = false; }
+}
 /* 표시할 방 6개 — 칩 이름(짧게) → teams-data.json 의 실제 방 이름 */
 const TEAMS_TABS = [
   { label: "김해1 야간", room: "[김해1 야간] 지엠로지스틱스" },
@@ -7514,6 +7539,7 @@ async function tmTryUnlock(pw){
   btn.textContent = "복호화 중…";
   try {
     TEAMS_DATA = await tmLoad(pw);
+    TEAMS_PW = pw; TEAMS_AT = Date.now();
     try { sessionStorage.setItem(TEAMS_SS, btoa(unescape(encodeURIComponent(pw)))); } catch (e) {}
     document.getElementById("lockErr").classList.remove("show");
     tmUnlocked();
@@ -7535,7 +7561,7 @@ async function tmTryUnlock(pw){
 
 function teamsEnter(){
   const form = document.getElementById("lockForm");
-  if (!form || form.dataset.bound === "1") { if (TEAMS_DATA) tmUnlocked(); return; }
+  if (!form || form.dataset.bound === "1") { if (TEAMS_DATA) { tmUnlocked(); tmRefresh(); } return; }
   form.dataset.bound = "1";
   form.addEventListener("submit", async ev => {
     ev.preventDefault();
