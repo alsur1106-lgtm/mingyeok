@@ -6075,7 +6075,7 @@ function b1AssignDay(iso, stat, i, weekNo, wd) {
   let ij;
   if (st("이재종") === "미입차") ij = "휴무";      /* 시트에 명시된 미입차가 먼저 */
   else if (wd <= 4) ij = "102B";                    /* 일~목 */
-  else if (six && wd === 5) ij = "102C";            /* 6일 주 금요일 */
+  else if (wd === 5 && st("이재종") === "입차") ij = "102C";   /* 6일 주 금요일 (시트 입차 기준) */
   else ij = "휴무";                                 /* 5일 주 금·토 · 6일 주 토요일 */
   out["이재종"] = ij;
   out["서효빈"] = ryOff ? (ij === "102C" ? "102A,102B,102D" : "102A,102B,102C,102D") : "";
