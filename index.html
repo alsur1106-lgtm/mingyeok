@@ -6189,6 +6189,7 @@ async function loadSheetB1(force) {
    · 김준표(kim7475, 백업)
        안준상·김대원 둘 다 미입차 → 311A·B·C (311D는 김민수)
        정성민 미입차 → 410A·D · 김영근 미입차 → 410B·C · 그 외 → 휴무
+   · 날짜별 예외(GH1_DAY_FIX) : 2026-12-14 김대원 410B·C, 김준표 311A·B·C (입차일 때만)
 ========================================================================= */
 const SHEET_GH1_ID = "1eo7tetVzoDHkgN1zjjeKbbmjrlLXXxy-M0BiTHi8_ck";
 const SHEET_GH1_URL = {
@@ -6206,9 +6207,13 @@ const GH1_FIXED = [
 ];
 const GH1_BACKUP = { name: "김준표", id: "kim7475" };
 const GH1_ID = Object.fromEntries(GH1_FIXED.concat([GH1_BACKUP]).map(d => [d.name, d.id]));
+/* 날짜별 예외 배정 — 해당 날짜에 그 기사가 입차일 때만 적용 */
+const GH1_DAY_FIX = {
+  "2026-12-14": { "김대원": "410B,410C", "김준표": "311A,311B,311C" }
+};
 
 /* 시트 상태(입차/미입차) → 그 날 배정 (김해1 규칙) */
-function gh1AssignDay(stat, i) {
+function gh1AssignDay(stat, i, iso) {
   const st = n => String(((stat || {})[n] || [])[i] || "").trim();
   const out = {};
   GH1_FIXED.forEach(f => { out[f.name] = st(f.name) === "입차" ? f.route : "휴무"; });
@@ -6217,6 +6222,8 @@ function gh1AssignDay(stat, i) {
   else if (st("정성민") !== "입차") out[GH1_BACKUP.name] = "410A,410D";
   else if (st("김영근") !== "입차") out[GH1_BACKUP.name] = "410B,410C";
   else out[GH1_BACKUP.name] = "휴무";
+  const fix = iso && GH1_DAY_FIX[iso];
+  if (fix) Object.keys(fix).forEach(n => { if (st(n) === "입차" && n in out) out[n] = fix[n]; });
   return out;
 }
 /* 시트 상태 → {days, weeks, status, drivers(고정 4명), backup(김준표)} */
@@ -6228,7 +6235,7 @@ function gh1Build(raw) {
     weeks = [];
     for (let i = 0; i + 7 <= days.length; i += 7) weeks.push({ no: weeks.length + 1, start: days[i], end: days[i + 6] });
   }
-  const assigns = days.map((iso, i) => gh1AssignDay(status, i));
+  const assigns = days.map((iso, i) => gh1AssignDay(status, i, iso));
   const drivers = GH1_FIXED.map(f => {
     const cells = assigns.map(a => a[f.name] || "");
     const counts = weeks.map(w => days.reduce((n, iso, i) =>
