@@ -4419,6 +4419,28 @@ const DRIVER_ROW_FIX = {
   ]
 };
 
+/* 라우트 줄 단위 프레시백 미회수 고정 — 그 날짜·캠프에서 codes에 head가 들어간 줄만 m을 덮는다.
+   data.json의 실시간 값이 10분마다 되돌아와도 화면은 이 값으로 그린다(위탁·회수·다른 날짜·다른 기사는 그대로).
+   예: 2026-12-12 김해1 418 손민혁 줄(418A01·…·418D01) 미회수 0. */
+const FRESH_M_FIX = {
+  "2026-12-12": [
+    { camp: "김해1", head: "418A01", m: 0 }
+  ]
+};
+function applyRowFixes(day, dateKey){
+  const fixes = FRESH_M_FIX[dateKey];
+  if (!fixes || !day || !Array.isArray(day.routes)) return day;
+  day.routes.forEach(r => {
+    if (!r || !r.fresh) return;
+    fixes.forEach(fx => {
+      if (fx.camp !== r.camp || !(r.codes || []).includes(fx.head)) return;
+      r.fresh.m = fx.m;
+    });
+  });
+  return day;
+}
+dateKeys(DATA).forEach(d => applyRowFixes(DATA[d], d));
+
 /* 담당 기사: 라우트 서브코드 앞 4자리(예 816A)로 스케줄 배정과 매칭 */
 function driversFor(dateStr, camp, codes){
   const src = state.wave === "W2" ? SCHEDULE_W2 : SCHEDULE;
@@ -7340,6 +7362,7 @@ async function mergeRemote(){
     Object.keys(remote).forEach(d => {
       if (d === "settlement" || d === "daytime" || d === "weekly_schedule" || d === "daytime_schedule" || d === "busan1_schedule" || d === "gimhae1_schedule" || d === "updated_at") return;
       if (!isDateKey(d)) return;
+      applyRowFixes(remote[d], d);   /* 줄 단위 고정값을 원격 데이터에도 먼저 적용 */
       if (!DATA[d] || JSON.stringify(DATA[d]) !== JSON.stringify(remote[d])) { DATA[d] = remote[d]; changed = true; }
     });
     const w2 = remote.daytime;
