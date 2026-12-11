@@ -7016,8 +7016,9 @@ function renderSchedWeek() {
   });
   const worked = weekCells.filter(c => c && c !== "미입차" && c !== "휴무").length;
   const dw = (Array.isArray(drv.weeks) && drv.weeks.length) ? drv.weeks : null;
-  const wi = dw ? dw.findIndex(w => wk.start >= w.start && wk.start <= w.end) : -1;
-  const claim = Number(drv.counts && drv.counts[wi >= 0 ? wi : schedState.week]);
+  const wi = dw ? dw.findIndex(w => wk.start >= w.start && wk.start <= w.end) : schedState.week;
+  /* 블록에 그 주차가 없으면(창이 다름) 다른 주차 counts를 끌어오지 않고 실제 칸으로 센다 */
+  const claim = Number(wi >= 0 && drv.counts ? drv.counts[wi] : NaN);
   const weekDays = (drv.wave === "WAVE1" && claim > 0) ? claim : worked;
   const all4 = (drv.wave === "WAVE1" && drv.counts && drv.counts.length)
     ? drv.counts.reduce((a, b) => a + (Number(b) || 0), 0) : null;
