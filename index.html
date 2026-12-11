@@ -4410,6 +4410,15 @@ function sumRet(list){
 }
 const retRate = r => { if (!r) return null; const t = r.w + r.c + r.m; return t ? (r.c / t) * 100 : 0; };
 
+/* 라우트 줄 단위 예외 — 그 날짜·캠프에서 head로 시작하는 혼재 줄은 only 한 사람만 표시한다.
+   예: 2026-12-12 김해1의 311·410 혼재 줄(311A00·…·410C02)은 김대원 단독.
+   같은 코드가 들어간 410 단독 줄(410B01·…·410C02)은 김준표 그대로다. */
+const DRIVER_ROW_FIX = {
+  "2026-12-12": [
+    { camp: "김해1", head: "311A00", only: "김대원" }
+  ]
+};
+
 /* 담당 기사: 라우트 서브코드 앞 4자리(예 816A)로 스케줄 배정과 매칭 */
 function driversFor(dateStr, camp, codes){
   const src = state.wave === "W2" ? SCHEDULE_W2 : SCHEDULE;
@@ -4421,6 +4430,13 @@ function driversFor(dateStr, camp, codes){
     if (matched.length) hit.push({ name, n: matched.length, areas:[...new Set(matched.map(c => c.slice(0,4)))] });
   });
   hit.sort((a, b) => b.n - a.n);
+  const fixes = DRIVER_ROW_FIX[dateStr] || [];
+  for (const fx of fixes) {
+    if (fx.camp !== camp || !codes.includes(fx.head)) continue;
+    const keep = hit.find(h => h.name === fx.only);
+    if (keep) { hit.length = 0; hit.push(keep); }
+    break;
+  }
   return hit;
 }
 
