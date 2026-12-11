@@ -5310,6 +5310,16 @@ function weeklyRouteLabel(cell){
   return m ? m[1] + m[2].split("").join("·") : t;
 }
 /* 어드민 고정 배정(12/11·12/12) — 시트 초기화로 열이 사라진 날의 배정 매칭·정산 달력용 */
+function pinnedRoster(w2){
+  const set = new Set();
+  if (w2) { (typeof W2_NAMES !== "undefined" ? W2_NAMES : []).forEach(n => set.add(n)); return set; }
+  [WEEKLY, BUSAN1, GIMHAE1].forEach(b => {
+    if (!b) return;
+    (b.drivers || []).forEach(d => set.add(d.name));
+    Object.keys(b.backup || {}).forEach(n => set.add(n));
+  });
+  return set;
+}
 function pinnedAssign(iso, name, w2){
   const src = (w2 ? SCHEDULE_W2_PIN_1211 : SCHEDULE_PIN_1211)[iso];
   if (!src) return "";
@@ -5317,7 +5327,8 @@ function pinnedAssign(iso, name, w2){
     const a = src[camp][name];
     if (a) return a.length ? compactSubroutes(a) : "휴무";
   }
-  return "";
+  /* 고정 목록에 없으면 그 웨이브 로스터 기준 휴무 */
+  return pinnedRoster(w2).has(name) ? "휴무" : "";
 }
 function schedForDriver(d, iso){
   /* "off" = 시트 미입차 · "route:..." = 배정 · "blank" = 시트 빈칸 · "none" = 시트 범위 밖 */
