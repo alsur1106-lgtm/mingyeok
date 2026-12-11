@@ -6428,7 +6428,7 @@ function applyGH1AdminSchedule() {
     const camp = day[GH1_CAMP] = {};
     const pin = GH1_ADMIN_PIN[iso];
     Object.keys(pin).forEach(name => {
-      const routes = String(pin[name] || "").split(",").map(s => s.trim()).filter(Boolean);
+      const routes = String(pin[name] || "").split(",").map(s => s.trim()).filter(r => r && r !== "휴무");
       if (routes.length) camp[name] = routes;
     });
   });
