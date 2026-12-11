@@ -6888,25 +6888,31 @@ function schedList() {
 function nightCellsWithBackup(name, cells) {
   if (!BUSAN1) return cells;
   const days = BUSAN1.days || [];
+  const wd = (WEEKLY && WEEKLY.days) || [];
   const out = (cells || []).slice();
   for (let i = 0; i < days.length; i++) {
     const b1 = b1CellFor(name, days[i]);
-    if (b1) out[i] = b1;
+    if (!b1) continue;
+    const k = wd.indexOf(days[i]);   /* 두 블록의 날짜 창이 다를 수 있어 날짜로 자리를 찾는다 */
+    if (k >= 0) out[k] = b1;
   }
   return out;
 }
 function schedDriver(name) {
+  /* 각 기사는 자기 블록의 days/weeks 를 함께 들고 다닌다 — 시트 4주 창이 캠프마다
+     다를 수 있어(김해1처럼 실시간 fetch 실패로 이전 창에 남는 경우) 날짜로 맞춘다. */
+  const blk = b => ({ days: b.days || [], weeks: b.weeks || [] });
   const b1 = ((BUSAN1 && BUSAN1.drivers) || []).find(d => d.name === name);
-  if (b1) return { name: b1.name, counts: b1.counts, cells: b1.cells, wave: "WAVE1", camp: B1_CAMP };
+  if (b1) return { name: b1.name, counts: b1.counts, cells: b1.cells, wave: "WAVE1", camp: B1_CAMP, ...blk(BUSAN1) };
   const gh1 = ((GIMHAE1 && GIMHAE1.drivers) || []).find(d => d.name === name);
-  if (gh1) return { name: gh1.name, counts: gh1.counts, cells: gh1.cells, wave: "WAVE1", camp: GH1_CAMP };
+  if (gh1) return { name: gh1.name, counts: gh1.counts, cells: gh1.cells, wave: "WAVE1", camp: GH1_CAMP, ...blk(GIMHAE1) };
   const gh1bk = (GIMHAE1 && GIMHAE1.backup && GIMHAE1.backup[name]) || null;
-  if (Array.isArray(gh1bk)) return { name, counts: gh1BackupCounts()[name] || [], cells: gh1bk, wave: "WAVE1", camp: GH1_CAMP };
+  if (Array.isArray(gh1bk)) return { name, counts: gh1BackupCounts()[name] || [], cells: gh1bk, wave: "WAVE1", camp: GH1_CAMP, ...blk(GIMHAE1) };
   const night = ((WEEKLY && WEEKLY.drivers) || []).find(d => d.name === name);
   if (night) return { name: night.name, counts: night.counts,
-    cells: nightCellsWithBackup(night.name, night.cells), wave: "WAVE1" };
+    cells: nightCellsWithBackup(night.name, night.cells), wave: "WAVE1", ...blk(WEEKLY) };
   const day = ((DAYTIME && DAYTIME.drivers) || []).find(d => d.name === name);
-  if (day) return { name: day.name, counts: day.counts, cells: day.cells, wave: "WAVE2" };
+  if (day) return { name: day.name, counts: day.counts, cells: day.cells, wave: "WAVE2", ...blk(DAYTIME) };
   return null;
 }
 function routeBadge(cell) {
@@ -6997,12 +7003,21 @@ function renderSchedWeek() {
   const person = document.getElementById("schedPerson");
   const box = document.getElementById("schedWeek");
   if (!wk || !drv) { person.innerHTML = ""; box.innerHTML = ""; return; }
+  /* 날짜 줄은 탭 기준(WEEKLY), 셀 값은 그 기사가 속한 블록의 days 로 날짜 대조해 꺼낸다 */
   const days = schedDays();
   const i0 = days.indexOf(wk.start);
   const start = i0 >= 0 ? i0 : schedState.week * 7;
-  const weekCells = (drv.cells || []).slice(start, start + 7).map(c => String(c == null ? "" : c));
+  const dates = days.slice(start, start + 7);
+  const dd = (Array.isArray(drv.days) && drv.days.length) ? drv.days : days;
+  const dc = drv.cells || [];
+  const weekCells = dates.map(iso => {
+    const i = dd.indexOf(iso);
+    return i >= 0 && i < dc.length ? String(dc[i] == null ? "" : dc[i]) : "";
+  });
   const worked = weekCells.filter(c => c && c !== "미입차" && c !== "휴무").length;
-  const claim = Number(drv.counts && drv.counts[schedState.week]);
+  const dw = (Array.isArray(drv.weeks) && drv.weeks.length) ? drv.weeks : null;
+  const wi = dw ? dw.findIndex(w => wk.start >= w.start && wk.start <= w.end) : -1;
+  const claim = Number(drv.counts && drv.counts[wi >= 0 ? wi : schedState.week]);
   const weekDays = (drv.wave === "WAVE1" && claim > 0) ? claim : worked;
   const all4 = (drv.wave === "WAVE1" && drv.counts && drv.counts.length)
     ? drv.counts.reduce((a, b) => a + (Number(b) || 0), 0) : null;
@@ -7012,7 +7027,7 @@ function renderSchedWeek() {
     <span class="wk">${drv.wave === "WAVE2" ? "주간 · 부산2" : drv.camp === B1_CAMP ? "야간 · 부산1(102)" : drv.camp === GH1_CAMP ? "야간 · 김해1(311·410)" : "야간"} · ${wk.no}주차 · ${shortMD(wk.start)} ~ ${shortMD(wk.end)}</span>
     <span class="wd">이 주 <b>${weekDays}</b>일 출근</span>
     ${all4 ? `<span class="tot">4주 합계 <b>${all4}일</b></span>` : ""}`;
-  const rows = days.slice(start, start + 7).map((iso, i) => {
+  const rows = dates.map((iso, i) => {
     const d = new Date(iso + "T00:00:00");
     const wd = WD[d.getDay()];
     const cls = wd === "일" ? "sun" : wd === "토" ? "sat" : "";
