@@ -6405,6 +6405,12 @@ function gh1AdminPin() {
   GIMHAE1.drivers = GIMHAE1.drivers || [];
   GIMHAE1.backup = GIMHAE1.backup || {};
   GIMHAE1.status = GIMHAE1.status || {};
+  /* 12/14 마지막 근무한 김준표만 백업 행을 남긴다 (박한주·유주호·손민혁·김민수는 주간·야간 시트 담당이라 건드리지 않음) */
+  GH1_LEGACY.forEach(lg => {
+    if (!GIMHAE1.drivers.some(d => d.name === lg.name) && !Array.isArray(GIMHAE1.backup[lg.name])) {
+      GIMHAE1.backup[lg.name] = days.map(() => "");
+    }
+  });
   GH1_NEW_DRIVERS.forEach(nd => {
     if (!GIMHAE1.drivers.some(d => d.name === nd.name)) {
       GIMHAE1.drivers.push({ name: nd.name, id: nd.id, counts: weeks.map(() => 0), cells: days.map(() => "휴무") });
@@ -6417,10 +6423,10 @@ function gh1AdminPin() {
     Object.keys(pin).forEach(name => {
       const cell = pin[name] || "휴무";
       const row = GIMHAE1.drivers.find(d => d.name === name);
-      let bk = GIMHAE1.backup[name];
+      const bk = GIMHAE1.backup[name];
       if (row) row.cells[i] = cell;
       else if (Array.isArray(bk)) bk[i] = cell;
-      else { bk = GIMHAE1.backup[name] = days.map(() => ""); bk[i] = cell; }   /* 핀에만 있는 기사(김준표 12/14)는 백업 행을 만든다 */
+      else return;
       const st = GIMHAE1.status[name] || (GIMHAE1.status[name] = days.map(() => ""));
       st[i] = (cell === "휴무" || !cell) ? "미입차" : "입차";
     });
