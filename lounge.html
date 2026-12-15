@@ -409,7 +409,7 @@ body::after{
   /* ── 설정 ─────────────────────────────────────────────
      Firebase RTDB 주소가 확정되면 여기에 넣으면 기본값이 된다.
      또는 주소 끝에 ?db=https://.../ai_lounge 로 열면 그 브라우저에 저장된다. */
-  var DEFAULT_BASE = "";
+  var DEFAULT_BASE = "https://minhyeok-ai-lounge-default-rtdb.asia-southeast1.firebasedatabase.app/ai_lounge";
   var BASE_PATH_HINT = "/ai_lounge";
   var LS_BASE = "ailounge_base";
   var LS_DEMO = "ailounge_demo_v1";
@@ -909,7 +909,9 @@ body::after{
     var st = $("#dbState");
     st.textContent = BASE ? ("연결됨 · " + BASE) : "연결 안 됨 — 데모 모드 (이 폰에만 저장)";
     $("#dbInput").value = BASE || "";
-    $("#dbClear").style.display = BASE ? "" : "none";
+    var saved = "";
+    try { saved = cleanBase(localStorage.getItem(LS_BASE) || ""); } catch(e){}
+    $("#dbClear").style.display = (saved && saved !== cleanBase(DEFAULT_BASE)) ? "" : "none";
   }
   function copyPrompt(id){
     var txt = promptFor(id);
