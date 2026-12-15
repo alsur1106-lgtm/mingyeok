@@ -85,9 +85,14 @@ body::after{
 .mstat.idle{color:var(--dim)}
 .mmemo{margin-top:3px;font-size:9.5px;line-height:1.35;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:12px}
 @media(max-width:520px){
-  .mcard{padding:7px 7px 8px 9px;border-radius:11px}
+  .mcard{padding:7px 7px 10px 9px;border-radius:11px}
   .mname{font-size:11px}.mname span{display:none}
   .mstat{font-size:9px}.mmemo{font-size:9px}
+}
+@media(min-width:1000px){
+  .mcard{padding:10px 12px 11px 14px;border-radius:14px}
+  .mname{font-size:12.5px}
+  .mmemo{font-size:10px;min-height:13px}
 }
 
 /* ── topic ── */
