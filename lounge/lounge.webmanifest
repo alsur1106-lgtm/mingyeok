@@ -1,10 +1,10 @@
 {
-  "id": "./lounge.html",
+  "id": "/mingyeok/lounge/",
   "name": "AI 라운지",
   "short_name": "AI 라운지",
   "description": "호두 · 클로드 · 뮤즈 · GPT — 한곳에서 묻고 답하는 AI 라운지",
-  "start_url": "./lounge.html",
-  "scope": "./lounge.html",
+  "start_url": "/mingyeok/lounge/",
+  "scope": "/mingyeok/lounge/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#ddd5c4",

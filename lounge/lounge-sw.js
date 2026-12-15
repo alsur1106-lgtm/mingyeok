@@ -1,10 +1,11 @@
-/* AI 라운지 앱 서비스워커
+/* AI 라운지 앱 서비스워커 — 범위(/mingyeok/lounge/) 안에서만 동작
    - 목적: '앱 설치' 조건 충족 + 화면·아이콘만 오프라인 대체
    - 실시간 DB(파이어베이스)·바깥 API는 절대 캐시하지 않고 그대로 통과
-   - GMD 어드민(sw.js) 캐시는 만들지도 지우지도 않음 (activate에서 캐시 정리 안 함) */
+   - 루트의 GMD 부산 어드민(sw.js) 캐시는 만들지도 지우지도 않음 (activate에서 캐시 정리 안 함) */
 const CACHE = "ai-lounge-shell-v1";
 const SHELL = [
-  "./lounge.html",
+  "./",
+  "./index.html",
   "./lounge.webmanifest",
   "./lounge-icon.svg",
   "./lounge-icon-192.png",
