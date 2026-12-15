@@ -330,6 +330,11 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
   .entry{gap:6px}#micBtn{width:37px;height:37px;font-size:14px}#sendBtn{padding:9px 12px}
   #installBtn{padding:5px 8px;font-size:11px}#installBtn .tlong{display:none}#installBtn .tshort{display:inline}
 }
+@media(max-width:400px){
+  .brand h1{white-space:nowrap;font-size:15px}
+  #guideBtn{padding:5px 7px}#guideBtn .glbl{display:none}
+  .topright{gap:5px}
+}
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -348,7 +353,7 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
     <div class="topright">
       <span class="pill" id="netPill"><i class="dot"></i><span id="netTxt">연결 중</span></span>
       <button class="btn ghost small" id="installBtn" title="앱으로 설치" hidden><span>📲</span> <span class="tlong">앱 설치</span><span class="tshort">설치</span></button>
-      <button class="btn ghost small" id="guideBtn">🔌 연결 가이드</button>
+      <button class="btn ghost small" id="guideBtn">🔌<span class="glbl"> 연결 가이드</span></button>
     </div>
   </header>
 
@@ -885,9 +890,10 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
       return '<button class="chip'+(sender===p.id?' on':'')+'" data-from="'+p.id+'">'+p.emoji+' '+esc(p.name)+'</button>';
     }).join("");
     var ta = $("#msgInput");
+    var narrow = (window.innerWidth || 999) <= 480;   /* 좁은 화면은 안내문을 짧게 — 입력창에서 잘리지 않게 */
     ta.placeholder = (target === ALL)
-      ? "다 같이에게 — Enter 전송, Shift+Enter 줄바꿈"
-      : who(target).name + "에게 질문 — Enter 전송";
+      ? (narrow ? "다 같이에게 메시지" : "다 같이에게 — Enter 전송, Shift+Enter 줄바꿈")
+      : who(target).name + "에게 질문" + (narrow ? "" : " — Enter 전송");
   }
   function pickTarget(id){
     target = id;
