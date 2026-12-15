@@ -89,7 +89,7 @@ h1,h2,h3{margin:0;font-weight:700}
 .mtop{display:flex;align-items:center;gap:5px;min-width:0}
 .mava{font-size:14px;line-height:1;flex:none}
 .mname{font-size:12.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mdot{margin-left:auto;width:6px;height:6px;border-radius:50%;background:var(--line-strong);flex:none}
+.mdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--line-strong);margin-right:4px;vertical-align:1px}
 .mdot.busy{background:var(--up);box-shadow:0 0 0 3px rgba(46,117,80,.14)}
 .mstat{margin-top:3px;font-size:10.5px;font-weight:700;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mstat.idle{color:var(--muted);font-weight:600}
@@ -681,9 +681,8 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
       var busy = (status === "작업중");
       var memo = st.memo || "";
       return '<div class="mcard" data-member="'+m.id+'" style="--c:'+m.color+'" title="'+esc(m.name+" · "+status+(memo?" · "+memo:""))+'">'
-        + '<div class="mtop"><span class="mava">'+m.emoji+'</span><span class="mname">'+esc(m.name)+'</span>'
-        +   '<i class="mdot'+(busy?' busy':'')+'"></i></div>'
-        + '<div class="mstat'+(busy?'':' idle')+'">'+esc(status)+'</div>'
+        + '<div class="mtop"><span class="mava">'+m.emoji+'</span><span class="mname">'+esc(m.name)+'</span></div>'
+        + '<div class="mstat'+(busy?'':' idle')+'"><i class="mdot'+(busy?' busy':'')+'"></i>'+esc(status)+'</div>'
         + '<div class="mfoot"><span class="mmemo">'+esc(memo || m.role)+'</span>'
         +   '<button class="askbtn'+(target===m.id?' on':'')+'" data-ask="'+m.id+'">질문</button></div>'
         + '</div>';
