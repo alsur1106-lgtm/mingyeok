@@ -544,14 +544,21 @@ body::after{
       return r.json();
     });
   }
-  function pull(){ /* DB의 최신값을 state로 */
-    return Promise.all([api("/topic"), api("/members"), api("/messages"), api("/locks"), api("/handoffs")])
-      .then(function(r){
-        state.topic = r[0] || null;
-        state.members = r[1] || {};
-        state.messages = r[2] || {};
-        state.locks = r[3] || {};
-        state.handoffs = r[4] || {};
+  function applyAll(all){
+    all = all || {};
+    state.topic = all.topic || null;
+    state.members = all.members || {};
+    state.messages = all.messages || {};
+    state.locks = all.locks || {};
+    state.handoffs = all.handoffs || {};
+  }
+  function pull(){ /* DB의 최신값을 state로 — 루트 한 번에 읽고, 막히면 경로별로 */
+    return api("").then(function(all){ applyAll(all); })
+      .catch(function(){
+        return Promise.all([api("/topic"), api("/members"), api("/messages"), api("/locks"), api("/handoffs")])
+          .then(function(r){
+            applyAll({topic:r[0], members:r[1], messages:r[2], locks:r[3], handoffs:r[4]});
+          });
       });
   }
 
