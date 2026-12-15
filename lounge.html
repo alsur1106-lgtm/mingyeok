@@ -71,7 +71,7 @@ body::after{
 
 /* ── member strip ── */
 .members{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;flex:none;padding-bottom:8px}
-.mcard{position:relative;border:1px solid var(--line);border-radius:13px;padding:8px 9px 8px 11px;cursor:pointer;overflow:hidden;
+.mcard{position:relative;border:1px solid var(--line);border-radius:13px;padding:8px 9px 9px 11px;cursor:pointer;overflow:hidden;
   background:linear-gradient(180deg,rgba(22,29,43,.92),rgba(10,14,22,.92));transition:transform .16s,border-color .16s,box-shadow .16s}
 .mcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c);box-shadow:0 0 14px -2px var(--c)}
 .mcard:hover{transform:translateY(-1px);border-color:var(--line2);box-shadow:0 8px 22px -14px var(--c)}
@@ -83,9 +83,9 @@ body::after{
 .mstat i{width:5px;height:5px;border-radius:50%;background:currentColor;display:block;flex:none}
 .mstat.busy i{animation:pulse 1.6s infinite}
 .mstat.idle{color:var(--dim)}
-.mmemo{margin-top:2px;font-size:9.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:11px}
+.mmemo{margin-top:3px;font-size:9.5px;line-height:1.35;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:12px}
 @media(max-width:520px){
-  .mcard{padding:7px 7px 7px 9px;border-radius:11px}
+  .mcard{padding:7px 7px 8px 9px;border-radius:11px}
   .mname{font-size:11px}.mname span{display:none}
   .mstat{font-size:9px}.mmemo{font-size:9px}
 }
