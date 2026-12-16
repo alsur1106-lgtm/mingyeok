@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI 라운지로 이동</title>
 <meta name="robots" content="noindex">
+<link rel="canonical" href="https://alsur1106-lgtm.github.io/hicall/lounge/">
 <style>
   html,body{height:100%;margin:0}
   body{display:grid;place-items:center;background:#ddd5c4;color:#2b231d;
@@ -18,12 +19,12 @@
 <body>
   <div class="card">
     <h1>AI 라운지</h1>
-    <p>새 주소로 이동 중입니다.<br><a href="./lounge/">바로 열기</a></p>
+    <p>새 주소로 이동 중입니다.<br><a href="https://alsur1106-lgtm.github.io/hicall/lounge/">바로 열기</a></p>
   </div>
 <script>
 (function(){
   "use strict";
-  var target = "./lounge/";
+  var target = "https://alsur1106-lgtm.github.io/hicall/lounge/";
   var moved = false;
   function go(){
     if(moved) return;
@@ -33,16 +34,15 @@
   function cleanup(){
     try{
       if(!("serviceWorker" in navigator)){ go(); return; }
-      /* 예전 주소(lounge.html)로만 등록됐던 서비스워커 정리.
-         루트의 GMD 부산 어드민(sw.js, 범위 ./)은 그대로 둔다. */
       navigator.serviceWorker.getRegistrations().then(function(list){
         var jobs = [];
         list.forEach(function(r){
-          if(r.scope && /\/lounge\.html$/.test(r.scope) && r.unregister) jobs.push(r.unregister());
+          var s = r.scope || "";
+          if(/(\/mingyeok\/lounge\/|\/mingyeok\/lounge\.html$)/.test(s) && r.unregister) jobs.push(r.unregister());
         });
         return Promise.all(jobs);
       }).catch(function(){}).then(go, go);
-      setTimeout(go, 700);
+      setTimeout(go, 500);
     }catch(e){ go(); }
   }
   cleanup();
