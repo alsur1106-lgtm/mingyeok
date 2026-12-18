@@ -8277,5 +8277,90 @@ try { if (state.view === "teams") teamsEnter(); } catch (e) {}
 })();
 </script>
 <!-- GM-MOTION-JS-END -->
+<!-- apple-feel (12-18): 만졌을 때 애플식 반응. 색·배치는 안 건드림. 누르는 순간 눌림(크기에 맞춰 살짝) → 떼면 스프링으로 복귀(중간에 다시 눌러도 지금 모양에서 이어짐), 10px 넘게 끌면 눌림 취소(스크롤). 끄려면 이 블록을 지우면 됨 -->
+<style id="apple-feel-css">
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+a,button,summary,select,label,[role=button],[role=tab],[onclick]{touch-action:manipulation}
+h1,h2{letter-spacing:-.022em;line-height:1.12}
+h3{letter-spacing:-.012em}
+:focus-visible{outline:2px solid color-mix(in srgb,currentColor 55%,transparent);outline-offset:2px;border-radius:8px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.btn-dl:active,.lock-btn:active,.gm-egg-card a:active{transform:none}
+</style>
+<script>
+(function () {
+  if (window.__appleFeel) return; window.__appleFeel = 1;
+  var RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)");
+  var SEL = "a[href],button,summary,select,label,[role=button],[role=tab],[role=option],[onclick],input[type=checkbox],input[type=radio],input[type=button],input[type=submit]";
+  var SKIP = "input[type=range],input[type=text],input[type=number],input[type=search],input[type=password],textarea,[contenteditable],[data-no-press],canvas,svg.chart,.no-press";
+  var live = new Map();               // el -> {x, v, target, raf}
+  // 애플식 스프링: damping 1.0(안 튀김), response 0.32s. 현재 값·속도에서 이어서 움직임(중간에 끊어도 튀지 않음)
+  function spring(el, target, response) {
+    var s = live.get(el);
+    if (!s) { s = { x: 1, v: 0 }; live.set(el, s); }
+    s.target = target; s.resp = response || 0.32;
+    if (s.raf) return;
+    var last = performance.now();
+    function step(now) {
+      var dt = Math.min(0.032, (now - last) / 1000); last = now;
+      var w = 2 * Math.PI / s.resp, k = w * w, c = 2 * w;   // 임계 감쇠 (damping ratio 1)
+      var a = -k * (s.x - s.target) - c * s.v;
+      s.v += a * dt; s.x += s.v * dt;
+      if (Math.abs(s.x - s.target) < 0.0004 && Math.abs(s.v) < 0.004) {
+        s.x = s.target; s.v = 0; s.raf = 0;
+        el.style.scale = s.target === 1 ? "" : String(s.target);
+        if (s.target === 1) live.delete(el);
+        return;
+      }
+      el.style.scale = s.x.toFixed(4);
+      s.raf = requestAnimationFrame(step);
+    }
+    s.raf = requestAnimationFrame(step);
+  }
+  function pressAmount(el) {
+    var r = el.getBoundingClientRect(), m = Math.max(r.width, r.height);
+    if (!m || r.width * r.height > innerWidth * innerHeight * 0.5) return 0;   // 화면 절반보다 큰 판은 안 누름
+    return Math.min(0.985, Math.max(0.95, 1 - 8 / m));
+  }
+  function target(e) {
+    var t = e.target;
+    if (!t || !t.closest || t.closest(SKIP)) return null;
+    var el = t.closest(SEL);
+    if (!el) {                                   // 클릭되는 카드(커서가 손가락)도 포함, 4단계 위까지만
+      for (var n = t, i = 0; n && n !== document.body && i < 4; n = n.parentElement, i++) {
+        if (getComputedStyle(n).cursor === "pointer") { el = n; break; }
+      }
+    }
+    if (!el || el.disabled || el.getAttribute("aria-disabled") === "true") return null;
+    return el;
+  }
+  var cur = null, sx = 0, sy = 0;
+  function release(back) {
+    if (!cur) return;
+    spring(cur, 1, back ? 0.28 : 0.36);
+    cur = null;
+  }
+  document.addEventListener("pointerdown", function (e) {
+    if (RM && RM.matches) return;
+    if (e.button && e.button !== 0) return;
+    var el = target(e);
+    if (!el) return;
+    var amt = pressAmount(el);
+    if (!amt) return;
+    release(true);
+    cur = el; sx = e.clientX; sy = e.clientY;
+    spring(el, amt, 0.14);                       // 닿는 순간 바로 (손 뗄 때까지 안 기다림)
+  }, { passive: true, capture: true });
+  document.addEventListener("pointermove", function (e) {
+    if (cur && (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10)) release(true);   // 스크롤하려고 끈 것
+  }, { passive: true, capture: true });
+  ["pointerup", "pointercancel", "dragstart"].forEach(function (ev) {
+    document.addEventListener(ev, function () { release(false); }, { passive: true, capture: true });
+  });
+  window.addEventListener("blur", function () { release(true); });
+  document.addEventListener("scroll", function () { release(true); }, { passive: true, capture: true });
+})();
+</script>
+<!-- /apple-feel -->
 </body>
 </html>
