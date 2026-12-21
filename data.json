@@ -1467,14 +1467,14 @@
  "settlement": {
   "period_start": "2026-11-26",
   "period_end": "2026-12-25",
-  "last_aggregated_date": "2026-12-21",
-  "updated": "12-21 22:07 KST · 12/21 주간(W2) 정산 반영 (완료 1,507 · 프레시백 307 · 반품 122)",
+  "last_aggregated_date": "2026-12-22",
+  "updated": "12-22 07:31 KST · 12/22 야간(W1) 자동 반영",
   "drivers": [
    {
     "name": "김대원",
-    "delivery_completed": 6860,
-    "freshbag_collected": 1199,
-    "days_worked": 19,
+    "delivery_completed": 7206,
+    "freshbag_collected": 1251,
+    "days_worked": 20,
     "return_completed": 0,
     "wave": "W1",
     "id": "ooowonooo",
@@ -1629,6 +1629,14 @@
       "route": "311A·D",
       "delivery": 410,
       "freshbag": 47,
+      "return_completed": 0
+     },
+     {
+      "date": "2026-12-22",
+      "camp": "김해1",
+      "route": "311A·D",
+      "delivery": 346,
+      "freshbag": 52,
       "return_completed": 0
      }
     ]
@@ -2117,9 +2125,9 @@
    },
    {
     "name": "김영근",
-    "delivery_completed": 5233,
-    "freshbag_collected": 705,
-    "days_worked": 17,
+    "delivery_completed": 5596,
+    "freshbag_collected": 742,
+    "days_worked": 18,
     "return_completed": 0,
     "wave": "W1",
     "id": "roniiel",
@@ -2259,14 +2267,22 @@
       "delivery": 309,
       "freshbag": 46,
       "return_completed": 0
+     },
+     {
+      "date": "2026-12-22",
+      "camp": "김해1",
+      "route": "410B·C",
+      "delivery": 363,
+      "freshbag": 37,
+      "return_completed": 0
      }
     ]
    },
    {
     "name": "류우준",
-    "delivery_completed": 10682,
-    "freshbag_collected": 1766,
-    "days_worked": 18,
+    "delivery_completed": 11378,
+    "freshbag_collected": 1914,
+    "days_worked": 19,
     "return_completed": 0,
     "wave": "W1",
     "id": "wonjoryu",
@@ -2413,6 +2429,14 @@
       "route": "102A·C·D",
       "delivery": 646,
       "freshbag": 115,
+      "return_completed": 0
+     },
+     {
+      "date": "2026-12-22",
+      "camp": "부산1",
+      "route": "102A·C·D",
+      "delivery": 696,
+      "freshbag": 148,
       "return_completed": 0
      }
     ]
@@ -2836,9 +2860,9 @@
    },
    {
     "name": "박성화",
-    "delivery_completed": 9574,
-    "freshbag_collected": 793,
-    "days_worked": 18,
+    "delivery_completed": 10180,
+    "freshbag_collected": 864,
+    "days_worked": 19,
     "return_completed": 0,
     "wave": "W1",
     "id": "thfthfal",
@@ -2986,14 +3010,22 @@
       "delivery": 558,
       "freshbag": 38,
       "return_completed": 0
+     },
+     {
+      "date": "2026-12-22",
+      "camp": "부산4",
+      "route": "235",
+      "delivery": 606,
+      "freshbag": 71,
+      "return_completed": 0
      }
     ]
    },
    {
     "name": "박한주",
-    "delivery_completed": 8429,
-    "freshbag_collected": 838,
-    "days_worked": 18,
+    "delivery_completed": 8982,
+    "freshbag_collected": 912,
+    "days_worked": 19,
     "return_completed": 0,
     "wave": "W1",
     "id": "musirago73",
@@ -3140,6 +3172,14 @@
       "route": "420A·B·C·D(421A01 포함)",
       "delivery": 453,
       "freshbag": 23,
+      "return_completed": 0
+     },
+     {
+      "date": "2026-12-22",
+      "camp": "김해1",
+      "route": "420",
+      "delivery": 553,
+      "freshbag": 74,
       "return_completed": 0
      }
     ]
@@ -3508,9 +3548,9 @@
    },
    {
     "name": "손민혁",
-    "delivery_completed": 7959,
-    "freshbag_collected": 380,
-    "days_worked": 16,
+    "delivery_completed": 8554,
+    "freshbag_collected": 430,
+    "days_worked": 17,
     "return_completed": 0,
     "wave": "W1",
     "id": "alsur1106",
@@ -3642,14 +3682,22 @@
       "delivery": 576,
       "freshbag": 18,
       "return_completed": 0
+     },
+     {
+      "date": "2026-12-22",
+      "camp": "김해1",
+      "route": "418",
+      "delivery": 595,
+      "freshbag": 50,
+      "return_completed": 0
      }
     ]
    },
    {
     "name": "안준상",
-    "delivery_completed": 5561,
-    "freshbag_collected": 991,
-    "days_worked": 18,
+    "delivery_completed": 6000,
+    "freshbag_collected": 1068,
+    "days_worked": 19,
     "return_completed": 0,
     "wave": "W1",
     "id": "annjs0413",
@@ -3797,14 +3845,22 @@
       "delivery": 307,
       "freshbag": 33,
       "return_completed": 0
+     },
+     {
+      "date": "2026-12-22",
+      "camp": "김해1",
+      "route": "311B·C",
+      "delivery": 439,
+      "freshbag": 77,
+      "return_completed": 0
      }
     ]
    },
    {
     "name": "오동건",
-    "delivery_completed": 8886,
-    "freshbag_collected": 733,
-    "days_worked": 16,
+    "delivery_completed": 9557,
+    "freshbag_collected": 779,
+    "days_worked": 17,
     "return_completed": 0,
     "wave": "W1",
     "id": "marine1987",
@@ -3935,6 +3991,14 @@
       "route": "002A·B·C·D",
       "delivery": 625,
       "freshbag": 37,
+      "return_completed": 0
+     },
+     {
+      "date": "2026-12-22",
+      "camp": "부산3",
+      "route": "002",
+      "delivery": 671,
+      "freshbag": 46,
       "return_completed": 0
      }
     ]
@@ -4374,9 +4438,9 @@
    },
    {
     "name": "윤성희",
-    "delivery_completed": 7629,
-    "freshbag_collected": 527,
-    "days_worked": 19,
+    "delivery_completed": 7934,
+    "freshbag_collected": 546,
+    "days_worked": 20,
     "return_completed": 0,
     "wave": "W1",
     "id": "heeya2331",
@@ -4532,14 +4596,22 @@
       "delivery": 505,
       "freshbag": 23,
       "return_completed": 0
+     },
+     {
+      "date": "2026-12-22",
+      "camp": "부산2",
+      "route": "816A·B",
+      "delivery": 305,
+      "freshbag": 19,
+      "return_completed": 0
      }
     ]
    },
    {
     "name": "이상민",
-    "delivery_completed": 6641,
-    "freshbag_collected": 1296,
-    "days_worked": 16,
+    "delivery_completed": 7106,
+    "freshbag_collected": 1427,
+    "days_worked": 17,
     "return_completed": 0,
     "wave": "W1",
     "id": "tkdals1",
@@ -4671,14 +4743,22 @@
       "delivery": 378,
       "freshbag": 77,
       "return_completed": 0
+     },
+     {
+      "date": "2026-12-22",
+      "camp": "부산3",
+      "route": "405A·B",
+      "delivery": 465,
+      "freshbag": 131,
+      "return_completed": 0
      }
     ]
    },
    {
     "name": "이성진",
-    "delivery_completed": 6598,
-    "freshbag_collected": 541,
-    "days_worked": 20,
+    "delivery_completed": 6995,
+    "freshbag_collected": 576,
+    "days_worked": 21,
     "return_completed": 0,
     "wave": "W1",
     "id": "saku69t",
@@ -4841,6 +4921,14 @@
       "route": "916A·B·C·D",
       "delivery": 332,
       "freshbag": 33,
+      "return_completed": 0
+     },
+     {
+      "date": "2026-12-22",
+      "camp": "부산2",
+      "route": "916",
+      "delivery": 397,
+      "freshbag": 35,
       "return_completed": 0
      }
     ]
@@ -5019,9 +5107,9 @@
    },
    {
     "name": "이재종",
-    "delivery_completed": 2030,
-    "freshbag_collected": 362,
-    "days_worked": 20,
+    "delivery_completed": 2142,
+    "freshbag_collected": 374,
+    "days_worked": 21,
     "return_completed": 0,
     "wave": "W1",
     "id": "jaejong1",
@@ -5185,14 +5273,22 @@
       "delivery": 94,
       "freshbag": 16,
       "return_completed": 0
+     },
+     {
+      "date": "2026-12-22",
+      "camp": "부산1",
+      "route": "102B",
+      "delivery": 112,
+      "freshbag": 12,
+      "return_completed": 0
      }
     ]
    },
    {
     "name": "이정민",
-    "delivery_completed": 1406,
-    "freshbag_collected": 115,
-    "days_worked": 5,
+    "delivery_completed": 1734,
+    "freshbag_collected": 150,
+    "days_worked": 6,
     "return_completed": 0,
     "wave": "W1",
     "id": "ucsunny",
@@ -5235,6 +5331,14 @@
       "route": "405C·D",
       "delivery": 266,
       "freshbag": 15,
+      "return_completed": 0
+     },
+     {
+      "date": "2026-12-22",
+      "camp": "부산3",
+      "route": "405C·D",
+      "delivery": 328,
+      "freshbag": 35,
       "return_completed": 0
      }
     ]
@@ -5413,9 +5517,9 @@
    },
    {
     "name": "이현탁",
-    "delivery_completed": 9080,
-    "freshbag_collected": 956,
-    "days_worked": 19,
+    "delivery_completed": 9673,
+    "freshbag_collected": 1005,
+    "days_worked": 20,
     "return_completed": 0,
     "wave": "W1",
     "id": "hthsmil",
@@ -5570,6 +5674,14 @@
       "route": "603A·B·C·D",
       "delivery": 472,
       "freshbag": 89,
+      "return_completed": 0
+     },
+     {
+      "date": "2026-12-22",
+      "camp": "부산3",
+      "route": "603",
+      "delivery": 593,
+      "freshbag": 49,
       "return_completed": 0
      }
     ]
@@ -5732,9 +5844,9 @@
    },
    {
     "name": "정성민",
-    "delivery_completed": 6884,
-    "freshbag_collected": 834,
-    "days_worked": 21,
+    "delivery_completed": 7260,
+    "freshbag_collected": 864,
+    "days_worked": 22,
     "return_completed": 0,
     "wave": "W1",
     "id": "jsm6319",
@@ -5906,14 +6018,22 @@
       "delivery": 344,
       "freshbag": 63,
       "return_completed": 0
+     },
+     {
+      "date": "2026-12-22",
+      "camp": "김해1",
+      "route": "410A·D",
+      "delivery": 376,
+      "freshbag": 30,
+      "return_completed": 0
      }
     ]
    },
    {
     "name": "채주예",
-    "delivery_completed": 8291,
-    "freshbag_collected": 773,
-    "days_worked": 18,
+    "delivery_completed": 8825,
+    "freshbag_collected": 831,
+    "days_worked": 19,
     "return_completed": 0,
     "wave": "W1",
     "id": "rnfma5652",
@@ -6061,14 +6181,22 @@
       "delivery": 466,
       "freshbag": 40,
       "return_completed": 0
+     },
+     {
+      "date": "2026-12-22",
+      "camp": "부산2",
+      "route": "804",
+      "delivery": 534,
+      "freshbag": 58,
+      "return_completed": 0
      }
     ]
    },
    {
     "name": "천각동",
-    "delivery_completed": 5748,
-    "freshbag_collected": 451,
-    "days_worked": 19,
+    "delivery_completed": 6116,
+    "freshbag_collected": 493,
+    "days_worked": 20,
     "return_completed": 0,
     "wave": "W1",
     "id": "zxcaa5",
@@ -6224,14 +6352,22 @@
       "delivery": 352,
       "freshbag": 9,
       "return_completed": 0
+     },
+     {
+      "date": "2026-12-22",
+      "camp": "부산4",
+      "route": "234",
+      "delivery": 368,
+      "freshbag": 42,
+      "return_completed": 0
      }
     ]
    },
    {
     "name": "최정희",
-    "delivery_completed": 10121,
-    "freshbag_collected": 637,
-    "days_worked": 18,
+    "delivery_completed": 10842,
+    "freshbag_collected": 698,
+    "days_worked": 19,
     "return_completed": 0,
     "wave": "W1",
     "id": "pkn0475",
@@ -6379,14 +6515,22 @@
       "delivery": 573,
       "freshbag": 57,
       "return_completed": 0
+     },
+     {
+      "date": "2026-12-22",
+      "camp": "부산2",
+      "route": "724C",
+      "delivery": 721,
+      "freshbag": 61,
+      "return_completed": 0
      }
     ]
    },
    {
     "name": "하상부",
-    "delivery_completed": 10830,
-    "freshbag_collected": 878,
-    "days_worked": 18,
+    "delivery_completed": 11495,
+    "freshbag_collected": 927,
+    "days_worked": 19,
     "return_completed": 0,
     "wave": "W1",
     "id": "sadick2",
@@ -6533,6 +6677,14 @@
       "route": "815A·B·C·D",
       "delivery": 550,
       "freshbag": 80,
+      "return_completed": 0
+     },
+     {
+      "date": "2026-12-22",
+      "camp": "부산2",
+      "route": "815",
+      "delivery": 665,
+      "freshbag": 49,
       "return_completed": 0
      }
     ]
