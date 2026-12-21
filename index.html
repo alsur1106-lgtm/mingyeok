@@ -1045,15 +1045,9 @@
   html[data-theme="dark"] .vol-up{--v:235,50,62}
   html[data-theme="dark"] .vol-up.down{--v:70,140,255}
   @media (prefers-reduced-motion:reduce){.vol-up.on{animation:none}}
-  /* 맨 위 '스캔' 칸 옆 전체 물량 + 차수별 평균 비교 */
+  /* 맨 위 '스캔' 숫자 옆 급등·급락 표시 */
   .k-line{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin-top:10px}
   .kpi .k-line .k-value{margin-top:0}
-  .k-all{display:flex;flex-direction:column;font-size:11.5px;line-height:1.25;color:var(--muted);border-left:1px solid var(--line);padding-left:12px;white-space:nowrap}
-  .k-all b{font-size:18px;font-weight:700;color:var(--txt);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-  .k-waves{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:7px;padding-top:7px;border-top:1px solid var(--line);white-space:nowrap}
-  .k-waves .hot{color:#e00b1c}.k-waves .cold{color:#145ce6}
-  .kpi .k-waves .hot b,.kpi .k-waves .cold b{color:inherit}
-  html[data-theme="dark"] .k-waves .hot{color:#ff5a66}html[data-theme="dark"] .k-waves .cold{color:#6ea2ff}
   @keyframes gmDeltaIn{from{opacity:0;transform:translateY(5px) scale(.9)}to{opacity:1;transform:none}}
 
   /* 기사별 내역: 부드럽게 펼치기 / 화살표 회전 */
@@ -4878,13 +4872,13 @@ function renderKpis(){
   const has = routes.some(x => x.bae);
   const w2 = state.wave === "W2";
   const volDay = dayFor(state.wave, state.date), volAll = (volDay && volDay.vol_all) || [];
-  const allHtml = has ? `<div class="k-all">전체 물량<b>${fmt(total(b))}</b></div>${volBadge(volAll[volAll.length - 1], volDay && volDay.live)}` : "";
+  const allHtml = volBadge(volAll[volAll.length - 1], volDay && volDay.live);   /* 모든 캠프 합계 기준 */
 
   const campRateLines = camps.map(c =>
     `<span><i class="cd" style="background:${CAMP_MAP[c.name].dot}"></i>${c.name} <b>${rate(sumBae(c.routes)).toFixed(1)}%</b></span>`).join("");
 
   const cards = w2 ? [
-    { accent:"#ff9f0a", label:"스캔", side: allHtml, foot: volWavesHtml(volDay), value: has ? fmt(b.s) : "–", unit: has ? "건" : "",
+    { accent:"#ff9f0a", label:"스캔", side: allHtml, value: has ? fmt(b.s) : "–", unit: has ? "건" : "",
       sub: has ? `<div class="mini"><span>위탁 <b>${fmt(b.w)}</b></span><span>미배송 <b>${fmt(b.m)}</b></span></div>`
                 : `<div class="mini"><span>주간 업무 시작 전</span></div>` },
     { accent:"#34c759", label:"배송 완료", value: has ? fmt(b.c) : "–", unit: has ? "건" : "",
@@ -4898,7 +4892,7 @@ function renderKpis(){
       sub: f ? `<div class="mini"><span>위탁 <b>${fmt(f.w)}</b></span><span>회수 <b>${fmt(f.c)}</b></span><span>미회수 <b>${fmt(f.m)}</b></span></div>`
              : `<div class="mini"><span>데이터 없음</span></div>` }
   ] : [
-    { accent:"#ff9f0a", label:"스캔", side: allHtml, foot: volWavesHtml(volDay), value:fmt(b.s), unit:"건",
+    { accent:"#ff9f0a", label:"스캔", side: allHtml, value:fmt(b.s), unit:"건",
       sub:`<div class="mini"><span>위탁 <b>${fmt(b.w)}</b></span><span>미배송 <b>${fmt(b.m)}</b></span></div>` },
     { accent:"#34c759", label:"배송 완료", value:fmt(b.c), unit:"건",
       sub:`<div class="mini"><span>PDD Miss <b>${fmt(b.pdd)}</b></span><span>전체 물량 <b>${fmt(total(b))}</b></span></div>` },
@@ -4914,7 +4908,7 @@ function renderKpis(){
     <article class="kpi" style="--accent:${c.accent}">
       <div class="k-label"><i></i>${c.label}</div>
       ${c.side ? `<div class="k-line">` : ""}<div class="k-value">${c.value}${c.unit ? `<span class="unit">${c.unit}</span>` : ""}</div>${c.side ? c.side + `</div>` : ""}
-      <div class="k-sub">${c.sub}${c.foot || ""}</div>
+      <div class="k-sub">${c.sub}</div>
     </article>`).join("");
 }
 
@@ -4944,17 +4938,6 @@ function volBadge(v, live){
 function volUpHtml(name){
   const day = dayFor(state.wave, state.date);
   return volBadge(day && day.vol && day.vol[name], day && day.live);
-}
-/* 전체 물량(모든 캠프)을 1·2·3차마다 최근 14일 평균과 비교한 줄 */
-function volWavesHtml(day){
-  const L = (day && day.vol_all) || [];
-  if (!L.length) return "";
-  return `<div class="k-waves">${(state.wave === "W2" ? [2] : [1, 2, 3]).map(n => {
-    const v = L.find(x => x.n === n);
-    if (!v) return `<span>${n}차 –</span>`;
-    const c = v.pct >= 10 ? "hot" : v.pct <= -10 ? "cold" : "";
-    return `<span class="${c}" title="평균 ${fmt(v.avg)}건">${n}차 <b>${fmt(v.total)}</b> ${v.pct > 0 ? "+" : ""}${v.pct}%</span>`;
-  }).join("")}</div>`;
 }
 function renderCampCards(){
   const camps = visibleCamps();
