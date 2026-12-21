@@ -1035,13 +1035,15 @@
   .gm-delta.still{animation:none}
   .gm-delta.out{opacity:0}
   .camp-rate .gm-delta{font-size:11px;margin-left:6px;vertical-align:4px}
-  /* 물량 급등: 같은 차수(1·2·3차 할당) 평균보다 10% 이상 많을 때 캠프 이름 오른쪽에서 깜빡임 (계산은 수집기 volume_surge.py) */
-  .vol-up{display:inline-flex;flex-direction:column;align-items:flex-start;padding:3px 7px;border-radius:6px;color:#e00b1c;
-    background:rgba(224,11,28,.10);border:1px solid rgba(224,11,28,.45);font-size:12px;font-weight:800;line-height:1.2;white-space:nowrap;letter-spacing:-.02em}
+  /* 물량 급등(빨강)·급락(파랑): 같은 차수(1·2·3차 할당) 평균과 10% 이상 차이 날 때 캠프 이름 오른쪽에서 깜빡임 (계산은 수집기 volume_surge.py) */
+  .vol-up{--v:224,11,28;display:inline-flex;flex-direction:column;align-items:flex-start;padding:4px 8px;border-radius:6px;color:#fff;
+    background:rgb(var(--v));border:1px solid rgb(var(--v));font-size:13px;font-weight:800;line-height:1.2;white-space:nowrap;letter-spacing:-.02em}
+  .vol-up.down{--v:20,92,230}
   .vol-up small{font-size:10px;font-weight:700;letter-spacing:-.02em}
-  .vol-up.on{animation:gmVol 1s ease-in-out infinite}
-  @keyframes gmVol{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(224,11,28,.5)}50%{opacity:.25;box-shadow:0 0 10px 3px rgba(224,11,28,.35)}}
-  html[data-theme="dark"] .vol-up{color:#ff5a66;background:rgba(255,90,102,.14);border-color:rgba(255,90,102,.5)}
+  .vol-up.on{animation:gmVol .9s steps(1,end) infinite}
+  @keyframes gmVol{0%{box-shadow:0 0 12px 3px rgba(var(--v),.55)}50%{color:rgb(var(--v));background:transparent;box-shadow:none}}
+  html[data-theme="dark"] .vol-up{--v:235,50,62}
+  html[data-theme="dark"] .vol-up.down{--v:70,140,255}
   @media (prefers-reduced-motion:reduce){.vol-up.on{animation:none}}
   @keyframes gmDeltaIn{from{opacity:0;transform:translateY(5px) scale(.9)}to{opacity:1;transform:none}}
 
@@ -4922,11 +4924,12 @@ function toggleCamp(name){
   renderCampCards();
 }
 
-/* 물량 급등 표시 (data.json 날짜 칸의 vol) */
+/* 물량 급등·급락 표시 (data.json 날짜 칸의 vol, 평균 범위면 없음) */
 function volUpHtml(name){
   const day = dayFor(state.wave, state.date), v = day && day.vol && day.vol[name];
-  if (!v || !(v.pct >= 10)) return "";
-  return `<span class="vol-up${day.live ? " on" : ""}" title="${v.n ? v.n + "차 할당까지 " : ""}평균 ${fmt(v.avg)}건보다 ${Math.round(v.pct)}% 많음 (최근 14일)">물량 급등<small>${v.n ? v.n + "차 " : ""}평균보다 +${Math.round(v.pct)}%</small></span>`;
+  if (!v || !(Math.abs(v.pct) >= 10)) return "";
+  const up = v.pct > 0, p = Math.abs(Math.round(v.pct)), n = v.n ? v.n + "차 " : "";
+  return `<span class="vol-up${up ? "" : " down"}${day.live ? " on" : ""}" title="${n}할당까지 평균 ${fmt(v.avg)}건보다 ${p}% ${up ? "많음" : "적음"} (최근 14일)">물량 ${up ? "급등 ▲" : "급락 ▼"}<small>${n}평균보다 ${up ? "+" : "-"}${p}%</small></span>`;
 }
 function renderCampCards(){
   const camps = visibleCamps();
