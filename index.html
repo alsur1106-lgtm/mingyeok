@@ -108,8 +108,8 @@
   main{max-width:1480px;margin:0 auto;padding:24px 28px 44px}
 
   /* ---------- KPI ---------- */
-  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-  .kpis.w2{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+  .kpis.w2{grid-template-columns:repeat(6,minmax(0,1fr))}
   .kpi{
     position:relative;overflow:hidden;border-radius:var(--radius);border:1px solid var(--line);
     background:var(--panel);padding:20px 22px 18px;box-shadow:var(--card-shadow);
@@ -806,6 +806,9 @@
   .exp-lock input{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;background:var(--panel);color:var(--txt)}
   .exp-lock button{border:0;border-radius:10px;padding:10px 16px;background:var(--blue);color:#fff;font:inherit;font-weight:600;cursor:pointer}
   .exp-err{color:var(--red);font-size:13px;min-height:18px}
+  .kpi.exp{cursor:pointer}
+  .kpi.exp:hover{border-color:#5856d6}
+  .exp-img{display:block;width:100%;height:auto;border-top:1px solid var(--line-2)}
   .pic-close{
     position:absolute;top:14px;right:16px;width:40px;height:40px;border-radius:50%;border:0;
     background:rgba(255,255,255,.16);color:#fff;font-size:17px;cursor:pointer;
@@ -1360,7 +1363,6 @@
     <div class="view-pane" id="liveView">
       <section class="kpis" id="kpis" aria-label="요약 지표"></section>
 
-      <div class="exp-bar"><button type="button" class="exp-btn" id="expBtn">📦 예상물량</button></div>
       <section class="camps" id="camps" aria-label="캠프별 현황 · 누르면 기사 내역"></section>
       <div class="exp-modal" id="expModal" hidden>
         <div class="exp-card" role="dialog" aria-modal="true" aria-labelledby="expTitle">
@@ -4913,6 +4915,7 @@ function renderKpis(){
     `<span><i class="cd" style="background:${CAMP_MAP[c.name].dot}"></i>${c.name} <b>${rate(sumBae(c.routes)).toFixed(1)}%</b></span>`).join("");
 
   const cards = w2 ? [
+    expKpi(),
     { accent:"#ff9f0a", label:"스캔", side: allHtml, value: has ? fmt(b.s) : "–", unit: has ? "건" : "",
       sub: has ? `<div class="mini"><span>위탁 <b>${fmt(b.w)}</b></span><span>미배송 <b>${fmt(b.m)}</b></span></div>`
                 : `<div class="mini"><span>주간 업무 시작 전</span></div>` },
@@ -4927,6 +4930,7 @@ function renderKpis(){
       sub: f ? `<div class="mini"><span>위탁 <b>${fmt(f.w)}</b></span><span>회수 <b>${fmt(f.c)}</b></span><span>미회수 <b>${fmt(f.m)}</b></span></div>`
              : `<div class="mini"><span>데이터 없음</span></div>` }
   ] : [
+    expKpi(),
     { accent:"#ff9f0a", label:"스캔", side: allHtml, value:fmt(b.s), unit:"건",
       sub:`<div class="mini"><span>위탁 <b>${fmt(b.w)}</b></span><span>미배송 <b>${fmt(b.m)}</b></span></div>` },
     { accent:"#34c759", label:"배송 완료", value:fmt(b.c), unit:"건",
@@ -4940,7 +4944,7 @@ function renderKpis(){
 
   document.getElementById("kpis").className = "kpis" + (w2 ? " w2" : "");
   document.getElementById("kpis").innerHTML = cards.map(c => `
-    <article class="kpi" style="--accent:${c.accent}">
+    <article class="kpi${c.exp ? " exp" : ""}" style="--accent:${c.accent}"${c.exp ? ` role="button" tabindex="0" aria-label="예상 물량 캠프별 보기"` : ""}>
       <div class="k-label"><i></i>${c.label}</div>
       ${c.side ? `<div class="k-line">` : ""}<div class="k-value">${c.value}${c.unit ? `<span class="unit">${c.unit}</span>` : ""}</div>${c.side ? c.side + `</div>` : ""}
       <div class="k-sub">${c.sub}</div>
@@ -8245,111 +8249,80 @@ function teamsEnter(){
 /* 최초 로드가 팀즈 뷰일 때 잠금 화면 바인딩 */
 try { if (state.view === "teams") teamsEnter(); } catch (e) {}
 
-/* ---------- 📦 예상물량 (12-23) — 팀즈 워크플로의 'D1·D2·F3·D3·D4 / 1·2회전 예상 물량' 글을 캠프별로 모아 보여줌 ----------
-   · 팀즈 데이터(암호화)를 그대로 씀 → 잠금을 한 번 풀면(팀즈 화면과 같은 비밀번호) 이 탭에선 계속 열림 */
-const EXP_KIND = /(D\s?\d(?:\s*\(\s*F\d\s*\))?|F\d|\d\s*회전)\s*예상\s*물량/;
-const EXP_CAMPS = TEAMS_TABS.filter(t => /야간|주간/.test(t.label));
-let EXP_CAMP = "";
-function expParse(text){
-  const lines = String(text || "").split(/\n/).map(x => x.trim()).filter(Boolean);
-  const k = lines.slice(0, 3).join(" ").match(EXP_KIND);
-  if (!k) return null;
-  let cols = null; const rows = [];
-  for (const ln of lines) {
-    const cells = (ln.includes("|") ? ln.split("|") : ln.split(/\t+|\s{2,}/)).map(x => x.trim());
-    if (!cols && cells.some(c => /가구/.test(c))) { cols = cells.slice(1).filter(c => c && !/이름/.test(c)); continue; }
-    if (!/^\d{3}[A-Z]$/.test(cells[0] || "")) continue;
-    const rest = cells.slice(1).filter(Boolean);
-    rows.push({ route: cells[0], name: rest.find(c => !/^[\d,]+$/.test(c)) || "", v: rest.filter(c => /^[\d,]+$/.test(c)).map(c => +c.replace(/,/g, "")) });
-  }
-  if (!rows.length) return null;
-  if (!cols || !cols.length) cols = ["건수", "가구수"];
-  const tot = cols.map((_, i) => rows.reduce((a, r) => a + (r.v[i] || 0), 0));
-  return { kind: k[1].replace(/\s+/g, ""), cols, rows, tot };
+/* ---------- 📦 예상물량 (12-23) — 수집기가 팀즈 워크플로 'D1·D2·F3·D3·D4 / 1·2회전 예상 물량' 글을 expect.json 으로 (비밀번호 없음, 형 허락)
+   · 부산2 야간 F3 는 '부산2 F3물량' 채널의 표 사진 */
+var EXP = null, EXP_AT = 0, EXP_CAMP = "";   /* var: 위쪽 renderKpis 가 먼저 불러도 되게 */
+function EXP_SHORT(c){ return c.replace(/\s*(야간|주간)$/, ""); }
+async function expLoad(force){
+  if (!force && EXP && Date.now() - EXP_AT < 60e3) return EXP;
+  try {
+    const r = await fetch("./expect.json?t=" + Date.now(), { cache: "no-store" });
+    if (r.ok) { EXP = await r.json(); EXP_AT = Date.now(); }
+  } catch (e) {}
+  return EXP;
 }
-function expPosts(roomName){
-  const room = (TEAMS_DATA && TEAMS_DATA.rooms || []).find(r => r.name === roomName);
-  if (!room) return [];
-  const all = [];
-  for (const m of room.messages) {
-    const p = expParse(m.text);
-    if (p && m.ts) all.push(Object.assign(p, { ts: m.ts }));
-  }
-  if (!all.length) return [];
-  all.sort((a, b) => a.ts < b.ts ? -1 : 1);
-  const last = new Date(all[all.length - 1].ts.replace(" ", "T") + ":00+09:00").getTime();
-  const keep = new Map();          /* 마지막 글 기준 18시간 안의 것만, 같은 차수는 마지막 글 */
-  for (const p of all) {
-    if (last - new Date(p.ts.replace(" ", "T") + ":00+09:00").getTime() <= 18 * 3600e3) keep.set(p.kind, p);
-  }
-  return [...keep.values()].sort((a, b) => a.ts < b.ts ? -1 : 1);
+function expCamps(){
+  const all = (EXP && EXP.camps) || [];
+  const w2 = state.wave === "W2";
+  return all.filter(c => w2 ? /주간/.test(c.camp) : /야간/.test(c.camp));
+}
+function expMainIdx(p){ const i = p.cols.findIndex(c => /^(건수|기프트수|수량)$/.test(c)); return i < 0 ? 0 : i; }
+function expKpi(){              /* 맨 앞 KPI 칸: 캠프별 마지막 차수 */
+  const camps = expCamps().map(c => ({ c, p: c.posts[c.posts.length - 1] })).filter(x => x.p);
+  if (!camps.length) return { accent:"#5856d6", label:"예상 물량", exp:true, value:"–", unit:"", sub:`<div class="mini"><span>${EXP ? "아직 올라온 글 없음" : "불러오는 중"}</span></div>` };
+  let sum = 0, any = false;
+  const lines = camps.map(({ c, p }) => {
+    const n = p.tot.length ? p.tot[expMainIdx(p)] : null;
+    if (n != null) { sum += n; any = true; }
+    return `<span>${tmEsc(EXP_SHORT(c.camp))} ${tmEsc(p.kind)} <b>${n == null ? "사진" : fmt(n)}</b></span>`;
+  }).join("");
+  return { accent:"#5856d6", label:"예상 물량", exp:true, value: any ? fmt(sum) : "–", unit: any ? "건" : "", sub:`<div class="mini">${lines}</div>` };
 }
 function expRender(){
   const body = document.getElementById("expBody");
   const chips = document.getElementById("expChips");
-  const stamp = document.getElementById("expStamp");
-  if (!TEAMS_DATA) {
-    chips.innerHTML = ""; stamp.textContent = "";
-    body.innerHTML = `<form class="exp-lock" id="expLock"><input type="password" id="expPass" placeholder="팀즈 비밀번호" autocomplete="current-password"><button type="submit">열기</button></form><div class="exp-err" id="expErr"></div>`;
-    document.getElementById("expLock").addEventListener("submit", async ev => {
-      ev.preventDefault();
-      const pw = document.getElementById("expPass").value.trim();
-      if (pw) await expUnlock(pw, true);
-    });
-    setTimeout(() => { const i = document.getElementById("expPass"); if (i) i.focus(); }, 50);
-    return;
+  document.getElementById("expStamp").textContent = EXP && EXP.updated ? "팀즈 " + EXP.updated : "";
+  const camps = (EXP && EXP.camps) || [];
+  if (!camps.length) { chips.innerHTML = ""; body.innerHTML = `<div class="exp-empty">${EXP ? "예상물량 글이 없어요." : "불러오지 못했어요."}</div>`; return; }
+  if (!camps.some(c => c.camp === EXP_CAMP)) {
+    const pref = expCamps();
+    EXP_CAMP = (pref.find(c => c.posts.length) || pref[0] || camps[0]).camp;
   }
-  stamp.textContent = TEAMS_DATA.updated ? "팀즈 " + TEAMS_DATA.updated : "";
-  if (!EXP_CAMP || !EXP_CAMPS.some(c => c.room === EXP_CAMP)) {
-    const pref = EXP_CAMPS.filter(c => state.wave === "W2" ? /주간/.test(c.label) : /야간/.test(c.label));
-    EXP_CAMP = (pref.find(c => expPosts(c.room).length) || pref[0] || EXP_CAMPS[0]).room;
-  }
-  chips.innerHTML = EXP_CAMPS.map(c => `<button type="button" role="tab" data-room="${tmEsc(c.room)}" aria-selected="${c.room === EXP_CAMP}">${tmEsc(c.label)}<span class="cnt">${expPosts(c.room).length || ""}</span></button>`).join("");
-  const posts = expPosts(EXP_CAMP);
+  chips.innerHTML = camps.map(c => `<button type="button" role="tab" data-camp="${tmEsc(c.camp)}" aria-selected="${c.camp === EXP_CAMP}">${tmEsc(c.camp)}<span class="cnt">${c.posts.length || ""}</span></button>`).join("");
+  const posts = (camps.find(c => c.camp === EXP_CAMP) || { posts: [] }).posts;
   if (!posts.length) { body.innerHTML = `<div class="exp-empty">최근 예상물량 글이 없어요.</div>`; return; }
-  const f = n => (n || 0).toLocaleString("ko-KR");
-  body.innerHTML = posts.slice().reverse().map((p, i) => `
-    <details class="exp-post"${i === 0 ? " open" : ""}>
-      <summary><span class="exp-kind">${tmEsc(p.kind)}</span><span class="exp-time">${tmEsc(p.ts.slice(5))} · ${p.rows.length}개 노선</span>
-        <span class="exp-tot">${p.cols.map((c, j) => `${tmEsc(c)} <b>${f(p.tot[j])}</b>`).join(" · ")}</span></summary>
-      <table class="exp-tbl"><thead><tr><th>노선</th><th class="nm">기사</th>${p.cols.map(c => `<th>${tmEsc(c)}</th>`).join("")}</tr></thead>
-      <tbody>${p.rows.map(r => `<tr><td>${tmEsc(r.route)}</td><td class="nm">${tmEsc(r.name)}</td>${p.cols.map((_, j) => `<td>${r.v[j] == null ? "–" : f(r.v[j])}</td>`).join("")}</tr>`).join("")}</tbody></table>
-    </details>`).join("");
-}
-async function expUnlock(pw, loud){
-  try {
-    TEAMS_DATA = await tmLoad(pw);
-    TEAMS_PW = pw; TEAMS_AT = Date.now();
-    try { const enc = btoa(unescape(encodeURIComponent(pw))); sessionStorage.setItem(TEAMS_SS, enc); localStorage.setItem(TEAMS_SS, enc); } catch (e) {}   /* 12-23: 이 기기에선 한 번만 입력 */
-  } catch (e) {
-    if (e && e.name === "OperationError") { try { localStorage.removeItem(TEAMS_SS); sessionStorage.removeItem(TEAMS_SS); } catch (x) {} }
-    if (loud) { const er = document.getElementById("expErr"); if (er) er.textContent = (e && e.name === "OperationError") ? "비밀번호가 맞지 않습니다." : "불러오지 못했어요: " + (e && e.message || e); }
-    return false;
-  }
-  expRender();
-  return true;
+  body.innerHTML = posts.slice().reverse().map((p, i) => {
+    const head = p.img && p.img.length
+      ? `<span class="exp-tot">채널 표 사진</span>`
+      : `<span class="exp-tot">${p.cols.map((c, j) => `${tmEsc(c)} <b>${fmt(p.tot[j] || 0)}</b>`).join(" · ")}</span>`;
+    const inner = p.img && p.img.length
+      ? p.img.map(src => `<img class="exp-img" src="${src}" alt="${tmEsc(p.kind)} 예상물량 표">`).join("")
+      : `<table class="exp-tbl"><thead><tr><th>노선</th><th class="nm">기사</th>${p.cols.map(c => `<th>${tmEsc(c)}</th>`).join("")}</tr></thead>
+        <tbody>${p.rows.map(r => `<tr><td>${tmEsc(r[0])}</td><td class="nm">${tmEsc(r[1])}</td>${p.cols.map((_, j) => `<td>${r[2 + j] == null ? "–" : fmt(r[2 + j])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    return `<details class="exp-post"${i === 0 ? " open" : ""}>
+      <summary><span class="exp-kind">${tmEsc(p.kind)}</span><span class="exp-time">${tmEsc(p.ts.slice(5))}${p.rows.length ? " · " + p.rows.length + "개 노선" : ""}</span>${head}</summary>${inner}</details>`;
+  }).join("");
 }
 async function expOpen(){
   document.getElementById("expModal").hidden = false;
-  if (!TEAMS_DATA) {
-    let pw = "";
-    try { const sv = sessionStorage.getItem(TEAMS_SS) || localStorage.getItem(TEAMS_SS); if (sv) pw = decodeURIComponent(escape(atob(sv))); } catch (e) {}
-    if (pw && await expUnlock(pw, false)) return;
-  } else { tmRefresh().then(() => { if (!document.getElementById("expModal").hidden) expRender(); }); }
+  expRender();
+  await expLoad(true);
   expRender();
 }
 (function(){
-  const btn = document.getElementById("expBtn");
-  if (!btn) return;
   const modal = document.getElementById("expModal");
-  btn.addEventListener("click", expOpen);
+  if (!modal) return;
+  document.getElementById("kpis").addEventListener("click", ev => { if (ev.target.closest(".kpi.exp")) expOpen(); });
+  document.getElementById("kpis").addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.closest(".kpi.exp")) { ev.preventDefault(); expOpen(); } });
   document.getElementById("expClose").addEventListener("click", () => { modal.hidden = true; });
   modal.addEventListener("click", ev => { if (ev.target === modal) modal.hidden = true; });
   document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !modal.hidden) modal.hidden = true; });
   document.getElementById("expChips").addEventListener("click", ev => {
-    const b = ev.target.closest("button[data-room]");
-    if (b) { EXP_CAMP = b.dataset.room; expRender(); }
+    const b = ev.target.closest("button[data-camp]");
+    if (b) { EXP_CAMP = b.dataset.camp; expRender(); }
   });
+  const tick = () => expLoad().then(() => { try { renderKpis(); } catch (e) {} });
+  tick(); setInterval(() => { if (!document.hidden) tick(); }, 5 * 60e3);
 })();
 
 /* ---------- 방문자 수 (TODAY / TOTAL) · 같은 기기는 하루에 한 번만 세요 ---------- */
