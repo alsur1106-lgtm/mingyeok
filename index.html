@@ -8367,11 +8367,11 @@ function expRender(){
             let row = `<tr class="b${band}"><td class="rt">${tmEsc(r[0])}</td><td class="nm">${tmEsc(nm || "–")}</td>${nums}</tr>`;
             if (!sp && nm && (i === named.length - 1 || named[i + 1].nm !== nm)) {
               const mine = named.filter(x => x.nm === nm);
-              if (mine.length > 1) row += tot(`${tmEsc(nm)} 소계 <small>${mine.map(x => tmEsc(x.r[0])).join("·")}</small>`, mine, "sub", band);
+              if (mine.length > 1) row += tot("합계", mine, "sub", band);
             }
             return row;
           });
-          const trs = trs0.join("") + (p.sprite ? "" : tot("합계", named, "all", band));
+          const trs = trs0.join("") + (p.sprite ? "" : tot("총합계", named, "all", band));
           return (p.guess ? `<div class="exp-guess">팀즈 표 사진을 읽은 숫자라 틀릴 수 있어요. 아래 원본으로 확인하세요.</div>` : "")
             + (p.sprite ? `<div class="exp-guess">숫자는 팀즈 표 사진에서 우리 노선 칸만 잘라 키운 거예요 (왼쪽 가구수 · 오른쪽 수량)</div>` : "")
             + `<table class="exp-tbl"><thead><tr><th>노선</th><th class="nm">기사</th>${p.sprite ? `<th colspan="${p.cols.length}" class="ph">${p.cols.map(c => `<span>${tmEsc(c)}</span>`).join("")}</th>` : p.cols.map(c => `<th>${tmEsc(c)}</th>`).join("")}</tr></thead><tbody>${trs}</tbody></table>`
