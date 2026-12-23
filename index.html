@@ -806,7 +806,8 @@
   .exp-lock input{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;background:var(--panel);color:var(--txt)}
   .exp-lock button{border:0;border-radius:10px;padding:10px 16px;background:var(--blue);color:#fff;font:inherit;font-weight:600;cursor:pointer}
   .exp-err{color:var(--red);font-size:13px;min-height:18px}
-  .kpi.exp{cursor:pointer}
+  .kpi.exp{cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center}
+  .exp-only{font-size:19px;font-weight:700;color:var(--txt);line-height:1.35;word-break:keep-all}
   .kpi.exp:hover{border-color:#5856d6}
   .exp-img{display:block;width:100%;height:auto;border-top:1px solid var(--line-2)}
   .pic-close{
@@ -4944,11 +4945,11 @@ function renderKpis(){
 
   document.getElementById("kpis").className = "kpis" + (w2 ? " w2" : "");
   document.getElementById("kpis").innerHTML = cards.map(c => `
-    <article class="kpi${c.exp ? " exp" : ""}" style="--accent:${c.accent}"${c.exp ? ` role="button" tabindex="0" aria-label="예상 물량 캠프별 보기"` : ""}>
+    ${c.exp ? `<article class="kpi exp" style="--accent:${c.accent}" role="button" tabindex="0"><div class="exp-only">캠프별 예상물량 확인</div></article>` : `<article class="kpi" style="--accent:${c.accent}">
       <div class="k-label"><i></i>${c.label}</div>
       ${c.side ? `<div class="k-line">` : ""}<div class="k-value">${c.value}${c.unit ? `<span class="unit">${c.unit}</span>` : ""}</div>${c.side ? c.side + `</div>` : ""}
       <div class="k-sub">${c.sub}</div>
-    </article>`).join("");
+    </article>`}`).join("");
 }
 
 function ringSvg(value, color){
@@ -8267,16 +8268,8 @@ function expCamps(){
   return all.filter(c => w2 ? /주간/.test(c.camp) : /야간/.test(c.camp));
 }
 function expMainIdx(p){ const i = p.cols.findIndex(c => /^(건수|기프트수|수량)$/.test(c)); return i < 0 ? 0 : i; }
-function expKpi(){              /* 맨 앞 KPI 칸: 캠프별 마지막 차수 */
-  const camps = expCamps().map(c => ({ c, p: c.posts[c.posts.length - 1] })).filter(x => x.p);
-  if (!camps.length) return { accent:"#5856d6", label:"예상 물량", exp:true, value:"–", unit:"", sub:`<div class="mini"><span>${EXP ? "아직 올라온 글 없음" : "불러오는 중"}</span></div>` };
-  let sum = 0, any = false;
-  const lines = camps.map(({ c, p }) => {
-    const n = p.tot.length ? p.tot[expMainIdx(p)] : null;
-    if (n != null) { sum += n; any = true; }
-    return `<span>${tmEsc(EXP_SHORT(c.camp))} ${tmEsc(p.kind)} <b>${n == null ? "사진" : fmt(n)}</b></span>`;
-  }).join("");
-  return { accent:"#5856d6", label:"예상 물량", exp:true, value: any ? fmt(sum) : "–", unit: any ? "건" : "", sub:`<div class="mini">${lines}</div>` };
+function expKpi(){              /* 맨 앞 KPI 칸: 글자만 (12-23 형) — 누르면 캠프별 표 */
+  return { accent:"#5856d6", label:"", exp:true, value:"", unit:"", sub:"" };
 }
 function expRender(){
   const body = document.getElementById("expBody");
