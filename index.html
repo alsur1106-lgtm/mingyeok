@@ -809,6 +809,8 @@
   .exp-tbl td.ph i{display:inline-block;vertical-align:middle;background-repeat:no-repeat;border-radius:4px;mix-blend-mode:multiply}
   .exp-tbl th.ph{text-align:right} .exp-tbl th.ph span{display:inline-block;width:93px;text-align:center}
   .exp-tbl td.nm{font-weight:600;font-size:14px}
+  .exp-tbl tr.sub td{font-weight:800;border-top:1px dashed var(--line);font-size:13.5px} .exp-tbl tr.sub small{font-weight:500;opacity:.65;margin-left:6px;font-size:11.5px}
+  .exp-tbl tr.all td{font-weight:900;font-size:14.5px;border-top:2px solid var(--ink,#1d1d1f);background:rgba(0,0,0,.05)!important}
   .exp-tbl tr.b0 td{background:rgba(59,130,246,.09)} .exp-tbl tr.b1 td{background:rgba(16,185,129,.10)}
   .exp-tbl tr.b2 td{background:rgba(245,158,11,.11)} .exp-tbl tr.b3 td{background:rgba(236,72,153,.08)}
   .exp-tbl tr.b4 td{background:rgba(139,92,246,.09)} .exp-tbl tr.b5 td{background:rgba(20,184,166,.10)}
@@ -8353,14 +8355,23 @@ function expRender(){
           named.forEach(x => { const k = x.nm || "\u0000" + x.r[0]; if (!order.includes(k)) order.push(k); });
           named.sort((a, b) => order.indexOf(a.nm || "\u0000" + a.r[0]) - order.indexOf(b.nm || "\u0000" + b.r[0]));
           let prev = null, band = 0;
-          const trs = named.map(({ r, nm }) => {
+          /* 12-23 형: 기사별 소계(노선 2개 이상) + 맨 밑 합계 — 사진 칸(sprite)은 숫자가 없어서 빼고 */
+          const sum = rs => p.cols.map((_, j) => rs.reduce((t, x) => t + (typeof x.r[2 + j] === "number" ? x.r[2 + j] : 0), 0));
+          const tot = (label, rs, cls, bd) => `<tr class="${cls} b${bd}"><td class="rt" colspan="2">${label}</td>${sum(rs).map(v => `<td>${fmt(v)}</td>`).join("")}</tr>`;
+          const trs0 = named.map(({ r, nm }, i) => {
             if (nm !== prev) { band = (band + 1) % 6; prev = nm; }
             const sp = p.sprite, k = sp ? 0.62 : 0, idx = sp ? p.rows.indexOf(r) : 0;
             const nums = sp
               ? `<td colspan="${p.cols.length}" class="ph"><i style="width:${Math.round(sp.w * k)}px;height:${Math.round(sp.h * k)}px;background-image:url('${sp.src}');background-size:${Math.round(sp.w * k)}px auto;background-position:0 -${Math.round(idx * sp.h * k)}px"></i></td>`
               : p.cols.map((_, j) => `<td>${r[2 + j] == null ? "–" : fmt(r[2 + j])}</td>`).join("");
-            return `<tr class="b${band}"><td class="rt">${tmEsc(r[0])}</td><td class="nm">${tmEsc(nm || "–")}</td>${nums}</tr>`;
-          }).join("");
+            let row = `<tr class="b${band}"><td class="rt">${tmEsc(r[0])}</td><td class="nm">${tmEsc(nm || "–")}</td>${nums}</tr>`;
+            if (!sp && nm && (i === named.length - 1 || named[i + 1].nm !== nm)) {
+              const mine = named.filter(x => x.nm === nm);
+              if (mine.length > 1) row += tot(`${tmEsc(nm)} 소계 <small>${mine.map(x => tmEsc(x.r[0])).join("·")}</small>`, mine, "sub", band);
+            }
+            return row;
+          });
+          const trs = trs0.join("") + (p.sprite ? "" : tot("합계", named, "all", band));
           return (p.guess ? `<div class="exp-guess">팀즈 표 사진을 읽은 숫자라 틀릴 수 있어요. 아래 원본으로 확인하세요.</div>` : "")
             + (p.sprite ? `<div class="exp-guess">숫자는 팀즈 표 사진에서 우리 노선 칸만 잘라 키운 거예요 (왼쪽 가구수 · 오른쪽 수량)</div>` : "")
             + `<table class="exp-tbl"><thead><tr><th>노선</th><th class="nm">기사</th>${p.sprite ? `<th colspan="${p.cols.length}" class="ph">${p.cols.map(c => `<span>${tmEsc(c)}</span>`).join("")}</th>` : p.cols.map(c => `<th>${tmEsc(c)}</th>`).join("")}</tr></thead><tbody>${trs}</tbody></table>`
