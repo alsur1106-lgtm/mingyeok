@@ -8344,9 +8344,13 @@ function expRender(){
     const inner = !p.rows.length && p.img && p.img.length
       ? p.img.map(src => `<img class="exp-img" src="${src}" alt="${tmEsc(p.kind)} 예상물량 표">`).join("")
       : (() => {
+          /* 같은 기사 노선은 붙여서 (기사가 처음 나온 순서 = 배정 순서) */
+          const named = p.rows.map(r => ({ r, nm: expDriver(cur.day, campNm, isW2, r[0], r[1]) }));
+          const order = [];
+          named.forEach(x => { const k = x.nm || "\u0000" + x.r[0]; if (!order.includes(k)) order.push(k); });
+          named.sort((a, b) => order.indexOf(a.nm || "\u0000" + a.r[0]) - order.indexOf(b.nm || "\u0000" + b.r[0]));
           let prev = null, band = 0;
-          const trs = p.rows.map(r => {
-            const nm = expDriver(cur.day, campNm, isW2, r[0], r[1]);
+          const trs = named.map(({ r, nm }) => {
             if (nm !== prev) { band = (band + 1) % 6; prev = nm; }
             return `<tr class="b${band}"><td class="rt">${tmEsc(r[0])}</td><td class="nm">${tmEsc(nm || "–")}</td>${p.cols.map((_, j) => `<td>${r[2 + j] == null ? "–" : fmt(r[2 + j])}</td>`).join("")}</tr>`;
           }).join("");
