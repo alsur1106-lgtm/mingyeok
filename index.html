@@ -805,6 +805,9 @@
   @keyframes expNudge{0%,70%,100%{transform:translateY(0)}80%{transform:translateY(2px)}90%{transform:translateY(-1px)}}
   @media (prefers-reduced-motion:reduce){.exp-post:not([open]) .exp-open{animation:none}}
   .exp-tbl td.rt{font-weight:700}
+  .exp-tbl td.ph{padding:2px 14px;text-align:right}
+  .exp-tbl td.ph i{display:inline-block;vertical-align:middle;background-repeat:no-repeat;border-radius:4px;mix-blend-mode:multiply}
+  .exp-tbl th.ph{text-align:right} .exp-tbl th.ph span{display:inline-block;width:93px;text-align:center}
   .exp-tbl td.nm{font-weight:600;font-size:14px}
   .exp-tbl tr.b0 td{background:rgba(59,130,246,.09)} .exp-tbl tr.b1 td{background:rgba(16,185,129,.10)}
   .exp-tbl tr.b2 td{background:rgba(245,158,11,.11)} .exp-tbl tr.b3 td{background:rgba(236,72,153,.08)}
@@ -8352,10 +8355,15 @@ function expRender(){
           let prev = null, band = 0;
           const trs = named.map(({ r, nm }) => {
             if (nm !== prev) { band = (band + 1) % 6; prev = nm; }
-            return `<tr class="b${band}"><td class="rt">${tmEsc(r[0])}</td><td class="nm">${tmEsc(nm || "–")}</td>${p.cols.map((_, j) => `<td>${r[2 + j] == null ? "–" : fmt(r[2 + j])}</td>`).join("")}</tr>`;
+            const sp = p.sprite, k = sp ? 0.62 : 0, idx = sp ? p.rows.indexOf(r) : 0;
+            const nums = sp
+              ? `<td colspan="${p.cols.length}" class="ph"><i style="width:${Math.round(sp.w * k)}px;height:${Math.round(sp.h * k)}px;background-image:url('${sp.src}');background-size:${Math.round(sp.w * k)}px auto;background-position:0 -${Math.round(idx * sp.h * k)}px"></i></td>`
+              : p.cols.map((_, j) => `<td>${r[2 + j] == null ? "–" : fmt(r[2 + j])}</td>`).join("");
+            return `<tr class="b${band}"><td class="rt">${tmEsc(r[0])}</td><td class="nm">${tmEsc(nm || "–")}</td>${nums}</tr>`;
           }).join("");
           return (p.guess ? `<div class="exp-guess">팀즈 표 사진을 읽은 숫자라 틀릴 수 있어요. 아래 원본으로 확인하세요.</div>` : "")
-            + `<table class="exp-tbl"><thead><tr><th>노선</th><th class="nm">기사</th>${p.cols.map(c => `<th>${tmEsc(c)}</th>`).join("")}</tr></thead><tbody>${trs}</tbody></table>`
+            + (p.sprite ? `<div class="exp-guess">숫자는 팀즈 표 사진에서 우리 노선 칸만 잘라 키운 거예요 (왼쪽 가구수 · 오른쪽 수량)</div>` : "")
+            + `<table class="exp-tbl"><thead><tr><th>노선</th><th class="nm">기사</th>${p.sprite ? `<th colspan="${p.cols.length}" class="ph">${p.cols.map(c => `<span>${tmEsc(c)}</span>`).join("")}</th>` : p.cols.map(c => `<th>${tmEsc(c)}</th>`).join("")}</tr></thead><tbody>${trs}</tbody></table>`
             + (p.chk ? `<div class="exp-chk"><span>원본 사진 (우리 노선만)</span><img src="${p.chk}" alt="F3 원본 사진 우리 노선"></div>` : "");
         })();
     return `<details class="exp-post">
