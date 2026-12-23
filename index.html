@@ -8200,7 +8200,7 @@ async function tmTryUnlock(pw){
   try {
     TEAMS_DATA = await tmLoad(pw);
     TEAMS_PW = pw; TEAMS_AT = Date.now();
-    try { sessionStorage.setItem(TEAMS_SS, btoa(unescape(encodeURIComponent(pw)))); } catch (e) {}
+    try { const enc = btoa(unescape(encodeURIComponent(pw))); sessionStorage.setItem(TEAMS_SS, enc); localStorage.setItem(TEAMS_SS, enc); } catch (e) {}   /* 12-23: 이 기기에선 한 번만 입력 */
     document.getElementById("lockErr").classList.remove("show");
     tmUnlocked();
     return true;
@@ -8234,7 +8234,7 @@ function teamsEnter(){
   });
   document.addEventListener("keydown", ev => { if (ev.key === "Escape") tmHidePic(); });
   let saved = null;
-  try { saved = sessionStorage.getItem(TEAMS_SS); } catch (e) {}
+  try { saved = sessionStorage.getItem(TEAMS_SS) || localStorage.getItem(TEAMS_SS); } catch (e) {}
   if (saved) {
     let pw = "";
     try { pw = decodeURIComponent(escape(atob(saved))); } catch (e) {}
@@ -8320,8 +8320,9 @@ async function expUnlock(pw, loud){
   try {
     TEAMS_DATA = await tmLoad(pw);
     TEAMS_PW = pw; TEAMS_AT = Date.now();
-    try { sessionStorage.setItem(TEAMS_SS, btoa(unescape(encodeURIComponent(pw)))); } catch (e) {}
+    try { const enc = btoa(unescape(encodeURIComponent(pw))); sessionStorage.setItem(TEAMS_SS, enc); localStorage.setItem(TEAMS_SS, enc); } catch (e) {}   /* 12-23: 이 기기에선 한 번만 입력 */
   } catch (e) {
+    if (e && e.name === "OperationError") { try { localStorage.removeItem(TEAMS_SS); sessionStorage.removeItem(TEAMS_SS); } catch (x) {} }
     if (loud) { const er = document.getElementById("expErr"); if (er) er.textContent = (e && e.name === "OperationError") ? "비밀번호가 맞지 않습니다." : "불러오지 못했어요: " + (e && e.message || e); }
     return false;
   }
@@ -8332,7 +8333,7 @@ async function expOpen(){
   document.getElementById("expModal").hidden = false;
   if (!TEAMS_DATA) {
     let pw = "";
-    try { const sv = sessionStorage.getItem(TEAMS_SS); if (sv) pw = decodeURIComponent(escape(atob(sv))); } catch (e) {}
+    try { const sv = sessionStorage.getItem(TEAMS_SS) || localStorage.getItem(TEAMS_SS); if (sv) pw = decodeURIComponent(escape(atob(sv))); } catch (e) {}
     if (pw && await expUnlock(pw, false)) return;
   } else { tmRefresh().then(() => { if (!document.getElementById("expModal").hidden) expRender(); }); }
   expRender();
