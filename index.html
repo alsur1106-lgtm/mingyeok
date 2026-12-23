@@ -795,6 +795,24 @@
   .exp-post summary::-webkit-details-marker{display:none}
   .exp-kind{font-weight:700;font-size:15px;min-width:64px}
   .exp-time{color:var(--muted);font-size:12px}
+  .exp-open{margin-left:auto;display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:999px;
+    background:var(--navy,#14284b);color:#fff;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(20,40,75,.25)}
+  .exp-open svg{transition:transform .25s}
+  .exp-open i{font-style:normal} .exp-open .t-c{display:none} .exp-post[open] .exp-open .t-o{display:none} .exp-post[open] .exp-open .t-c{display:inline}
+  .exp-post[open] .exp-open svg{transform:rotate(180deg)}
+  .exp-post[open] .exp-open{background:var(--muted,#6e6e73)}
+  .exp-post:not([open]) .exp-open{animation:expNudge 2.4s ease-in-out infinite}
+  @keyframes expNudge{0%,70%,100%{transform:translateY(0)}80%{transform:translateY(2px)}90%{transform:translateY(-1px)}}
+  @media (prefers-reduced-motion:reduce){.exp-post:not([open]) .exp-open{animation:none}}
+  .exp-tbl td.rt{font-weight:700}
+  .exp-tbl td.nm{font-weight:600;font-size:14px}
+  .exp-tbl tr.b0 td{background:rgba(59,130,246,.09)} .exp-tbl tr.b1 td{background:rgba(16,185,129,.10)}
+  .exp-tbl tr.b2 td{background:rgba(245,158,11,.11)} .exp-tbl tr.b3 td{background:rgba(236,72,153,.08)}
+  .exp-tbl tr.b4 td{background:rgba(139,92,246,.09)} .exp-tbl tr.b5 td{background:rgba(20,184,166,.10)}
+  .exp-guess{margin:0 14px 8px;padding:8px 10px;border-radius:8px;background:rgba(245,158,11,.14);color:#8a5a00;font-size:12.5px}
+  .exp-chk{padding:10px 14px 14px;border-top:1px solid var(--line-2)}
+  .exp-chk span{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+  .exp-chk img{max-width:100%;border-radius:6px;border:1px solid var(--line)}
   .exp-tot{margin-left:auto;font-size:14px;font-variant-numeric:tabular-nums}
   .exp-tot b{font-size:16px}
   .exp-tbl{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
@@ -8289,6 +8307,23 @@ function expMainIdx(p){ const i = p.cols.findIndex(c => /^(건수|기프트수|�
 function expKpi(){              /* 맨 앞 KPI 칸: 글자만 (12-23 형) — 누르면 캠프별 표 */
   return { accent:"#5856d6", label:"", exp:true, value:"", unit:"", sub:"" };
 }
+/* 노선 -> 기사 전체 이름: 근무 스케줄(구글 시트)에서 그날 그 노선 맡은 사람, 없으면 팀즈의 가린 이름(손*혁)과 첫·끝 글자가 같은 사람 */
+function expDriver(day, camp, w2, route, masked){
+  const src = w2 ? SCHEDULE_W2 : SCHEDULE;
+  const code = String(route).slice(0, 4);
+  const sched = (src[day] || {})[camp] || {};
+  const hit = Object.keys(sched).filter(n => (sched[n] || []).includes(code));
+  if (hit.length) return hit.join("·");
+  const m = String(masked || "").trim();
+  if (m.length >= 2 && m.includes("*")) {
+    const names = new Set();
+    Object.values(src).forEach(d => Object.keys((d || {})[camp] || {}).forEach(n => names.add(n)));
+    const re = new RegExp("^" + m.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".") + "$");
+    const c = [...names].filter(n => re.test(n));
+    if (c.length === 1) return c[0];
+  }
+  return m;
+}
 function expRender(){
   const body = document.getElementById("expBody");
   const chips = document.getElementById("expChips");
@@ -8299,21 +8334,28 @@ function expRender(){
     const pref = expCamps();
     EXP_CAMP = (pref.find(c => c.posts.length) || pref[0] || camps[0]).camp;
   }
-  chips.innerHTML = camps.map(c => `<button type="button" role="tab" data-camp="${tmEsc(c.camp)}" aria-selected="${c.camp === EXP_CAMP}">${tmEsc(c.camp)}<span class="cnt">${c.posts.length || ""}</span></button>`).join("");
+  chips.innerHTML = camps.map(c => `<button type="button" role="tab" data-camp="${tmEsc(c.camp)}" aria-selected="${c.camp === EXP_CAMP}">${tmEsc(c.camp)}</button>`).join("");
   const cur = camps.find(c => c.camp === EXP_CAMP) || { posts: [] };
   const posts = cur.posts;
   if (cur.day) document.getElementById("expStamp").textContent = cur.day.slice(5).replace("-", "/") + (/야간/.test(cur.camp) ? " 야간" : " 주간") + (EXP.updated ? " · " + EXP.updated.slice(11) + " 갱신" : "");
   if (!posts.length) { body.innerHTML = `<div class="exp-empty">최근 예상물량 글이 없어요.</div>`; return; }
-  body.innerHTML = posts.slice().reverse().map((p, i) => {
-    const head = p.img && p.img.length
-      ? `<span class="exp-tot">채널 표 사진</span>`
-      : `<span class="exp-tot">${p.cols.map((c, j) => `${tmEsc(c)} <b>${fmt(p.tot[j] || 0)}</b>`).join(" · ")}</span>`;
-    const inner = p.img && p.img.length
+  const isW2 = /주간/.test(cur.camp), campNm = cur.camp.replace(/\s*(야간|주간)$/, "");
+  body.innerHTML = posts.slice().reverse().map(p => {
+    const inner = !p.rows.length && p.img && p.img.length
       ? p.img.map(src => `<img class="exp-img" src="${src}" alt="${tmEsc(p.kind)} 예상물량 표">`).join("")
-      : `<table class="exp-tbl"><thead><tr><th>노선</th><th class="nm">기사</th>${p.cols.map(c => `<th>${tmEsc(c)}</th>`).join("")}</tr></thead>
-        <tbody>${p.rows.map(r => `<tr><td>${tmEsc(r[0])}</td><td class="nm">${tmEsc(r[1])}</td>${p.cols.map((_, j) => `<td>${r[2 + j] == null ? "–" : fmt(r[2 + j])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+      : (() => {
+          let prev = null, band = 0;
+          const trs = p.rows.map(r => {
+            const nm = expDriver(cur.day, campNm, isW2, r[0], r[1]);
+            if (nm !== prev) { band = (band + 1) % 6; prev = nm; }
+            return `<tr class="b${band}"><td class="rt">${tmEsc(r[0])}</td><td class="nm">${tmEsc(nm || "–")}</td>${p.cols.map((_, j) => `<td>${r[2 + j] == null ? "–" : fmt(r[2 + j])}</td>`).join("")}</tr>`;
+          }).join("");
+          return (p.guess ? `<div class="exp-guess">팀즈 표 사진을 읽은 숫자라 틀릴 수 있어요. 아래 원본으로 확인하세요.</div>` : "")
+            + `<table class="exp-tbl"><thead><tr><th>노선</th><th class="nm">기사</th>${p.cols.map(c => `<th>${tmEsc(c)}</th>`).join("")}</tr></thead><tbody>${trs}</tbody></table>`
+            + (p.chk ? `<div class="exp-chk"><span>원본 사진 (우리 노선만)</span><img src="${p.chk}" alt="F3 원본 사진 우리 노선"></div>` : "");
+        })();
     return `<details class="exp-post">
-      <summary><span class="exp-kind">${tmEsc(p.kind)}</span><span class="exp-time">${tmEsc(p.ts.slice(5))}${p.rows.length ? " · " + p.rows.length + "개 노선" : ""}</span>${head}</summary>${inner}</details>`;
+      <summary><span class="exp-kind">${tmEsc(p.kind)}</span><span class="exp-time">${tmEsc(p.ts.slice(5))} 도착</span><span class="exp-open"><i class="t-o">눌러서 보기</i><i class="t-c">접기</i><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>${inner}</details>`;
   }).join("");
 }
 async function expOpen(){
