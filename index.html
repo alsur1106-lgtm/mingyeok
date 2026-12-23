@@ -806,8 +806,26 @@
   .exp-lock input{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;background:var(--panel);color:var(--txt)}
   .exp-lock button{border:0;border-radius:10px;padding:10px 16px;background:var(--blue);color:#fff;font:inherit;font-weight:600;cursor:pointer}
   .exp-err{color:var(--red);font-size:13px;min-height:18px}
-  .kpi.exp{cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center}
-  .exp-only{font-size:19px;font-weight:700;color:var(--txt);line-height:1.35;word-break:keep-all}
+  .kpi.exp{cursor:pointer;display:flex;align-items:stretch;padding:0;border:0;color:#fff;isolation:isolate;
+    background:linear-gradient(135deg,var(--navy-2,#1f3a68) 0%,var(--navy,#14284b) 55%,#0d1b35 100%);
+    box-shadow:0 8px 24px rgba(20,40,75,.22);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+  .kpi.exp::before{content:"";position:absolute;inset:-40% auto -40% -60%;width:45%;z-index:-1;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);transform:skewX(-18deg);animation:expShine 4.8s ease-in-out infinite}
+  .kpi.exp::after{content:"";position:absolute;right:-30px;bottom:-40px;width:150px;height:150px;border-radius:50%;z-index:-1;
+    background:radial-gradient(circle,rgba(120,160,255,.35),transparent 70%);animation:expGlow 6s ease-in-out infinite alternate}
+  .kpi.exp:hover,.kpi.exp:focus-visible{transform:translateY(-3px);box-shadow:0 14px 32px rgba(20,40,75,.32);outline:none}
+  .exp-only{display:flex;flex-direction:column;justify-content:space-between;gap:14px;width:100%;padding:20px 20px 18px;text-align:left}
+  .exp-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.12);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);animation:expBob 3.2s ease-in-out infinite}
+  .exp-tt{font-size:20px;font-weight:700;line-height:1.3;letter-spacing:-.02em;word-break:keep-all}
+  .exp-go{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.72)}
+  .exp-go svg{transition:transform .25s}
+  .kpi.exp:hover .exp-go{color:#fff}
+  .kpi.exp:hover .exp-go svg{transform:translateX(4px)}
+  @keyframes expShine{0%,55%{left:-60%}100%{left:130%}}
+  @keyframes expGlow{from{transform:scale(1);opacity:.8}to{transform:scale(1.25);opacity:1}}
+  @keyframes expBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  @media (prefers-reduced-motion:reduce){.kpi.exp::before,.kpi.exp::after,.exp-ic{animation:none}.kpi.exp{transition:none}}
   .kpi.exp:hover{border-color:#5856d6}
   .exp-img{display:block;width:100%;height:auto;border-top:1px solid var(--line-2)}
   .pic-close{
@@ -4945,7 +4963,7 @@ function renderKpis(){
 
   document.getElementById("kpis").className = "kpis" + (w2 ? " w2" : "");
   document.getElementById("kpis").innerHTML = cards.map(c => `
-    ${c.exp ? `<article class="kpi exp" style="--accent:${c.accent}" role="button" tabindex="0"><div class="exp-only">캠프별 예상물량 확인</div></article>` : `<article class="kpi" style="--accent:${c.accent}">
+    ${c.exp ? `<article class="kpi exp" style="--accent:${c.accent}" role="button" tabindex="0"><div class="exp-only"><span class="exp-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2.8 20 7v10l-8 4.2L4 17V7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M4 7l8 4.2L20 7M12 11.2V21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span><span class="exp-tt">캠프별<br>예상물량 확인</span><span class="exp-go">차수별 보기<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></article>` : `<article class="kpi" style="--accent:${c.accent}">
       <div class="k-label"><i></i>${c.label}</div>
       ${c.side ? `<div class="k-line">` : ""}<div class="k-value">${c.value}${c.unit ? `<span class="unit">${c.unit}</span>` : ""}</div>${c.side ? c.side + `</div>` : ""}
       <div class="k-sub">${c.sub}</div>
@@ -8282,7 +8300,9 @@ function expRender(){
     EXP_CAMP = (pref.find(c => c.posts.length) || pref[0] || camps[0]).camp;
   }
   chips.innerHTML = camps.map(c => `<button type="button" role="tab" data-camp="${tmEsc(c.camp)}" aria-selected="${c.camp === EXP_CAMP}">${tmEsc(c.camp)}<span class="cnt">${c.posts.length || ""}</span></button>`).join("");
-  const posts = (camps.find(c => c.camp === EXP_CAMP) || { posts: [] }).posts;
+  const cur = camps.find(c => c.camp === EXP_CAMP) || { posts: [] };
+  const posts = cur.posts;
+  if (cur.day) document.getElementById("expStamp").textContent = cur.day.slice(5).replace("-", "/") + (/야간/.test(cur.camp) ? " 야간" : " 주간") + (EXP.updated ? " · " + EXP.updated.slice(11) + " 갱신" : "");
   if (!posts.length) { body.innerHTML = `<div class="exp-empty">최근 예상물량 글이 없어요.</div>`; return; }
   body.innerHTML = posts.slice().reverse().map((p, i) => {
     const head = p.img && p.img.length
@@ -8292,7 +8312,7 @@ function expRender(){
       ? p.img.map(src => `<img class="exp-img" src="${src}" alt="${tmEsc(p.kind)} 예상물량 표">`).join("")
       : `<table class="exp-tbl"><thead><tr><th>노선</th><th class="nm">기사</th>${p.cols.map(c => `<th>${tmEsc(c)}</th>`).join("")}</tr></thead>
         <tbody>${p.rows.map(r => `<tr><td>${tmEsc(r[0])}</td><td class="nm">${tmEsc(r[1])}</td>${p.cols.map((_, j) => `<td>${r[2 + j] == null ? "–" : fmt(r[2 + j])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
-    return `<details class="exp-post"${i === 0 ? " open" : ""}>
+    return `<details class="exp-post">
       <summary><span class="exp-kind">${tmEsc(p.kind)}</span><span class="exp-time">${tmEsc(p.ts.slice(5))}${p.rows.length ? " · " + p.rows.length + "개 노선" : ""}</span>${head}</summary>${inner}</details>`;
   }).join("");
 }
