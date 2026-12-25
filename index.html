@@ -1114,6 +1114,10 @@
   .spd-meta{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12.5px;font-weight:500;letter-spacing:-.01em;color:var(--txt);font-variant-numeric:tabular-nums}
   .spd-meta b{font-weight:700}
   .spd-meta .late b{color:var(--red)}
+  .spd-meta .vup{color:#e00b1c;font-weight:600}
+  .spd-meta .vdn{color:#145ce6;font-weight:600}
+  html[data-theme="dark"] .spd-meta .vup{color:#ff6b74}
+  html[data-theme="dark"] .spd-meta .vdn{color:#6ea8ff}
   .spd{display:flex;align-items:flex-end;gap:4px;margin:4px 0 2px;color:var(--txt)}
   .spd span{flex:1 1 0;min-width:0;max-width:40px;display:flex;flex-direction:column;align-items:center;gap:3px;font-variant-numeric:tabular-nums}
   .spd b{font-size:10.5px;font-weight:500;opacity:.7}
@@ -5257,6 +5261,8 @@ function spdMeta(day, r, name){
   const o = spdOf(name, r.camp, r.codes), who = missOwner(day, r), m = who && missRisk(day, r, who), a = [];
   if (o) a.push(`<span title="${o.route ? "이 노선" : "이 노선 기록이 적어서 전체 노선"} ${o.days}일 평균">${o.route ? "평균" : "전체 평균"} 시간당 <b>${Math.round(o.sum / o.hours)}개</b></span>`);
   if (m) a.push(`<span class="${m.risk ? "late" : ""}" title="남은 ${fmt(m.rem)}개를 이 노선 평소 시간대별 속도로 뺐을 때">예상 종료 <b>${fcClock(m.end)}</b></span>`);
+  const v = r.vol;      /* 노선 물량 급등·급락 (수집기 route_surge.py) */
+  if (v && v.pct) a.push(`<span class="${v.pct > 0 ? "vup" : "vdn"}" title="${v.n}차 할당까지 ${v.all ? v.all + " 노선 전체 " : "이 노선 "}평균 ${fmt(v.avg)}개 (최근 14일)">${v.all ? v.all + " 전체 " : ""}물량 ${v.pct > 0 ? "급등 ▲" : "급락 ▼"} <b>${Math.abs(v.pct)}%</b></span>`);
   return a.length ? `<div class="spd-meta">${a.join("")}</div>` : "";
 }
 const fcClock = v => { const z = Math.round(v); return state.wave === "W1" && z > 450 ? "7:30 이후" : Math.floor(z / 60) + ":" + String(z % 60).padStart(2, "0"); };
