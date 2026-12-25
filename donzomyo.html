@@ -66,11 +66,13 @@ h1{margin:0;font-size:32px;font-weight:700;letter-spacing:-.03em;line-height:1.1
 .seg{background:linear-gradient(100deg,#1b3158,#223f72);border-color:#2c4775}.seg button{color:#c3cfe6}.ind{background:#fff}.seg button[aria-selected=true]{color:#14284b}
 @media(max-width:760px){.row{padding:10px 16px}.row img{height:38px}.row strong{font-size:16px}main{padding:20px 16px 80px}.kpis{grid-template-columns:1fr 1fr;gap:10px}.kpi{padding:14px 16px}.kpi b{font-size:28px}h1{font-size:27px}.bag{font-size:44px}.find{flex-basis:55%}.tl .w{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.lock{max-width:380px;margin:9vh auto 60px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--card-shadow);padding:34px 28px 28px;animation:rise .5s var(--ease) both}.lock .bag{font-size:56px}.lock h1{margin-top:12px}.lock p{margin:6px 0 18px;color:var(--muted);font-size:14px}.lock input{width:100%;height:52px;text-align:center;font-size:22px;letter-spacing:.2em;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.lock button{width:100%;margin-top:10px;min-height:48px}.lock .msg{min-height:20px;margin:10px 0 0;color:var(--red);font-weight:600}.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
 </style>
 </head>
 <body>
 <header class="top"><div class="row"><a href="./" aria-label="메인 화면으로"><img src="./logo.png" alt="GM LOGISTICS"></a><strong>GMD 부산 어드민</strong><span class="sp"></span><a class="tl" href="./">←<span class="w">&nbsp;배송 현황</span></a><button class="tl" id="theme" aria-label="화면 밝기 전환"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg></button></div></header>
-<main>
+<form class="lock" id="lock" hidden><div class="bag" aria-hidden="true">💰</div><h1>돈좀요</h1><p>비밀번호를 한 번만 넣으면 이 기기에서 기억해요</p><input id="pw" type="password" inputmode="numeric" autocomplete="current-password" aria-label="비밀번호"><button class="go" style="flex:none">열기</button><p class="msg" id="lmsg" role="alert"></p></form>
+<main id="main" hidden>
 <div class="hero"><button class="bag" id="bag" aria-label="동전 뿌리기">💰</button><div><h1>돈좀요</h1><p id="stamp"></p></div></div>
 <section class="kpis" id="kpis" aria-label="요약"></section>
 <div class="bar"><div class="seg" id="seg" role="tablist" aria-label="목록 선택"></div><input class="find" id="q" type="search" placeholder="경품이나 회사 검색" aria-label="검색"><select class="sort" id="sort" aria-label="정렬"><option value="best">추천순</option><option value="end">마감 빠른 순</option><option value="win">당첨 많은 순</option><option value="min">빨리 끝나는 순</option></select></div>
@@ -83,6 +85,7 @@ h1{margin:0;font-size:32px;font-weight:700;letter-spacing:-.03em;line-height:1.1
 <script src="./donzomyo-data.js"></script>
 <script src="./donzomyo-base.js"></script>
 <script>
+function start(){
 const $=i=>document.getElementById(i),RM=matchMedia('(prefers-reduced-motion:reduce)').matches,LS='gmdDonzomyo.v1';
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 let mine={};try{mine=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}
@@ -124,5 +127,18 @@ $('theme').onclick=()=>{const h=document.documentElement,d=h.dataset.theme!='dar
 let qt;$('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{shown=60;draw()},120)};$('save').onclick=save;$('sort').onchange=()=>draw(1);addEventListener('resize',place);
 const old=window.DZ&&Date.now()-Date.parse(DZ.at+'+09:00')>9*36e5;$('stamp').textContent=window.DZ?DZ.at.slice(5,7)*1+'월 '+DZ.at.slice(8,10)*1+'일 '+DZ.at.slice(11,16)+'에 새로 모았어요 · '+(old?'9시간 넘게 갱신이 안 됐어요':'3시간마다 자동으로 바뀌어요'):'이벤트를 불러오지 못했어요';
 draw(1);document.fonts&&document.fonts.ready.then(place);
+}
+(async()=>{const I=i=>document.getElementById(i),PK='gmdDonzomyo.pw',b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function openAll(pw){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']),ks={};
+  const one=async o=>{const k=ks[o.salt+o.iter]||(ks[o.salt+o.iter]=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b(o.salt),iterations:o.iter},base,{name:'AES-GCM',length:256},false,['decrypt']));const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b(o.iv)},k,b(o.data));return JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text())};
+  const d=await one(window.DZ),e=window.DZB?await one(window.DZB):null;window.DZ=d;window.DZB=e;I('lock').hidden=true;I('main').hidden=false;start()}
+const wrong=e=>e&&e.name==='OperationError';
+if(!window.DZ){I('lock').hidden=false;I('lmsg').textContent='이벤트를 불러오지 못했어요. 새로고침해 주세요';return}
+let saved=null;try{saved=localStorage.getItem(PK)}catch(e){}
+if(saved)try{await openAll(saved);return}catch(e){if(wrong(e))try{localStorage.removeItem(PK)}catch(x){}}
+I('lock').hidden=false;I('pw').focus();
+I('lock').onsubmit=async e=>{e.preventDefault();const pw=I('pw').value.trim(),btn=I('lock').querySelector('button');if(!pw)return;btn.disabled=true;btn.textContent='여는 중';I('lmsg').textContent='';
+  try{await openAll(pw);try{localStorage.setItem(PK,pw)}catch(x){}}catch(x){I('lmsg').textContent=wrong(x)?'비밀번호가 달라요':'이 브라우저에서는 열 수 없어요. 최신 크롬이나 사파리로 열어 주세요';I('lock').classList.remove('shake');void I('lock').offsetWidth;I('lock').style.animation='none';I('lock').classList.add('shake');I('lock').style.animation='';I('pw').select()}
+  btn.disabled=false;btn.textContent='열기'}})();
 </script>
 </body></html>
