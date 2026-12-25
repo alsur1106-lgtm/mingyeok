@@ -66,34 +66,36 @@ h1{margin:0;font-size:32px;font-weight:700;letter-spacing:-.03em;line-height:1.1
 .seg{background:linear-gradient(100deg,#1b3158,#223f72);border-color:#2c4775}.seg button{color:#c3cfe6}.ind{background:#fff}.seg button[aria-selected=true]{color:#14284b}
 @media(max-width:760px){.row{padding:10px 16px}.row img{height:38px}.row strong{font-size:16px}main{padding:20px 16px 80px}.kpis{grid-template-columns:1fr 1fr;gap:10px}.kpi{padding:14px 16px}.kpi b{font-size:28px}h1{font-size:27px}.bag{font-size:44px}.find{flex-basis:55%}.tl .w{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.lock{max-width:380px;margin:9vh auto 60px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--card-shadow);padding:34px 28px 28px;animation:rise .5s var(--ease) both}.lock .bag{font-size:56px}.lock h1{margin-top:12px}.lock p{margin:6px 0 18px;color:var(--muted);font-size:14px}.lock input{width:100%;height:52px;text-align:center;font-size:22px;letter-spacing:.2em;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.lock button{width:100%;margin-top:10px;min-height:48px}.lock .msg{min-height:20px;margin:10px 0 0;color:var(--red);font-weight:600}.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+.ask{position:fixed;inset:0;z-index:55;display:grid;place-items:end center;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:rgba(10,16,30,.45);animation:fade .2s}@keyframes fade{from{opacity:0}}.askb{width:100%;max-width:420px;background:var(--panel);border-radius:24px;padding:22px 20px 18px;text-align:center;animation:rise .35s var(--ease)}.askb p{margin:0;color:var(--muted);font-weight:600;font-size:14px}.askb h2{margin:6px 0 16px;font-size:18px;line-height:1.35;overflow-wrap:anywhere}.askb button{width:100%;min-height:50px;margin-top:8px;font-size:15px}@media(min-width:761px){.ask{place-items:center}}
+.lock{max-width:380px;margin:9vh auto 60px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--card-shadow);padding:34px 28px 28px;animation:rise .5s var(--ease) both}.lock .bag{font-size:56px}.lock h1{margin-top:12px}.lock p{margin:6px 0 18px;color:var(--muted);font-size:14px}.lock input{width:100%;height:52px;text-align:center;font-size:22px;letter-spacing:.2em;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.lock input+input{margin-top:10px}.lock input::placeholder{letter-spacing:0;font-size:16px;color:var(--muted)}#nk{letter-spacing:0;font-size:18px}.me{margin-left:auto;align-self:center;position:relative;z-index:1;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:700;white-space:nowrap;max-width:45%;overflow:hidden;text-overflow:ellipsis}
+.lock button{width:100%;margin-top:10px;min-height:48px}.lock .msg{min-height:20px;margin:10px 0 0;color:var(--red);font-weight:600}.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
 </style>
 </head>
 <body>
 <header class="top"><div class="row"><a href="./" aria-label="메인 화면으로"><img src="./logo.png" alt="GM LOGISTICS"></a><strong>GMD 부산 어드민</strong><span class="sp"></span><a class="tl" href="./">←<span class="w">&nbsp;배송 현황</span></a><button class="tl" id="theme" aria-label="화면 밝기 전환"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg></button></div></header>
-<form class="lock" id="lock" hidden><div class="bag" aria-hidden="true">💰</div><h1>돈좀요</h1><p>비밀번호를 한 번만 넣으면 이 기기에서 기억해요</p><input id="pw" type="password" inputmode="numeric" autocomplete="current-password" aria-label="비밀번호"><button class="go" style="flex:none">열기</button><p class="msg" id="lmsg" role="alert"></p></form>
+<form class="lock" id="lock" hidden><div class="bag" aria-hidden="true">💰</div><h1>돈좀요</h1><p>닉네임마다 응모함이 따로예요.<br>처음이면 쓰고 싶은 닉네임과 비번을 정해 주세요</p><input id="nk" maxlength="12" autocomplete="nickname" placeholder="닉네임" aria-label="닉네임"><input id="pin" type="password" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="내 비번 (4자리 이상)" aria-label="내 비번"><input id="pw" placeholder="돈좀요 비밀번호" type="password" inputmode="numeric" autocomplete="current-password" aria-label="비밀번호"><button class="go" style="flex:none">열기</button><p class="msg" id="lmsg" role="alert"></p></form>
 <main id="main" hidden>
-<div class="hero"><button class="bag" id="bag" aria-label="동전 뿌리기">💰</button><div><h1>돈좀요</h1><p id="stamp"></p></div></div>
+<div class="hero"><button class="bag" id="bag" aria-label="동전 뿌리기">💰</button><div><h1>돈좀요</h1><p id="stamp"></p></div><button class="me" id="me" title="닉네임 바꾸기"></button></div>
 <section class="kpis" id="kpis" aria-label="요약"></section>
 <div class="bar"><div class="seg" id="seg" role="tablist" aria-label="목록 선택"></div><input class="find" id="q" type="search" placeholder="경품이나 회사 검색" aria-label="검색"><select class="sort" id="sort" aria-label="정렬"><option value="best">추천순</option><option value="end">마감 빠른 순</option><option value="win">당첨 많은 순</option><option value="min">빨리 끝나는 순</option></select></div>
 <div class="chips" id="chips" aria-label="경품 종류"></div>
 <div class="tools"><b id="n"></b><span class="sp"></span><select class="sort" id="cnt" aria-label="받을 개수"><option value="50">위에서 50개</option><option value="200">위에서 200개</option><option value="0">목록 전부</option></select><button class="sub" id="save">JSON 받기</button></div>
 <section class="grid" id="grid"></section>
-<p class="foot">당첨 인원과 걸리는 시간은 글을 읽고 자동으로 짐작한 값이에요. 응모 전에 원문을 확인하세요. 응모·찜 기록은 이 기기에만 저장돼요.</p>
+<p class="foot">당첨 인원과 걸리는 시간은 글을 읽고 자동으로 짐작한 값이에요. 응모 전에 원문을 확인하세요. 응모·찜 기록은 닉네임별로 이 기기에 저장돼요.</p>
 </main>
 <div class="toast" id="toast" role="status"></div>
 <script src="./donzomyo-data.js"></script>
 <script src="./donzomyo-base.js"></script>
 <script>
-function start(){
-const $=i=>document.getElementById(i),RM=matchMedia('(prefers-reduced-motion:reduce)').matches,LS='gmdDonzomyo.v1';
+function start(NICK,KEY){
+const $=i=>document.getElementById(i),RM=matchMedia('(prefers-reduced-motion:reduce)').matches,LS='gmdDonzomyo.v1:'+NICK;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-let mine={};try{mine=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}
+let mine={};try{const O='gmdDonzomyo.v1',o=localStorage.getItem(O);if(o&&!localStorage.getItem(LS))localStorage.setItem(LS,o);if(o)localStorage.removeItem(O);mine=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}
 const today=new Date(Date.now()+9*36e5).toISOString().slice(0,10),day=s=>Math.round((Date.parse(s)-Date.parse(today))/864e5),md=s=>+s.slice(5,7)+'월 '+ +s.slice(8)+'일';
 const CAT=[['치킨·음식','🍗',/치킨|피자|버거|햄버거|외식|배달|족발|뿌링클/],['커피·간식','☕',/커피|스타벅스|아메리카노|카페|라떼|메가|배스킨|케이크|아이스크림|빵|도넛/],['상품권·현금','💵',/상품권|현금|네이버페이|포인트|캐시|만\s*원권|기프트카드|상금|페이/],['가전·전자','🎧',/에어팟|아이패드|아이폰|갤럭시|노트북|모니터|키보드|마우스|이어폰|헤드셋|그래픽|SSD|냉장고|청소기|워치|스피커/i],['그 밖','🎁',/./]];
 const DROP=new Set(((window.DZ||{}).drop)||[]),EV=[...((window.DZ||{}).events||[]),...((window.DZB||{}).events||[]).filter(e=>!DROP.has(e.id))].filter(e=>e.endAt?Date.parse(e.endAt)>Date.now():!e.end||e.end>=today);EV.forEach(e=>e.cat=CAT.findIndex(c=>c[2].test((e.prize||e.title)||'.')));
 const TABS=[['all','응모할 것'],['today','오늘 마감'],['quick','2분 컷'],['want','찜'],['done','응모함']];let tab='all',cat=-1,shown=60,LIST=[];const open=new Set();
-const st=e=>mine[e.url],score=e=>Math.log2((e.win||3)+1)*2-Math.log2(e.minutes+1)*2.2+(e.end&&day(e.end)<=3?1.5:0)-(e.ad||e.kinds.includes('구매 필요')?9:0);
+const DONE=new Set(((window.DZ||{}).auto||{})[KEY]||[]),st=e=>{const m=mine[e.url];return m?(m=='no'?undefined:m):DONE.has(e.url)?'done':undefined},score=e=>Math.log2((e.win||3)+1)*2-Math.log2(e.minutes+1)*2.2+(e.end&&day(e.end)<=3?1.5:0)-(e.ad||e.kinds.includes('구매 필요')?9:0);
 const rows=t=>EV.filter(e=>t=='want'?st(e)=='want':t=='done'?st(e)=='done':st(e)!='done'&&(t!='today'||e.end==today)&&(t!='quick'||e.minutes<=2));
 function count(b,n){if(RM||b._n===n){b.textContent=n.toLocaleString();b._n=n;return}const a=b._n||0,t0=performance.now();b._n=n;(function f(t){const p=Math.min(1,Math.max(0,(t-t0)/900)),v=Math.round(a+(n-a)*(1-Math.pow(1-p,4)));if(b._n!==n)return;b.textContent=v.toLocaleString();if(p<1)requestAnimationFrame(f)})(t0)}
 const K=[['지금 응모 가능','개',()=>rows('all').length,'all'],['오늘 마감','개',()=>rows('today').length,'today'],['2분 컷','개',()=>rows('quick').length,'quick'],['응모해 둔 것','개',()=>rows('done').length,'done']];
@@ -113,32 +115,36 @@ function save(){const n=+$('cnt').value||LIST.length,L=LIST.slice(0,n).map(e=>({
 function card(e,i){const c=el('article','card'+(i>=0?' in':''));c.style.setProperty('--i',i);const h=el('div','head'),n=e.end?day(e.end):null;
   h.append(el('span','ic',CAT[e.cat][1]),el('span','who',e.host||e.site),el('span','dd'+(n!=null&&n<=1?' hot':'')+(n===0?' now':''),n==null?'마감일 모름':n==0?'오늘 마감':n+'일 남음'));c.append(h,el('h2','',e.title));if(e.prize)c.append(el('p','prize',e.prize));
   const m=el('p','meta');if(e.win)m.append(el('b','',e.win.toLocaleString()+'명 당첨'),' · ');m.append(['약 '+e.minutes+'분',...e.kinds,e.announce?md(e.announce)+' 발표':''].filter(Boolean).join(' · '));c.append(m);if(e.steps.length||e.summary){const s=el('details','how');s.open=open.has(e.id);s.ontoggle=()=>s.open?open.add(e.id):open.delete(e.id);s.append(el('summary','','참여 방법'));if(e.steps.length){const o=el('ol');e.steps.forEach(x=>o.append(el('li','',x)));s.append(o)}else s.append(el('p','',e.summary));c.append(s)}
-  const a=el('div','acts'),g=el('a','go','응모하러 가기');g.href=/^https?:\/\//.test(e.apply)?e.apply:e.url;g.target='_blank';g.rel='noopener noreferrer';
+  const a=el('div','acts'),g=el('a','go','응모하러 가기');g.href=/^https?:\/\//.test(e.apply)?e.apply:e.url;g.target='_blank';g.rel='noopener noreferrer';g.onclick=()=>{if(st(e)!='done')went=e};
   const d=el('button','sub'+(st(e)=='done'?' on':''),st(e)=='done'?'응모함':'응모했어'),w=el('button','sub'+(st(e)=='want'?' on':''),'찜');
   d.onclick=()=>{const old=st(e),on=old!='done';if(on)coins(d,14);set(e,on?'done':null);leave(c);toast(on?'응모함에 넣었어요':'다시 응모할 것으로 옮겼어요',()=>set(e,old,1))};
   w.onclick=()=>{const on=st(e)!='want';set(e,on?'want':null);if(tab=='want')leave(c);else{w.classList.toggle('on',on);heads()}};
   a.append(g,d);if(st(e)!='done')a.append(w);c.append(a);return c}
-function set(e,s,re){if(s)mine[e.url]=s;else delete mine[e.url];try{localStorage.setItem(LS,JSON.stringify(mine))}catch(x){}if(re)draw()}
+function set(e,s,re){if(s)mine[e.url]=s;else if(DONE.has(e.url))mine[e.url]='no';else delete mine[e.url];try{localStorage.setItem(LS,JSON.stringify(mine))}catch(x){}if(re)draw()}
 function leave(c){heads();c.classList.add('bye');setTimeout(()=>draw(),RM?0:400)}
+let went=null;addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&went){const e=went;went=null;setTimeout(()=>ask(e),250)}});
+function ask(e){document.querySelector('.ask')?.remove();const d=el('div','ask'),b=el('div','askb'),y=el('button','go','응모했어'),n=el('button','sub','아직');d.setAttribute('role','dialog');d.setAttribute('aria-label','응모 확인');b.append(el('p','','응모했어요?'),el('h2','',e.title),y,n);d.append(b);n.onclick=()=>d.remove();y.onclick=()=>{coins(y,16);const old=st(e);set(e,'done',1);d.remove();toast('응모함에 넣었어요',()=>set(e,old,1))};document.body.append(d);y.focus()}
 let tt;function toast(t,undo){const b=el('button','','되돌리기');b.onclick=()=>{undo();$('toast').classList.remove('show')};$('toast').replaceChildren(t,...(undo?[b]:[]));$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),4000)}
 function coins(from,n){if(RM)return;const r=from.getBoundingClientRect();for(let i=0;i<n;i++){const c=el('span','coin',i%4?'🪙':'💵');document.body.append(c);const x=r.left+r.width/2-11,y=r.top,dx=(Math.random()-.5)*260,up=90+Math.random()*130;c.animate([{transform:`translate(${x}px,${y}px) scale(.4)`,opacity:1},{transform:`translate(${x+dx*.6}px,${y-up}px) rotate(${dx}deg) scale(1.1)`,opacity:1,offset:.42,easing:'cubic-bezier(.5,0,.9,.6)'},{transform:`translate(${x+dx}px,${y+190}px) rotate(${dx*3}deg)`,opacity:0}],{duration:950+Math.random()*350,easing:'cubic-bezier(.15,.7,.4,1)'}).onfinish=()=>c.remove()}}
 $('bag').onclick=()=>{$('bag').animate([{transform:'scale(1)'},{transform:'scale(1.2,.8)'},{transform:'scale(.95,1.1)'},{transform:'scale(1)'}],{duration:RM?0:450});coins($('bag'),18)};
 $('theme').onclick=()=>{const h=document.documentElement,d=h.dataset.theme!='dark';if(d)h.dataset.theme='dark';else delete h.dataset.theme;try{localStorage.setItem('gmdTheme',d?'dark':'light')}catch(e){}bar()};const bar=()=>document.querySelector('meta[name=theme-color]').content=document.documentElement.dataset.theme=='dark'?'#0e1014':'#ffffff';bar();
-let qt;$('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{shown=60;draw()},120)};$('save').onclick=save;$('sort').onchange=()=>draw(1);addEventListener('resize',place);
+let qt;$('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{shown=60;draw()},120)};$('save').onclick=save;$('me').textContent=NICK+' ✎';$('me').setAttribute('aria-label',NICK+', 닉네임 바꾸기');$('me').onclick=()=>{try{localStorage.removeItem('gmdDonzomyo.me')}catch(e){}location.reload()};$('sort').onchange=()=>draw(1);addEventListener('resize',place);
 const old=window.DZ&&Date.now()-Date.parse(DZ.at+'+09:00')>9*36e5;$('stamp').textContent=window.DZ?DZ.at.slice(5,7)*1+'월 '+DZ.at.slice(8,10)*1+'일 '+DZ.at.slice(11,16)+'에 새로 모았어요 · '+(old?'9시간 넘게 갱신이 안 됐어요':'3시간마다 자동으로 바뀌어요'):'이벤트를 불러오지 못했어요';
 draw(1);document.fonts&&document.fonts.ready.then(place);
 }
 (async()=>{const I=i=>document.getElementById(i),PK='gmdDonzomyo.pw',b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function openAll(pw){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']),ks={};
+async function openAll(pw,nick,key){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']),ks={};
   const one=async o=>{const k=ks[o.salt+o.iter]||(ks[o.salt+o.iter]=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b(o.salt),iterations:o.iter},base,{name:'AES-GCM',length:256},false,['decrypt']));const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b(o.iv)},k,b(o.data));return JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text())};
-  const d=await one(window.DZ),e=window.DZB?await one(window.DZB):null;window.DZ=d;window.DZB=e;I('lock').hidden=true;I('main').hidden=false;start()}
+  const d=await one(window.DZ),e=window.DZB?await one(window.DZB):null;window.DZ=d;window.DZB=e;I('lock').hidden=true;I('main').hidden=false;start(nick,key)}
 const wrong=e=>e&&e.name==='OperationError';
 if(!window.DZ){I('lock').hidden=false;I('lmsg').textContent='이벤트를 불러오지 못했어요. 새로고침해 주세요';return}
-let saved=null;try{saved=localStorage.getItem(PK)}catch(e){}
-if(saved)try{await openAll(saved);return}catch(e){if(wrong(e))try{localStorage.removeItem(PK)}catch(x){}}
-I('lock').hidden=false;I('pw').focus();
-I('lock').onsubmit=async e=>{e.preventDefault();const pw=I('pw').value.trim(),btn=I('lock').querySelector('button');if(!pw)return;btn.disabled=true;btn.textContent='여는 중';I('lmsg').textContent='';
-  try{await openAll(pw);try{localStorage.setItem(PK,pw)}catch(x){}}catch(x){I('lmsg').textContent=wrong(x)?'비밀번호가 달라요':'이 브라우저에서는 열 수 없어요. 최신 크롬이나 사파리로 열어 주세요';I('lock').classList.remove('shake');void I('lock').offsetWidth;I('lock').style.animation='none';I('lock').classList.add('shake');I('lock').style.animation='';I('pw').select()}
+const NK='gmdDonzomyo.me',PIN='gmdDonzomyo.pin:',mk=async(n,p)=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(n+':'+p),'PBKDF2',false,['deriveBits']);return[...new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('gmd-donzomyo:'+n),iterations:200000},k,128))].map(x=>x.toString(16).padStart(2,'0')).join('')},norm=s=>s.normalize('NFC').replace(/\s+/g,'').slice(0,12);let saved=null,me=null;try{saved=localStorage.getItem(PK);me=JSON.parse(localStorage.getItem(NK))}catch(e){}
+if(saved&&me)try{await openAll(saved,me.n,me.k);return}catch(e){if(wrong(e))try{localStorage.removeItem(PK)}catch(x){}saved=null}
+if(saved){I('pw').value=saved;I('pw').hidden=true}
+I('lock').hidden=false;I('nk').focus();
+I('lock').onsubmit=async e=>{e.preventDefault();const pw=I('pw').value.trim(),nk=norm(I('nk').value),pin=I('pin').value.trim(),btn=I('lock').querySelector('button');if(!nk){I('lmsg').textContent='닉네임을 넣어 주세요';I('nk').focus();return}if(pin.length<4){I('lmsg').textContent='내 비번은 4자리 이상으로 넣어 주세요';I('pin').focus();return}if(!pw){I('pw').hidden=false;I('pw').focus();return}btn.disabled=true;btn.textContent='여는 중';I('lmsg').textContent='';
+  try{const key=await mk(nk,pin);let old=null;try{old=localStorage.getItem(PIN+nk)}catch(x){}if(old&&old!=key){I('lmsg').textContent='이 닉네임의 내 비번이 달라요';I('pin').select();btn.disabled=false;btn.textContent='열기';return}
+  await openAll(pw,nk,key);try{localStorage.setItem(PK,pw);localStorage.setItem(PIN+nk,key);localStorage.setItem(NK,JSON.stringify({n:nk,k:key}))}catch(x){}}catch(x){I('lmsg').textContent=wrong(x)?'돈좀요 비밀번호가 달라요':'이 브라우저에서는 열 수 없어요. 최신 크롬이나 사파리로 열어 주세요';I('lock').classList.remove('shake');void I('lock').offsetWidth;I('lock').style.animation='none';I('lock').classList.add('shake');I('lock').style.animation='';I('pw').hidden=false;I('pw').select()}
   btn.disabled=false;btn.textContent='열기'}})();
 </script>
 </body></html>
