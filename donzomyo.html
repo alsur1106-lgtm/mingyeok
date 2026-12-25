@@ -122,7 +122,7 @@ function coins(from,n){if(RM)return;const r=from.getBoundingClientRect();for(let
 $('bag').onclick=()=>{$('bag').animate([{transform:'scale(1)'},{transform:'scale(1.2,.8)'},{transform:'scale(.95,1.1)'},{transform:'scale(1)'}],{duration:RM?0:450});coins($('bag'),18)};
 $('theme').onclick=()=>{const h=document.documentElement,d=h.dataset.theme!='dark';if(d)h.dataset.theme='dark';else delete h.dataset.theme;try{localStorage.setItem('gmdTheme',d?'dark':'light')}catch(e){}bar()};const bar=()=>document.querySelector('meta[name=theme-color]').content=document.documentElement.dataset.theme=='dark'?'#0e1014':'#ffffff';bar();
 let qt;$('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{shown=60;draw()},120)};$('save').onclick=save;$('sort').onchange=()=>draw(1);addEventListener('resize',place);
-$('stamp').textContent=window.DZ?DZ.at.slice(5,7)*1+'월 '+DZ.at.slice(8,10)*1+'일 '+DZ.at.slice(11,16)+'에 모은 경품 이벤트예요':'이벤트를 불러오지 못했어요';
+const old=window.DZ&&Date.now()-Date.parse(DZ.at+'+09:00')>9*36e5;$('stamp').textContent=window.DZ?DZ.at.slice(5,7)*1+'월 '+DZ.at.slice(8,10)*1+'일 '+DZ.at.slice(11,16)+'에 새로 모았어요 · '+(old?'9시간 넘게 갱신이 안 됐어요':'3시간마다 자동으로 바뀌어요'):'이벤트를 불러오지 못했어요';
 draw(1);document.fonts&&document.fonts.ready.then(place);
 </script>
 </body></html>
