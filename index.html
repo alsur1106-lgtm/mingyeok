@@ -1109,10 +1109,13 @@
   .camp-rate .gm-delta{font-size:11px;margin-left:6px;vertical-align:4px}
   /* 물량 급등(빨강)·급락(파랑): 같은 차수(1·2·3차 할당) 평균과 10% 이상 차이 날 때 캠프 이름 오른쪽에서 깜빡임 (계산은 수집기 volume_surge.py) */
   .spd-chip.all{color:inherit!important;background:rgba(134,134,139,.16)}
-  .miss-risk{flex:none;white-space:nowrap;padding:3px 7px;border-radius:6px;font-size:12px;font-weight:800;color:#fff;background:#e00b1c;animation:missBlink .9s steps(1,end) infinite}
+  .fc-end{flex:none;white-space:nowrap;padding:3px 7px;border-radius:6px;font-size:12px;font-weight:600;background:rgba(0,113,227,.12);font-variant-numeric:tabular-nums}
+  .fc-end b{font-weight:800}
+  .miss-risk b{font-weight:800}
+  .miss-risk{flex:none;white-space:nowrap;padding:3px 7px;border-radius:6px;font-size:12px;font-weight:600;color:#fff;background:#e00b1c;animation:missBlink .9s steps(1,end) infinite}
   @keyframes missBlink{0%,100%{opacity:1}50%{opacity:.25}}
   @media (prefers-reduced-motion:reduce){.miss-risk{animation:none}}
-  .crow-top:has(.miss-risk){flex-wrap:wrap}
+  .crow-top:has(.miss-risk),.crow-top:has(.fc-end){flex-wrap:wrap}
   .spd-chip{margin-left:auto;flex:none;white-space:nowrap;font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;color:#0a7a33;background:rgba(52,199,89,.16);font-variant-numeric:tabular-nums}
   .spd-chip b{font-weight:800}
   .spd-t{font-size:11.5px;font-weight:700;margin-bottom:-6px}
@@ -5218,6 +5221,11 @@ function renderCampCards(){
 let SPEED = null;
 const SPD_CACHE = {};
 const areaSet = codes => new Set(codes.map(c => c.slice(0, 4)));
+function sameRoute(r, camp, codes){
+  if (r.camp !== camp) return false;
+  const a = areaSet(codes), k = [...a].filter(x => r.areas.has(x)).length;
+  return k / (a.size + r.areas.size - k) >= 0.5;
+}
 function spdRows(){
   const w = state.wave;
   if (!SPEED) return {};
@@ -5226,9 +5234,9 @@ function spdRows(){
   Object.keys(src).forEach(date => {
     const cur = dayFor(w, date);
     if (cur && cur.live) return;
-    src[date].forEach(([camp, codes, h, miss, who]) => {
+    src[date].forEach(([camp, codes, h, miss, who, f]) => {
       if (!who || who.length !== 1 || miss || !h.length) return;
-      (out[who[0]] = out[who[0]] || []).push({ date, camp, areas: areaSet(codes), h });
+      (out[who[0]] = out[who[0]] || []).push({ date, camp, areas: areaSet(codes), h, f: f || {} });
     });
   });
   return SPD_CACHE[w] = out;
@@ -5245,12 +5253,7 @@ function spdSum(rows){
 function spdOf(name, camp, codes){
   const all = name && spdRows()[name];
   if (!all) return null;
-  const a = areaSet(codes);
-  const same = spdSum(all.filter(r => {
-    if (r.camp !== camp) return false;
-    const k = [...a].filter(x => r.areas.has(x)).length;
-    return k / (a.size + r.areas.size - k) >= 0.5;
-  }));
+  const same = spdSum(all.filter(r => sameRoute(r, camp, codes)));
   if (same.days >= 2) return { ...same, route: true };
   const o = spdSum(all);
   return o.days >= 3 ? { ...o, route: false } : null;
@@ -5259,8 +5262,41 @@ function spdChip(name, r){
   const o = spdOf(name, r.camp, r.codes);
   return o ? `<span class="spd-chip${o.route ? "" : " all"}" title="${o.route ? `${name} · 이 노선 ${o.days}일 평균` : `${name} · 이 노선 기록이 적어서 전체 ${o.days}일 평균`} (배송한 시간 기준)">⚡ ${o.route ? "이 노선" : "전체"} 시간당 <b>${Math.round(o.sum / o.hours)}</b>개</span>` : "";
 }
-/* MISS 위험 (야간, 3차 할당 뒤 ~ 07시): 남은 물량(위탁+스캔)을 7시까지 끝내려면
-   그 기사가 그 노선에서 내던 가장 빠른 새벽 시간대(3~6시) 속도보다 더 빨라야 할 때 깜빡임. 지난 23일 대입: 하루 2명쯤 */
+/* 7시에 끝날지 예측: 그 기사가 이 노선에서 새벽 시간대마다(30분 칸) 내던 속도로 지금 남은 물량을 순서대로 빼 봄.
+   기록이 적은 칸은 전체 기사 평균 모양으로 보탬. 지난 23일 대입: 하루 4~5명 울림, 그중 88%가 6:40 넘어 끝남 */
+let FC_ALL = null;
+function fcAll(){
+  if (FC_ALL) return FC_ALL;
+  const q = {};
+  Object.values(spdRows()).forEach(l => l.forEach(r => Object.entries(r.f).forEach(([k, [n, m]]) => { const v = q[k] = q[k] || [0, 0]; v[0] += n; v[1] += m; })));
+  FC_ALL = {};
+  Object.keys(q).forEach(k => { if (q[k][1]) FC_ALL[k] = q[k][0] / q[k][1]; });
+  return FC_ALL;
+}
+function fcProfile(name, camp, codes){
+  const G = fcAll(), all = (spdRows()[name] || []).filter(r => Object.keys(r.f).length);
+  let own = all.filter(r => sameRoute(r, camp, codes));
+  if (own.length < 2) own = all;
+  if (own.length < 2) return null;
+  const q = {}; let act = 0, exp = 0;
+  own.forEach(r => Object.entries(r.f).forEach(([k, [n, m]]) => { const v = q[k] = q[k] || [0, 0]; v[0] += n; v[1] += m; act += n; exp += (G[k] || 0) * m; }));
+  if (!exp) return null;
+  const f = act / exp, p = {};
+  Object.keys(G).forEach(k => { const v = q[k] || [0, 0]; p[k] = (v[0] + 60 * G[k] * f) / (v[1] + 60); });
+  return p;
+}
+/* t(0시부터 분)에 rem 개 남았을 때 끝나는 분, 그리고 7시에 남는 개수 */
+function fcFinish(t, rem, p){
+  const top = Math.max(...Object.keys(p).map(Number));
+  let at7 = 0;
+  while (rem > 0 && t < 600){
+    const v = p[Math.min(Math.max(Math.floor(t / 30), 5), top)] || 0.01, step = 30 - t % 30;
+    if (t < 420 && t + step >= 420) at7 = Math.max(0, rem - v * step);
+    if (v * step >= rem) return { end: t + rem / v, at7 };
+    rem -= v * step; t += step;
+  }
+  return { end: t, at7 };
+}
 /* 이 줄을 실제로 맡은 한 사람. 구역이 섞인 줄은 가장 많이 겹치는 기사로 보되, 나머지가 모두 다른 줄의 주인일 때만 (아니면 누구 물량인지 몰라 null) */
 function missOwner(day, r){
   const top = x => { const d = driversFor(state.date, x.camp, x.codes); return d.length && (d.length === 1 || d[0].n > d[1].n) ? d[0].name : null; };
@@ -5270,25 +5306,24 @@ function missOwner(day, r){
   return d.slice(1).every(x => other.includes(x.name)) ? t : null;
 }
 function missRisk(day, row, name){
-  const camp = row.camp, o = spdOf(name, camp, row.codes);
-  if (!o || state.wave !== "W1" || !day.live || !(day.third || []).includes(camp)) return null;
-  const u = /(\d\d)-(\d\d) (\d\d:\d\d)/.exec(day.updated || "");
-  if (!u) return null;
-  const yr = +state.date.slice(0, 4) - (u[1] === "12" && state.date.slice(5, 7) === "01" ? 1 : 0);
-  const upd = Date.parse(`${yr}-${u[1]}-${u[2]}T${u[3]}:00+09:00`), t = Math.min(Date.now(), upd + 30 * 60000);
-  const left = (Date.parse(state.date + "T07:00:00+09:00") - t) / 3600000;
-  if (!(left > 0 && left < 5)) return null;
-  const rem = day.routes.reduce((a, r) => {
-    if (r.camp !== camp || !r.bae) return a;
-    return missOwner(day, r) === name ? a + r.bae.w + r.bae.s : a;
-  }, 0);
-  const best = Math.max(0, ...[3, 4, 5, 6].map(k => o.h[k] && o.h[k][1] >= 2 ? o.h[k][0] / o.h[k][1] : 0));
-  const need = rem / left;
-  return best && rem >= 15 && need > best ? { rem, need: Math.round(need), best: Math.round(best) } : null;
+  const camp = row.camp;
+  if (!SPEED || state.wave !== "W1" || !day.live || !(day.third || []).includes(camp)) return null;
+  const u = /(\d\d)-(\d\d) (\d\d):(\d\d)/.exec(day.updated || "");
+  if (!u || u[1] + "-" + u[2] !== state.date.slice(5)) return null;      /* 0시 지난 뒤 조회만 */
+  const t = +u[3] * 60 + +u[4];
+  if (t > 415) return null;
+  const rem = day.routes.reduce((a, r) => (r.camp === camp && r.bae && missOwner(day, r) === name ? a + r.bae.w + r.bae.s : a), 0);
+  const p = rem >= 10 && fcProfile(name, camp, row.codes);
+  if (!p) return null;
+  const x = fcFinish(t, rem, p);
+  return { rem, end: x.end, risk: x.end > 420, at7: Math.max(1, Math.round(x.at7)) };
 }
 function missHtml(day, r){
   const name = missOwner(day, r), m = name && missRisk(day, r, name);
-  return m ? `<span class="miss-risk" title="남은 ${fmt(m.rem)}개 · 7시까지 시간당 ${m.need}개 필요 (평소 가장 빠를 때 ${m.best}개)">MISS 위험</span>` : "";
+  if (!m) return "";
+  const z = Math.min(Math.round(m.end), 599), hm = z > 450 ? "7:30 이후" : Math.floor(z / 60) + ":" + String(z % 60).padStart(2, "0");
+  if (!m.risk) return `<span class="fc-end" title="남은 ${fmt(m.rem)}개를 이 노선 평소 시간대별 속도로 빼면 예상 종료 ${hm}">예상 종료 <b>${hm}</b></span>`;
+  return `<span class="miss-risk" title="남은 ${fmt(m.rem)}개를 이 노선 평소 시간대별 속도로 빼면 예상 종료 ${hm} · 7시에 약 ${m.at7}개 남음"><b>MISS 위험</b> 예상 종료 ${hm}</span>`;
 }
 function spdBars(name, r, color){
   const o = spdOf(name, r.camp, r.codes);
@@ -5325,7 +5360,7 @@ function campDetail(name){
       : `<span class="drv none">배정 없음</span>`;
     const label = [...new Set(r.codes.map(x => x.slice(0, 3)))].join("·");
     return `<div class="crow">
-      <div class="crow-top"><span class="pill">${label}</span>${nameHtml}${spdChip(primary && primary.name, r)}</div>
+      <div class="crow-top"><span class="pill">${label}</span>${nameHtml}${missHtml(day, r)}${spdChip(primary && primary.name, r)}</div>
       <div class="codes" title="${r.codes.join(", ")}">${r.codes.join(" · ")}</div>
       ${baeGauge(r.bae, camp.dot)}
       ${spdBars(primary && primary.name, r, camp.dot)}
