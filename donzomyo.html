@@ -71,6 +71,54 @@ h1{margin:0;font-size:32px;font-weight:700;letter-spacing:-.03em;line-height:1.1
 .me{flex:none;margin-left:auto;align-self:center;position:relative;z-index:1;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:700;white-space:nowrap;max-width:45%;overflow:hidden;text-overflow:ellipsis}
 .lock button{width:100%;margin-top:10px;min-height:48px}.lock .msg{min-height:20px;margin:10px 0 0;color:var(--red);font-weight:600}.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
 </style>
+<!-- 12-28 새 단장: 겉모습만. 이 블록만 지우면 예전 모양 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style id="dz-look">
+:root{--navy:#14284b;--navy-2:#1f3a68;--go:#14284b;--go-txt:#fff;--bg:#f2f1ed;--line:#e2dfd8;--line-2:#eae7e0;--muted:#66635d;--radius:16px;--card-shadow:none}
+html[data-theme="dark"]{--navy:#182b4d;--go:#dfe8fb;--go-txt:#14181f;--bg:#0e1014;--line:#2a2e36;--line-2:#22262d;--muted:#9ca2ab}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+/* 제목과 숫자를 남색 판 하나로 */
+.hero{background:var(--navy);border-radius:16px 16px 0 0;margin:0;padding:28px 30px 20px;align-items:center}.hero::after{display:none}
+.hero h1{font-size:40px;font-weight:800;letter-spacing:-.04em}.hero p{font-size:14.5px;margin-top:6px}.hero .bag{font-size:58px}
+.kpis{gap:0;background:var(--navy);border-radius:0 0 16px 16px;overflow:hidden;padding:0 8px 14px}
+.kpi,.kpi:hover{background:none;border:0;border-radius:12px;box-shadow:none;transform:none;color:#fff;padding:12px 22px 14px}
+.kpi span{color:#c3cfe6;font-size:14px}.kpi b{font-size:38px;font-weight:750;margin-top:4px}.kpi small{color:#c3cfe6;font-size:16px}.kpi.hot b{color:#ffc46b}
+.kpi:focus-visible{outline-color:#9dbcff;outline-offset:-3px}
+@media(hover:hover){.kpi:hover{background:var(--navy-2)}.card:hover{transform:none;box-shadow:none;border-color:#b9b4a8}}
+.bar{margin:20px 0 12px}
+.find,.sort{border-radius:10px;height:44px}
+.chip{padding:8px 14px}.chip[aria-pressed=true]{background:var(--go);border-color:var(--go);color:var(--go-txt)}
+.tools b{font-size:18px;font-weight:750}.tools .sub{background:var(--panel);color:var(--txt-2);border-color:var(--line)}
+/* 이벤트 카드 */
+.grid{gap:14px}
+.card{padding:20px;transition:border-color .2s}
+.card .ic{background:none;width:auto;height:auto;font-size:22px}.card .who{font-size:14px;font-weight:600;color:var(--muted)}
+.card .dd{font-size:13.5px}
+.card h2{font-size:18px;font-weight:750;margin:12px 0 6px;line-height:1.35;text-wrap:pretty}
+.card .prize{font-size:15px;line-height:1.5}.card .meta{font-size:14px}
+.go{background:var(--go);border-color:var(--go);color:var(--go-txt)}.go::after{display:none}
+.go,.sub{border-radius:10px;min-height:44px}
+.lock{border-radius:16px}.lock .go{border-radius:12px}.lock input{border-color:#a9a499}
+.lock input:focus-visible{outline-offset:0}
+@media(max-width:760px){
+  .hero{padding:20px 20px 12px;gap:14px;margin:0 -16px;border-radius:0}.hero .bag{font-size:46px}.hero h1{font-size:32px}.hero p{font-size:13.5px;line-height:1.4}
+  main{padding-top:0}.me{position:absolute;right:16px;top:18px}
+  .kpis{margin:0 -16px;border-radius:0;padding:0 6px 12px}.kpi,.kpi:hover{padding:8px 14px}.kpi b{font-size:30px}
+  .bar{margin:16px 0 10px}.find{font-size:16px;min-width:0;flex:1 1 50%}.bar .sort{flex:0 1 auto}
+  .grid{display:block;margin:0 -16px;background:var(--panel);border-top:1px solid var(--line)}
+  .card{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:18px 16px;background:none}.card h2{font-size:17.5px;margin-top:8px}
+  .more{display:flex;width:calc(100% - 32px);margin:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .hero h1 .lk{display:inline-block;transform-origin:50% 100%;animation:dzDrop .8s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(var(--n)*110ms + .15s)}
+  .kpi.in{animation:dzUp .6s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(var(--i,0)*70ms + .3s)}
+  .go:active,.sub:active,.chip:active{transform:scale(.97)}
+}
+@keyframes dzDrop{0%{opacity:0;transform:translateY(-70%) rotate(-10deg)}45%{opacity:1;transform:translateY(0) scale(1.1,.84)}70%{transform:translateY(-9%) scale(.97,1.05)}100%{transform:none}}
+@keyframes dzUp{from{opacity:0;transform:translateY(14px)}}
+html.lk-vt *,html.lk-vt *::before,html.lk-vt *::after{transition:none!important}
+html.lk-vt::view-transition-old(root),html.lk-vt::view-transition-new(root){animation:none;mix-blend-mode:normal}
+</style>
 </head>
 <body>
 <header class="top"><div class="row"><a href="./" aria-label="메인 화면으로"><img src="./logo.png" alt="GM LOGISTICS"></a><strong>GMD 부산 어드민</strong><span class="sp"></span><a class="tl" href="./">←<span class="w">&nbsp;배송 현황</span></a><button class="tl" id="theme" aria-label="화면 밝기 전환"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg></button></div></header>
@@ -156,5 +204,21 @@ I('lock').onsubmit=async e=>{e.preventDefault();const pw=I('pw').value.trim(),nk
   try{const key=await mk(nk,pin);let old=null;try{old=localStorage.getItem(PIN+nk)}catch(x){}if(old&&old!=key){I('lmsg').textContent='이 닉네임의 내 비번이 달라요';I('pin').select();btn.disabled=false;btn.textContent='열기';return}
   await openAll(pw,nk,key);try{localStorage.setItem(PK,pw);localStorage.setItem(PIN+nk,key);localStorage.setItem(NK,JSON.stringify({n:nk,k:key}))}catch(x){}}catch(x){I('lmsg').textContent=wrong(x)?'돈좀요 비밀번호가 달라요':'이 브라우저에서는 열 수 없어요. 최신 크롬이나 사파리로 열어 주세요';I('lock').classList.remove('shake');void I('lock').offsetWidth;I('lock').style.animation='none';I('lock').classList.add('shake');I('lock').style.animation='';I('pw').hidden=false;I('pw').select()}
   btn.disabled=false;btn.textContent='열기'}})();
+</script>
+<script>
+/* 새 단장 움직임: 제목 글자가 하나씩 떨어지고 동전이 한 번 튐, 밝기 바꿀 때 동그랗게 번짐 */
+(function(){
+  var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,m=document.getElementById("main"),h=document.querySelector(".hero h1"),did=false;
+  function open(){if(did||m.hidden||RM)return;did=true;h.setAttribute("aria-label",h.textContent);var t=h.textContent;h.textContent="";t.split("").forEach(function(c,i){var s=document.createElement("span");s.className="lk";s.setAttribute("aria-hidden","true");s.style.setProperty("--n",i);s.textContent=c;h.append(s)});
+    try{if(sessionStorage.getItem("dzCoin"))return;sessionStorage.setItem("dzCoin","1")}catch(e){}
+    setTimeout(function(){document.getElementById("bag").click()},750)}
+  new MutationObserver(open).observe(m,{attributes:true,attributeFilter:["hidden"]});open();
+  (function(id){var b=document.getElementById(id),go=false,H=document.documentElement;if(!b||RM||!document.startViewTransition)return;
+    b.addEventListener("click",function(e){if(go)return;e.preventDefault();e.stopImmediatePropagation();if(H.classList.contains("lk-vt"))return;
+      var r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));H.classList.add("lk-vt");
+      var v=document.startViewTransition(function(){go=true;try{b.click()}finally{go=false}});
+      v.ready.then(function(){H.animate({clipPath:["circle(0 at "+x+"px "+y+"px)","circle("+R+"px at "+x+"px "+y+"px)"]},{duration:520,easing:"cubic-bezier(.23,1,.32,1)",pseudoElement:"::view-transition-new(root)"})}).catch(function(){});
+      v.finished.finally(function(){H.classList.remove("lk-vt")})},true)})("theme");
+})();
 </script>
 </body></html>
