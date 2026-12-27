@@ -9154,6 +9154,23 @@ h3{letter-spacing:-.012em}
 })();
 </script>
 <!-- /apple-feel -->
+<!-- FXGL --><style>
+/* 흐르는 색 배경 · 녹은 금속 로고 · 유리 버튼 */
+.fxg{position:absolute!important;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .9s ease;border-radius:inherit}.fxg.on{opacity:1}
+.fxg canvas,.fxm canvas{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:0}
+.fxm{position:absolute!important;pointer-events:none;opacity:0;transition:opacity .6s ease}.fxm.on{opacity:1}
+.fx-glass{-webkit-backdrop-filter:blur(8px) saturate(1.35);backdrop-filter:blur(8px) saturate(1.35);background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.14) 55%,rgba(255,255,255,.24))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 0 0 1px rgba(255,255,255,.26),inset 0 -1px 6px rgba(255,255,255,.16),0 4px 14px rgba(4,10,28,.28)!important}
+.bar-row{position:relative;overflow:hidden}.bar-row .controls{position:relative;z-index:1}
+.bar-row .seg button[aria-selected="true"],.bar-row .seg.has-ind button[aria-selected="true"]{color:#fff!important}
+.bar-row .seg button{color:rgba(255,255,255,.8)}.bar-row .seg.date button small{opacity:.8}
+.bar-row .seg-ind{border-radius:9px}
+.logo-home{position:relative}.logo-home .fxm{left:23%;top:12%;width:52%;height:51%}
+</style><script defer src="./fx-gl.js?v=1"></script><script>
+addEventListener("DOMContentLoaded",function(){if(!window.FXGL)return;var bar=document.querySelector(".bar-row"),logo=document.querySelector(".logo-home");
+  FXGL.grad(bar,["#0f1f3e","#14284b","#1f4a8f","#17335f","#2b4f9e"],{px:60000,speed:.45});
+  FXGL.metal(logo,"./gm-metal.png",{back:"#133864",tint:"#ffe2b8"});
+  var n=0,t=setInterval(function(){document.querySelectorAll(".bar-row .seg-ind").forEach(function(e){FXGL.glass(e,{band:9,bend:22})});if(++n>8)clearInterval(t)},400)});
+</script><!-- /FXGL -->
 <!-- GM-LOOK-START (12-28 새 단장: 겉모습만. 이 블록만 지우면 예전 모양) -->
 <style id="gm-look">
 #liveView{--rad:16px}
@@ -9306,6 +9323,28 @@ html[data-theme="dark"] .view-pane .pick2-camps button[aria-selected="true"],htm
   #schedWeek .day-row .rd{animation:lkPane .3s cubic-bezier(.23,1,.32,1) both}
 }
 @keyframes lkBar{from{transform:scaleX(0)}}
+/* ===== 글자 효과 ===== */
+/* 방문자 수: 공항 전광판처럼 넘어가는 숫자판 */
+.visit-bar{gap:36px;margin:64px auto 44px;letter-spacing:0;flex-wrap:wrap}.visit-bar .vs{display:none}
+.visit-bar .vi{flex-direction:column;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--muted)}
+.fb{display:inline-flex;gap:4px;align-items:flex-end;cursor:pointer}.visit-bar .fb{font-size:34px;font-weight:800;letter-spacing:0;color:#fff}
+.fb i{font-style:normal;color:var(--txt);font-size:.8em;line-height:1;margin:0 1px}
+.fl{position:relative;display:block;width:1.12em;height:1.56em;border-radius:7px;perspective:240px;background:var(--navy,#14284b)}
+html[data-theme="dark"] .fl,html[data-theme="dark"] .fl s{background:#22355c}
+.fl s{position:absolute;left:0;right:0;height:50%;overflow:hidden;text-decoration:none;background:var(--navy,#14284b);backface-visibility:hidden}
+.fl s::before{content:attr(data-v);position:absolute;left:0;right:0;text-align:center;line-height:1.56em;height:1.56em}
+.fl .u,.fl .fu{top:0;border-radius:7px 7px 0 0;transform-origin:50% 100%}.fl .d,.fl .fd{bottom:0;border-radius:0 0 7px 7px;transform-origin:50% 0}
+.fl .d::before,.fl .fd::before{bottom:0}.fl .fu,.fl .fd{z-index:1;visibility:hidden}
+.fl::after{content:"";position:absolute;z-index:2;left:0;right:0;top:calc(50% - .5px);height:1px;background:rgba(0,0,0,.45)}
+@media (max-width:520px){.visit-bar{gap:22px}.visit-bar .fb{font-size:27px;gap:3px}}
+.fx-c{display:inline-block;white-space:pre}
+.fx-rise .fx-c{animation:fxRise .52s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(var(--n)*32ms)}
+.fx-flip .fx-c.on{animation:fxFlip .42s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(var(--n)*24ms)}
+.fx-flip.dn .fx-c.on{--d:-1}
+.fx-shine{background-image:linear-gradient(105deg,var(--s0,currentColor) 42%,var(--s1,#f3cf72) 50%,var(--s0,currentColor) 58%);background-size:260% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:fxShine 1.5s .35s cubic-bezier(.45,0,.3,1) both}
+@keyframes fxRise{from{opacity:0;transform:translateY(.6em) rotate(5deg)}}
+@keyframes fxFlip{from{opacity:0;transform:translateY(calc(var(--d,1)*.7em))}}
+@keyframes fxShine{to{background-position:0 0}}
 /* 움직임: 처음 열 때 한 번, 탭 바꿀 때, 밝기 바꿀 때만 */
 @media (prefers-reduced-motion:no-preference){
   .gm-intro .kpi{animation:none}
@@ -9322,6 +9361,49 @@ html.lk-vt *,html.lk-vt *::before,html.lk-vt *::after{transition:none!important}
 html.lk-vt::view-transition-old(root),html.lk-vt::view-transition-new(root){animation:none;mix-blend-mode:normal}
 </style>
 <script>
+(function(){
+/* 글자 효과: rise 솟아오르기 · mix 섞이다 맞춰지기 · flip 바뀐 숫자만 넘기기 · shine 빛 지나가기. 끝나면 원래 글자로 돌려놓음 */
+var FX=(function(){
+  var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,K="가나다라마바사아자차카타파하거너더러머버서어저처커터퍼허고노도로모보소오조초".split("");
+  function node(el){var L=[].filter.call(el.childNodes,function(c){return c.nodeType===3&&c.nodeValue.trim()});return L.length===1?L[0]:null}
+  function split(el,cls,on,ms){var t=node(el);if(!t||el.querySelector(".fx-w"))return;var s=t.nodeValue,w=document.createElement("span"),a=document.createElement("span"),n=0;w.className="fx-w "+cls;w.setAttribute("aria-hidden","true");
+    Array.from(s).forEach(function(c,i){var x=document.createElement("span");x.className="fx-c"+(!on||on(i)?" on":"");x.style.setProperty("--n",!on||on(i)?n++:0);x.textContent=c;w.append(x)});
+    t.replaceWith(w);setTimeout(function(){if(w.parentNode)w.replaceWith(document.createTextNode(s))},ms+n*34)}
+  return{
+    rise:function(el){if(el&&!RM)split(el,"fx-rise",null,560)},
+    flip:function(el,a,b){if(!el||RM||a==null||a===b)return;var A=String(a),B=String(b),d=B.length-A.length,v=function(s){return parseFloat(s.replace(/[^0-9.-]/g,""))||0};split(el,"fx-flip"+(v(B)<v(A)?" dn":""),function(i){return A[i-d]!==B[i]},460)},
+    mix:function(el){if(!el||RM)return;var t=node(el);if(!t||el.fxOn)return;var s=t.nodeValue,t0=performance.now(),D=260+s.trim().length*90,last=0;el.fxOn=1;
+      (function f(now){if(!t.isConnected){el.fxOn=0;return}var k=(now-t0)/D;if(k>=1){t.nodeValue=s;el.fxOn=0;return}
+        if(now-last>45){last=now;var q=Math.floor(k*(s.length+1));t.nodeValue=s.split("").map(function(c,i){return i<q||!/[가-힣]/.test(c)?c:K[Math.random()*K.length|0]}).join("")}requestAnimationFrame(f)})(t0)},
+    shine:function(el,a,b){if(!el||RM)return;el.style.setProperty("--s0",a||getComputedStyle(el).color);if(b)el.style.setProperty("--s1",b);el.classList.remove("fx-shine");void el.offsetWidth;el.classList.add("fx-shine");setTimeout(function(){el.classList.remove("fx-shine")},1950)}
+  }})();
+  var q=function(s){return document.querySelector(s)};
+  FX.shine(q(".brand h1 .brand-name"));
+  /* 탭을 열 때 제목이 솟고, 랭킹 1등은 이름이 맞춰진 뒤 금빛이 지나감 */
+  ["rank","settle","sched","teams"].forEach(function(v){var p=document.getElementById(v+"View");if(!p)return;var was=!p.hidden;new MutationObserver(function(){var on=!p.hidden;if(on&&!was){FX.rise(p.querySelector("h2"));if(v==="rank")champ();if(v==="teams")FX.rise(p.querySelector(".lock-card h3"))}was=on}).observe(p,{attributes:true,attributeFilter:["hidden"]})});
+  function champ(){var n=q("#rankWrap .t-challenger .nm");if(!n)return;FX.mix(n);setTimeout(function(){if(n.isConnected)FX.shine(n)},620)}
+  /* 사람을 바꾸면 이름이 섞이다 맞춰지고, 예상 입금액은 바뀐 숫자만 넘어감 */
+  function text(e){return e?e.textContent.trim():null}
+  function watch(id,f){var b=document.getElementById(id);if(!b)return;var busy=false;new MutationObserver(function(){if(busy)return;busy=true;requestAnimationFrame(function(){busy=false;f()})}).observe(b,{childList:true,subtree:true,characterData:true})}
+  /* 방문자 수 전광판: 화면에 보이면 한 장씩 넘어가고, 누르면 다시 넘어감 */
+  (function(){var bar=document.getElementById("visitBar");if(!bar)return;var RM=matchMedia("(prefers-reduced-motion: reduce)").matches,made=false;
+    [].forEach.call(bar.querySelectorAll(".vi"),function(v,i){v.firstChild.nodeValue=["오늘 방문","전체 방문"][i]});
+    function leaf(c){var f=document.createElement("span");f.className="fl";["u","d","fu","fd"].forEach(function(k){var x=document.createElement("s");x.className=k;f[k]=x;f.append(x)});f.to=+c;f.at=RM?f.to:0;face(f,f.at);return f}
+    function face(f,n){["u","d","fu","fd"].forEach(function(k){f[k].dataset.v=n})}
+    function step(f,n,ms,ok){f.u.dataset.v=n;f.fu.dataset.v=f.at;f.fd.dataset.v=n;f.fu.style.visibility="visible";
+      f.fu.animate([{transform:"rotateX(0)"},{transform:"rotateX(-90deg)"}],{duration:ms*.5,easing:"ease-in"}).onfinish=function(){f.fu.style.visibility="hidden";f.fd.style.visibility="visible";
+        f.fd.animate([{transform:"rotateX(90deg)"},{transform:"rotateX(0)"}],{duration:ms*.5,easing:"ease-out"}).onfinish=function(){f.d.dataset.v=n;f.at=n;f.fd.style.visibility="hidden";ok()}}}
+    function run(f,i){if(f.go)return;f.go=true;var left=6+i*2,seq=[];for(var k=left-1;k>=0;k--)seq.push((f.to-k+20)%10);var total=seq.length;(function nx(){if(!seq.length){f.go=false;return}var p=1-seq.length/total;step(f,seq.shift(),80+170*p*p,nx)})()}
+    function all(){if(RM)return;var i=0;bar.querySelectorAll(".fl").forEach(function(f){run(f,i++)})}
+    function make(){if(made||!bar.classList.contains("on"))return;made=true;
+      ["visToday","visTotal"].forEach(function(id){var b=document.getElementById(id),t=b.textContent.trim();if(!/^[0-9,]+$/.test(t))return;b.textContent="";b.className="fb";b.setAttribute("role","img");b.setAttribute("aria-label",t+"명");t.split("").forEach(function(c){if(c===","){var m=document.createElement("i");m.textContent=",";b.append(m)}else b.append(leaf(c))})});
+      bar.addEventListener("click",all);
+      new IntersectionObserver(function(e,o){if(e[0].isIntersecting){o.disconnect();all()}},{threshold:.6}).observe(bar)}
+    new MutationObserver(make).observe(bar,{attributes:true,attributeFilter:["class"]});make()})();
+  var last={};function who(sel){var e=q(sel),t=text(e);if(!e||e.fxOn||!t)return;if(last[sel]!==t){last[sel]=t;FX.mix(e)}}
+  watch("settleView",function(){who("#settleView .settle-who .nm");var e=q("#rateProj");if(!e||e.querySelector(".fx-w"))return;var t=text(e);if(last.p&&last.p!==t)FX.flip(e,last.p,t);last.p=t});
+  watch("schedView",function(){who("#schedView .sched-person .nm")});
+})();
 /* 새 단장 움직임: 예상물량 글자 한 자씩, 밝기 바꿀 때 동그랗게 번짐 */
 (function(){
   var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,done=false;

@@ -88,8 +88,10 @@
     <span class="sp"></span>
     <span class="me" id="me"></span>
   </div>
+  <div class="hero3d"><div class="scene" id="scene" aria-hidden="true"></div><div class="htx">
   <h1>🎪 엔터테인먼트</h1>
   <p class="lead">잠깐 쉬어 가는 곳. 기록은 닉네임으로 순위표에 올라가요.</p>
+  </div></div>
 
   <a class="fort" href="./fortune.html?v=1">
     <span class="fi">🔮</span>
@@ -231,5 +233,54 @@
   renderMe(); renderList(); renderTops();
 })();
 </script>
+<!-- GM-FX --><style>
+/* ===== 글자 효과 ===== */
+.fx-c{display:inline-block;white-space:pre}
+.fx-rise .fx-c{animation:fxRise .52s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(var(--n)*32ms)}
+.fx-flip .fx-c.on{animation:fxFlip .42s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(var(--n)*24ms)}
+.fx-flip.dn .fx-c.on{--d:-1}
+.fx-shine{background-image:linear-gradient(105deg,var(--s0,currentColor) 42%,var(--s1,#f3cf72) 50%,var(--s0,currentColor) 58%);background-size:260% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:fxShine 1.5s .35s cubic-bezier(.45,0,.3,1) both}
+@keyframes fxRise{from{opacity:0;transform:translateY(.6em) rotate(5deg)}}
+@keyframes fxFlip{from{opacity:0;transform:translateY(calc(var(--d,1)*.7em))}}
+@keyframes fxShine{to{background-position:0 0}}
+</style><script>
+/* 제목 글자가 솟은 뒤 금빛이 한 번 지나감 (그림글자는 그대로 둠) */
+(function(){
+/* 글자 효과: rise 솟아오르기 · mix 섞이다 맞춰지기 · flip 바뀐 숫자만 넘기기 · shine 빛 지나가기. 끝나면 원래 글자로 돌려놓음 */
+var FX=(function(){
+  var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,K="가나다라마바사아자차카타파하거너더러머버서어저처커터퍼허고노도로모보소오조초".split("");
+  function node(el){var L=[].filter.call(el.childNodes,function(c){return c.nodeType===3&&c.nodeValue.trim()});return L.length===1?L[0]:null}
+  function split(el,cls,on,ms){var t=node(el);if(!t||el.querySelector(".fx-w"))return;var s=t.nodeValue,w=document.createElement("span"),a=document.createElement("span"),n=0;w.className="fx-w "+cls;w.setAttribute("aria-hidden","true");
+    Array.from(s).forEach(function(c,i){var x=document.createElement("span");x.className="fx-c"+(!on||on(i)?" on":"");x.style.setProperty("--n",!on||on(i)?n++:0);x.textContent=c;w.append(x)});
+    t.replaceWith(w);setTimeout(function(){if(w.parentNode)w.replaceWith(document.createTextNode(s))},ms+n*34)}
+  return{
+    rise:function(el){if(el&&!RM)split(el,"fx-rise",null,560)},
+    flip:function(el,a,b){if(!el||RM||a==null||a===b)return;var A=String(a),B=String(b),d=B.length-A.length,v=function(s){return parseFloat(s.replace(/[^0-9.-]/g,""))||0};split(el,"fx-flip"+(v(B)<v(A)?" dn":""),function(i){return A[i-d]!==B[i]},460)},
+    mix:function(el){if(!el||RM)return;var t=node(el);if(!t||el.fxOn)return;var s=t.nodeValue,t0=performance.now(),D=260+s.trim().length*90,last=0;el.fxOn=1;
+      (function f(now){if(!t.isConnected){el.fxOn=0;return}var k=(now-t0)/D;if(k>=1){t.nodeValue=s;el.fxOn=0;return}
+        if(now-last>45){last=now;var q=Math.floor(k*(s.length+1));t.nodeValue=s.split("").map(function(c,i){return i<q||!/[가-힣]/.test(c)?c:K[Math.random()*K.length|0]}).join("")}requestAnimationFrame(f)})(t0)},
+    shine:function(el,a,b){if(!el||RM)return;el.style.setProperty("--s0",a||getComputedStyle(el).color);if(b)el.style.setProperty("--s1",b);el.classList.remove("fx-shine");void el.offsetWidth;el.classList.add("fx-shine");setTimeout(function(){el.classList.remove("fx-shine")},1950)}
+  }})();
+  var h=document.querySelector("h1");if(!h)return;var m=/^([^가-힣A-Za-z0-9]+)(.+)$/.exec(h.textContent),t=h;
+  if(m&&h.childNodes.length===1){t=document.createElement("span");t.style.display="inline-block";t.textContent=m[2];h.textContent=m[1];h.append(t)}
+  FX.rise(t);setTimeout(function(){FX.shine(t,null,"#ffcf5e")},1100);
+})();
+</script><!-- /GM-FX --><!-- FXGL --><style>
+.fxg{position:absolute!important;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .9s ease;border-radius:inherit}.fxg.on{opacity:1}
+.fxg canvas,.fxm canvas{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:0}
+.fxm{position:absolute!important;pointer-events:none;opacity:0;transition:opacity .6s ease}.fxm.on{opacity:1}
+.fx-glass{-webkit-backdrop-filter:blur(8px) saturate(1.35);backdrop-filter:blur(8px) saturate(1.35);background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.14) 55%,rgba(255,255,255,.24))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 0 0 1px rgba(255,255,255,.26),inset 0 -1px 6px rgba(255,255,255,.16),0 4px 14px rgba(4,10,28,.28)!important}
+.hero3d{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;min-height:300px;margin-bottom:14px;background:#14284b;display:flex;align-items:center}
+.hero3d .htx{position:relative;z-index:2;padding:28px 30px;max-width:46%}.hero3d h1{font-size:40px;line-height:1.15;word-break:keep-all}.hero3d .lead{margin:8px 0 0;opacity:.9;font-size:15px;line-height:1.55;word-break:keep-all}
+.hero3d .scene{position:absolute;z-index:1;right:0;top:0;bottom:0;width:62%;opacity:0;transition:opacity .8s ease}.hero3d .scene.on{opacity:1}
+body{background:#0b1530}.wrap{position:relative}
+.fort .go2.fx-glass,.card .go.fx-glass{color:#fff}
+@media (max-width:760px){.hero3d{display:block;min-height:0}.hero3d .scene{position:relative;width:100%;height:210px}.hero3d .htx{max-width:none;padding:0 20px 22px}.hero3d h1{font-size:30px}}
+</style><script src="./fx-gl.js?v=1"></script><script>
+(function(){var h=document.querySelector(".hero3d");if(window.FXGL){FXGL.grad(h,["#14284b","#2450a0","#4b3fa8","#0f1f3e","#c9782f"],{speed:.5,swirl:.5});document.querySelectorAll(".card .go,.fort .go2").forEach(function(e){FXGL.glass(e,{band:8,bend:18})})}
+  /* 3D 는 화면이 다 뜬 뒤에 천천히 받음 (데이터 절약 모드면 안 받음) */
+  if(navigator.connection&&navigator.connection.saveData)return;
+  addEventListener("load",function(){setTimeout(function(){var s=document.createElement("script");s.src="./fx-3d.js?v=1";s.onload=function(){try{FX3D.mount(document.getElementById("scene"))}catch(e){}};document.body.append(s)},200)})})();
+</script><!-- /FXGL -->
 </body>
 </html>
