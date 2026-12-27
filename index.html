@@ -5136,7 +5136,7 @@ function renderKpis(){
 
   document.getElementById("kpis").className = "kpis" + (w2 ? " w2" : "");
   document.getElementById("kpis").innerHTML = cards.map(c => `
-    ${c.exp ? `<article class="kpi exp" style="--accent:${c.accent}" role="button" tabindex="0"><div class="exp-only"><span class="exp-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2.8 20 7v10l-8 4.2L4 17V7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M4 7l8 4.2L20 7M12 11.2V21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span><span class="exp-tt">캠프별<br>예상물량 확인</span><span class="exp-go">차수별 보기<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></article>` : `<article class="kpi" style="--accent:${c.accent}">
+    ${c.exp ? `<article class="kpi exp" style="--accent:${c.accent}" role="button" tabindex="0"><div class="exp-only"><span class="exp-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2.8 20 7v10l-8 4.2L4 17V7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M4 7l8 4.2L20 7M12 11.2V21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span><span class="exp-tt">캠프별 <br>예상물량 확인</span><span class="exp-go">차수별 보기<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></article>` : `<article class="kpi" style="--accent:${c.accent}">
       <div class="k-label"><i></i>${c.label}</div>
       ${c.side ? `<div class="k-line">` : ""}<div class="k-value">${c.value}${c.unit ? `<span class="unit">${c.unit}</span>` : ""}</div>${c.side ? c.side + `</div>` : ""}
       <div class="k-sub">${c.sub}</div>
@@ -9154,5 +9154,80 @@ h3{letter-spacing:-.012em}
 })();
 </script>
 <!-- /apple-feel -->
+<!-- GM-LOOK-START (12-28 새 단장: 겉모습만. 이 블록만 지우면 예전 모양) -->
+<style id="gm-look">
+#liveView{--rad:16px}
+/* 요약: 상자 다섯 개 대신 판 하나 */
+.kpis,.kpis.w2{gap:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);overflow:hidden}
+.kpi,.kpi:hover{border:0;border-radius:0;background:none;box-shadow:none;transform:none;padding:22px 24px 20px}
+.kpi::after{display:none}
+.kpi:not(.exp)+.kpi{border-left:1px solid var(--line)}
+.kpi .k-label{font-size:14px}
+.kpi .k-value{font-size:42px;margin-top:6px}.kpi .k-value .unit{font-size:16px;color:var(--muted)}
+.kpi .k-sub{font-size:13.5px;color:var(--muted);margin-top:8px}.kpi .k-sub:has(.cd){display:none}
+.kpi.exp,.kpi.exp:hover,.kpi.exp:focus-visible{background:var(--navy,#14284b);box-shadow:none;transform:none}
+.kpi.exp::before,.kpi.exp::after{display:none}.kpi.exp:hover{background:var(--navy-2,#1f3a68)}
+.kpi.exp:focus-visible{outline:2px solid #9dbcff;outline-offset:-4px}
+.exp-ic{display:none}.exp-only{padding:22px 24px 20px}.exp-go{font-size:14px;color:#c9d6ee}
+/* 캠프: 카드 대신 한 줄씩, 막대를 나란히 비교 */
+.camps,.camps.solo{display:block;margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);overflow:hidden}
+.camp-wrap,.camp-wrap:hover,.camp-wrap.open{border:0;border-radius:0;box-shadow:none;transform:none;background:none}
+.camp-wrap::after{display:none}.camp-wrap+.camp-wrap{border-top:1px solid var(--line)}
+.camp-head{display:grid;align-items:center;padding:20px 24px;transition:background .15s}
+.camp-wrap:hover .camp-head{background:color-mix(in srgb,var(--c) 5%,transparent)}
+.camp-name h3{font-size:18px;white-space:nowrap}.camp-rate{font-size:32px;white-space:nowrap}.camp-rate span{font-size:16px;color:var(--muted)}
+.camp-bar{margin:0;height:12px;border-radius:6px;background:color-mix(in srgb,var(--c) 13%,var(--panel))}.camp-bar i{border-radius:6px}.camp-bar i::after{display:none}
+.camp-stats{margin:0}.camp-stats dt{font-size:13px;margin:0}.camp-stats dd{font-size:18px}.camp-stats dd small{font-size:13px;color:var(--muted)}
+html[data-theme="dark"] .camp-wrap .camp-more,.camp-more,.camp-wrap:hover .camp-more,.camp-wrap.open .camp-more{margin:0;padding:0;border:0;background:none;justify-content:flex-end}
+.camp-detail:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 40px;padding:6px 24px 20px;border-top:1px solid var(--line)}
+.crow,.crow:last-child{align-content:start;padding:18px 0;border-bottom:1px solid var(--line)}
+@media (min-width:861px){
+  .camp-head{grid-template-columns:minmax(250px,3fr) minmax(140px,4fr) minmax(330px,4.4fr) 118px;gap:0 32px}
+}
+@media (min-width:861px) and (max-width:1180px){.camp-head{grid-template-columns:240px minmax(90px,1fr) 310px 16px;gap:0 22px}.camp-more{font-size:0}.kpi{padding:18px 16px}.kpi .k-value{font-size:32px}.exp-only{padding:18px 16px}.exp-tt{font-size:17px}}
+@media (max-width:860px){
+  .kpis,.kpis.w2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi,.kpi:hover{padding:16px 18px 14px}.kpi .k-value{font-size:32px;margin-top:2px}.kpi .k-sub{margin-top:4px}.kpi .k-sub .mini{gap:2px 12px}
+  .kpi:not(.exp)+.kpi{border-left:0}.kpi:not(.exp){border-top:1px solid var(--line)}.kpi:nth-child(odd):not(.exp){border-left:1px solid var(--line)}
+  .kpi.exp{grid-column:1/-1;padding:0}.exp-only{flex-direction:row;align-items:center;padding:14px 18px}.exp-tt{font-size:17px}.exp-tt br{display:none}.exp-go{white-space:nowrap}
+  .camps,.camps.solo{margin-top:14px}
+  .camp-head{padding:16px 18px;gap:10px}.camp-top{padding-right:28px}.camp-rate{font-size:28px}.camp-bar{height:9px}
+  .camp-more,.camp-wrap:hover .camp-more,.camp-wrap.open .camp-more{position:absolute;right:18px;top:24px;font-size:0;gap:0}.camp-more svg{width:16px;height:16px}
+  .camp-stats dd{font-size:17px}.camp-detail:not([hidden]){padding:0 18px 12px}
+}
+@media (min-width:861px){.crow,.crow:last-child{border-bottom:0}}
+@media (max-width:860px){.crow:last-child{border-bottom:0}.kpi:last-child:nth-child(even){grid-column:1/-1}}
+/* 움직임: 처음 열 때 한 번, 탭 바꿀 때, 밝기 바꿀 때만 */
+@media (prefers-reduced-motion:no-preference){
+  .gm-intro .kpi{animation:none}
+  .gm-intro .kpi .k-value{animation:lkUp .7s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(var(--gi,0)*70ms)}
+  .gm-intro .camp-wrap{animation:lkRow .6s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(var(--gi,0)*60ms)}
+  .gm-intro .camp-bar i{transition-delay:calc(var(--gi,0)*90ms)}
+  .exp-tt .lk{display:inline-block;animation:lkUp .6s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(var(--n)*35ms)}
+  .view-pane:not([hidden]){animation:lkPane .22s cubic-bezier(.23,1,.32,1)}
+}
+@keyframes lkUp{from{opacity:0;transform:translateY(55%);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:none;clip-path:inset(-20% -20% -20% -20%)}}
+@keyframes lkRow{from{opacity:0;transform:translateX(-14px)}}
+@keyframes lkPane{from{opacity:0;transform:translateY(6px)}}
+html.lk-vt *,html.lk-vt *::before,html.lk-vt *::after{transition:none!important}
+html.lk-vt::view-transition-old(root),html.lk-vt::view-transition-new(root){animation:none;mix-blend-mode:normal}
+</style>
+<script>
+/* 새 단장 움직임: 예상물량 글자 한 자씩, 밝기 바꿀 때 동그랗게 번짐 */
+(function(){
+  var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,done=false;
+  function split(){var t=document.querySelector("#kpis .exp-tt");if(!t||done||RM)return;done=true;var n=0,h=t.innerHTML;t.setAttribute("aria-label",t.textContent);
+    [].slice.call(t.childNodes).forEach(function(c){if(c.nodeType!==3)return;var f=document.createDocumentFragment();c.nodeValue.split("").forEach(function(x){if(x===" "){f.append(x);return}var s=document.createElement("span");s.className="lk";s.setAttribute("aria-hidden","true");s.style.setProperty("--n",n++);s.textContent=x;f.append(s)});c.replaceWith(f)});
+    setTimeout(function(){if(t.isConnected){t.innerHTML=h;t.removeAttribute("aria-label")}},1500)}
+  split();
+  (function(id){var b=document.getElementById(id),go=false,H=document.documentElement;if(!b||RM||!document.startViewTransition)return;
+    b.addEventListener("click",function(e){if(go)return;e.preventDefault();e.stopImmediatePropagation();if(H.classList.contains("lk-vt"))return;
+      var r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));H.classList.add("lk-vt");
+      var v=document.startViewTransition(function(){go=true;try{b.click()}finally{go=false}});
+      v.ready.then(function(){H.animate({clipPath:["circle(0 at "+x+"px "+y+"px)","circle("+R+"px at "+x+"px "+y+"px)"]},{duration:520,easing:"cubic-bezier(.23,1,.32,1)",pseudoElement:"::view-transition-new(root)"})}).catch(function(){});
+      v.finished.finally(function(){H.classList.remove("lk-vt")})},true)})("themeBtn");
+})();
+</script>
+<!-- GM-LOOK-END -->
 </body>
 </html>
