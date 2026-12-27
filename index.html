@@ -9171,6 +9171,24 @@ addEventListener("DOMContentLoaded",function(){if(!window.FXGL)return;var bar=do
   FXGL.metal(logo,"./gm-metal.png",{back:"#133864",tint:"#ffe2b8"});
   var n=0,t=setInterval(function(){document.querySelectorAll(".bar-row .seg-ind").forEach(function(e){FXGL.glass(e,{band:9,bend:22})});if(++n>8)clearInterval(t)},400)});
 </script><!-- /FXGL -->
+<!-- FXGL --><style>
+/* 흐르는 색 배경 · 녹은 금속 로고 · 유리 버튼 */
+.fxg{position:absolute!important;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .9s ease;border-radius:inherit}.fxg.on{opacity:1}
+.fxg canvas,.fxm canvas{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:0}
+.fxm{position:absolute!important;pointer-events:none;opacity:0;transition:opacity .6s ease}.fxm.on{opacity:1}
+.fx-glass{-webkit-backdrop-filter:blur(8px) saturate(1.35);backdrop-filter:blur(8px) saturate(1.35);background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.14) 55%,rgba(255,255,255,.24))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 0 0 1px rgba(255,255,255,.26),inset 0 -1px 6px rgba(255,255,255,.16),0 4px 14px rgba(4,10,28,.28)!important}
+.bar-row{position:relative;overflow:hidden}.bar-row .controls{position:relative;z-index:1}
+.bar-row .seg button[aria-selected="true"],.bar-row .seg.has-ind button[aria-selected="true"]{color:#fff!important}
+.bar-row .seg button{color:rgba(255,255,255,.8)}.bar-row .seg.date button small{opacity:.8}
+/* 칸이 새로 만들어져도(날짜 누름) 처음부터 유리색 — 흰 칸에 흰 글자가 되지 않게 */
+.bar-row .seg-ind,.bar-row .seg:not(.has-ind) button[aria-selected="true"]{border-radius:9px;background:rgba(255,255,255,.2)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)!important}
+.logo-home{position:relative}.logo-home .fxm{left:23%;top:12%;width:52%;height:51%}
+</style><script defer src="./fx-gl.js?v=1"></script><script>
+addEventListener("DOMContentLoaded",function(){if(!window.FXGL)return;var bar=document.querySelector(".bar-row"),logo=document.querySelector(".logo-home");
+  FXGL.grad(bar,["#0f1f3e","#14284b","#1f4a8f","#17335f","#2b4f9e"],{px:60000,speed:.45});
+  FXGL.metal(logo,"./gm-metal.png",{back:"#133864",tint:"#ffe2b8"});
+  function gl(){document.querySelectorAll(".bar-row .seg-ind:not(.fx-glass)").forEach(function(e){FXGL.glass(e,{band:9,bend:22})})}gl();new MutationObserver(gl).observe(bar,{childList:true,subtree:true})});
+</script><!-- /FXGL -->
 <!-- GM-LOOK-START (12-28 새 단장: 겉모습만. 이 블록만 지우면 예전 모양) -->
 <style id="gm-look">
 #liveView{--rad:16px}
