@@ -9593,5 +9593,69 @@ html[data-theme="dark"] #expModal tr[data-p] td.bar{background:linear-gradient(9
 .exp-mix i{font-style:normal}
 @media (max-width:560px){.exp-mix i{display:none}#expModal tr[data-p] td{padding:9px 8px}#expModal .exp-tbl tr.sub[data-p] td{padding:10px 8px}}
 </style><!-- /PPL-CSS -->
+<!-- FXDOTS --><style>
+.fxi{position:fixed;inset:0;z-index:99999;background:radial-gradient(120% 90% at 50% 45%,#1b3868,#0b1730 70%);touch-action:none;transition:opacity .6s ease .1s}.fxi.off{opacity:0;pointer-events:none}
+.fxi-x{position:absolute;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:1;min-height:44px;padding:0 16px;border:1px solid #ffffff40;border-radius:12px;background:#ffffff14;color:#f2f1ed;font:600 14px/1 inherit;font-family:inherit;cursor:pointer}
+.fxb{position:relative;height:clamp(110px,16vw,190px);margin:20px clamp(16px,2.2vw,28px) 24px;border-radius:18px;overflow:hidden;background:radial-gradient(120% 140% at 50% 40%,#1b3868,#0f1f3e 75%);touch-action:pan-y}
+@media print{.fxi,.fxb{display:none}}
+</style><script>
+/* 입자 글자: 흩어진 은빛 알갱이가 모여 글자가 되고, 손가락·마우스가 닿은 자리만 밀렸다 돌아옴. FXDOTS(el,{text,sub,colors,n}) → {stop,done} */
+(function(){
+var VS='attribute vec3 a;attribute vec4 b;uniform float t,g,px;uniform vec2 r;uniform vec3 m;varying float k,h;'
++'void main(){float e=smoothstep(0.,1.,clamp(g*1.7-b.z*.7,0.,1.));vec3 s=a;float c=cos(t*.35+a.y),d=sin(t*.35+a.y);s.xz=mat2(c,-d,d,c)*s.xz;'
++'vec3 q=vec3(b.xy,0.);q.z=sin(t*1.3+b.x*5.+b.w*6.3)*.018;q.y+=sin(t*.9+b.x*4.)*.004;vec3 p=mix(s,q,e);p.y+=sin(e*3.1416)*(b.w-.5)*.5;'
++'float w=2.6/(2.6-p.z);vec2 o=p.xy*w;vec2 f=o-m.xy;float l=length(f)+.0001;float u=m.z*exp(-l*l*42.);o+=f/l*u*.17;'
++'h=b.w;k=(.55+.45*sin(b.x*9.-t*1.6+b.w*2.))*(.45+.55*e)+u*.5;gl_Position=vec4(o.x/r.x,o.y/r.y,0.,1.);gl_PointSize=px*(.7+.9*b.w)*w*(1.+u*.8);}';
+var FS='precision mediump float;varying float k,h;uniform vec3 A,B;uniform float o;void main(){vec2 d=gl_PointCoord-.5;float l=dot(d,d);if(l>.25)discard;float s=smoothstep(.25,.04,l);gl_FragColor=vec4(mix(A,B,clamp(k,0.,1.)),1.)*s*o*(.55+.45*h);}';
+function hex(c){return [1,3,5].map(function(i){return parseInt(c.substr(i,2),16)/255})}
+window.FXDOTS=function(el,o){
+  o=o||{};if(!el||el.fxDots||matchMedia('(prefers-reduced-motion: reduce)').matches)return null;
+  var cv=document.createElement('canvas'),gl=cv.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:true,powerPreference:'low-power'});if(!gl)return null;
+  cv.setAttribute('aria-hidden','true');cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block';el.prepend(cv);el.fxDots=1;
+  var phone=matchMedia('(pointer: coarse)').matches||innerWidth<700,N=o.n||(phone?9000:24000),dpr=Math.min(devicePixelRatio||1,2),pr=gl.createProgram();
+  [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]].forEach(function(z){var s=gl.createShader(z[0]);gl.shaderSource(s,z[1]);gl.compileShader(s);gl.attachShader(pr,s)});gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){cv.remove();el.fxDots=0;return null}gl.useProgram(pr);
+  var U={};['t','g','px','r','m','A','B','o'].forEach(function(k){U[k]=gl.getUniformLocation(pr,k)});
+  var bA=gl.createBuffer(),bB=gl.createBuffer(),sa=new Float32Array(N*3),i;
+  for(i=0;i<N;i++){var y=1-2*(i+.5)/N,q=Math.sqrt(1-y*y),f=i*2.39996,R=.62+Math.random()*.5;sa[i*3]=Math.cos(f)*q*R;sa[i*3+1]=y*R*.8;sa[i*3+2]=Math.sin(f)*q*R*.8}
+  function bind(b,n,l){gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,0,0)}
+  bind(bA,3,gl.getAttribLocation(pr,'a'));gl.bufferData(gl.ARRAY_BUFFER,sa,gl.STATIC_DRAW);
+  var W=0,H=0,ax=1,ay=1;
+  function shape(){                                   // 글자를 작은 화면에 그려서 칠해진 점만 뽑음
+    var w=el.clientWidth,h=el.clientHeight;if(!w||!h||w===W&&h===H)return;W=w;H=h;cv.width=w*dpr|0;cv.height=h*dpr|0;gl.viewport(0,0,cv.width,cv.height);ax=w>h?w/h:1;ay=w>h?1:h/w;
+    var c=document.createElement('canvas'),X=c.getContext('2d',{willReadFrequently:true}),S=Math.min(1,1100/w);c.width=w*S|0;c.height=h*S|0;X.fillStyle='#fff';X.textAlign='center';X.textBaseline='middle';
+    var L=(phone&&o.lines)||[o.text||''],fs=200,mw=0;function font(z){X.font=(o.weight||800)+' '+z+'px '+(o.font||'Pretendard,"Malgun Gothic",sans-serif')}
+    font(fs);L.forEach(function(s){mw=Math.max(mw,X.measureText(s).width)});fs=Math.min(fs*c.width*(o.fill||.84)/mw,c.height*(o.tall||.5)/L.length,(o.max||170)*S);font(fs);
+    L.forEach(function(s,j){X.fillText(s,c.width/2,c.height*(o.y||.5)+(j-(L.length-1)/2)*fs*1.12)});
+    var D=X.getImageData(0,0,c.width,c.height).data,P=[],n=c.width*c.height;for(var j=0;j<n;j++)if(D[j*4+3]>120)P.push(j);if(!P.length)return;
+    var T=new Float32Array(N*4);for(j=0;j<N;j++){var p=P[Math.random()*P.length|0],x=(p%c.width+Math.random())/c.width,yy=((p/c.width|0)+Math.random())/c.height;T[j*4]=(x*2-1)*ax;T[j*4+1]=(1-yy*2)*ay;T[j*4+2]=Math.random();T[j*4+3]=Math.random()}
+    bind(bB,4,gl.getAttribLocation(pr,'b'));gl.bufferData(gl.ARRAY_BUFFER,T,gl.STATIC_DRAW)}
+  shape();var ro=new ResizeObserver(shape);ro.observe(el);
+  var C=o.colors||['#7f93b8','#ffffff'];gl.uniform3fv(U.A,hex(C[0]));gl.uniform3fv(U.B,hex(C[1]));gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  var M=[9,9],A=[9,9],mz=0,want=0,t0=0,raf=0,live=true,vis=true,out=0,ms=o.ms||1500,hold=o.wait==null?250:o.wait;
+  function mv(e){var b=el.getBoundingClientRect();M[0]=((e.clientX-b.left)/b.width*2-1)*ax;M[1]=(1-(e.clientY-b.top)/b.height*2)*ay;if(want<.5&&mz<.05){A[0]=M[0];A[1]=M[1]}want=1}
+  function lv(){want=0}
+  el.addEventListener('pointermove',mv,{passive:true});el.addEventListener('pointerdown',mv,{passive:true});['pointerleave','pointerup','pointercancel'].forEach(function(k){el.addEventListener(k,lv,{passive:true})});
+  function draw(now){raf=0;if(!live||!vis||document.hidden)return;if(!t0)t0=now;var z=now-t0;A[0]+=(M[0]-A[0])*.18;A[1]+=(M[1]-A[1])*.18;mz+=(want-mz)*.1;
+    var g=Math.min(1,Math.max(0,(z-hold)/ms));g=1-Math.pow(1-g,3);if(out){var q=Math.min(1,(now-out)/650);g=1-q*q}gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1f(U.t,z/1000);gl.uniform1f(U.g,g);gl.uniform1f(U.px,(o.dot||(phone?1.5:1.7))*dpr);gl.uniform2f(U.r,ax,ay);gl.uniform3f(U.m,A[0],A[1],mz);gl.uniform1f(U.o,Math.min(1,z/350));gl.drawArrays(gl.POINTS,0,N);raf=requestAnimationFrame(draw)}
+  function go(){if(!raf&&live)raf=requestAnimationFrame(draw)}
+  var io=new IntersectionObserver(function(e){vis=e[0].isIntersecting;go()});io.observe(el);document.addEventListener('visibilitychange',go);cv.addEventListener('webglcontextlost',function(){live=false;cv.remove()});go();
+  return {canvas:cv,out:function(){out=performance.now();go()},stop:function(){live=false;ro.disconnect();io.disconnect();document.removeEventListener('visibilitychange',go);var x=gl.getExtension('WEBGL_lose_context');x&&x.loseContext();cv.remove();el.fxDots=0}}}
+
+/* 첫 화면: 하루 한 번, 글자가 모였다가 흩어지며 사라짐. 만지고 있으면 기다려 줌. 화면은 뒤에서 이미 준비됨 */
+window.FXINTRO=function(o){
+  var D=new Date().toDateString(),K='fxIntro';try{if(localStorage.getItem(K)===D)return}catch(e){return}
+  if(document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var b=document.createElement('div'),x=document.createElement('button');b.className='fxi';x.type='button';x.className='fxi-x';x.textContent='건너뛰기';b.append(x);document.body.append(b);
+  var f=FXDOTS(b,o);if(!f){b.remove();return}try{localStorage.setItem(K,D)}catch(e){}
+  var t0=performance.now(),last=0,end=0;function close(){if(end)return;end=1;clearInterval(T);f.out();b.classList.add('off');setTimeout(function(){f.stop();b.remove()},700)}
+  b.addEventListener('pointermove',function(){last=performance.now()},{passive:true});x.addEventListener('click',close);document.addEventListener('keydown',function k(){close();document.removeEventListener('keydown',k)});
+  var T=setInterval(function(){var n=performance.now()-t0;if(n>12000||n>2700&&performance.now()-last>1100)close()},120)};
+/* 맨 아래 띠: 언제든 만져 볼 수 있음 */
+window.FXBAND=function(at,o){if(!at||document.querySelector('.fxb'))return;var b=document.createElement('div');b.className='fxb';b.setAttribute('aria-hidden','true');at.after(b);if(!FXDOTS(b,o))b.remove()};
+})();
+FXINTRO({text:'GMD BUSAN',lines:['GMD','BUSAN'],colors:['#6d86b8','#fff6e2']});addEventListener('load',function(){FXBAND(document.getElementById('visitBar'),{text:'GMD BUSAN',colors:['#6d86b8','#fff6e2'],n:innerWidth<700?6000:14000,fill:.8,tall:.6})});
+</script><!-- /FXDOTS -->
 </body>
 </html>
