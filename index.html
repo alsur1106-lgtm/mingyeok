@@ -5021,6 +5021,12 @@ function driversFor(dateStr, camp, codes){
     if (matched.length) hit.push({ name, n: matched.length, areas:[...new Set(matched.map(c => c.slice(0,4)))] });
   });
   hit.sort((a, b) => b.n - a.n);
+  /* 다른 노선 물건이 섞여 동점이면, 자기 노선만 있는 줄을 따로 가진 사람은 빼고 남은 한 사람으로 (예: 12-28 815C01·816C01·816D01 → 정보혜) */
+  if (hit.length > 1 && hit[0].n === hit[1].n) {
+    const me = codes.join(), rows = ((dayFor(state.wave, dateStr) || {}).routes || []).filter(r => r.camp === camp && r.codes.join() !== me);
+    const rest = hit.filter(h => !rows.some(r => r.codes.every(c => sched[h.name].includes(c.slice(0, 4)))));
+    if (rest.length === 1) { hit.length = 0; hit.push(rest[0]); }
+  }
   const fixes = DRIVER_ROW_FIX[dateStr] || [];
   for (const fx of fixes) {
     if (fx.camp !== camp || !codes.includes(fx.head)) continue;
